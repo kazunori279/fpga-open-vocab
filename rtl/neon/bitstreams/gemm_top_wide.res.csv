@@ -1,0 +1,14 @@
+sep=\t
+Module Resource Usage Distribution Estimates
+Generated at: Dec 25, 2026 07:34:06
+
+Note: some resources maybe grouped under different hierarchy due to optimization and LUT mapping
+
+Module	        FFs	       ADDs	       LUTs	      RAMs	 DSP/MULTs
+gemm_top_wide:gemm_top_wide        	  3255(77)	  1748(38)	  3255(50)	    21(0)	     8(0)	
+ +u_link:gemm_link(WIDTH=3)        	  580(580)	    17(17)	  544(544)	     0(0)	     0(0)	
+ +u_tile:gemm_tile(RQ=1,KPACK=1)   	2598(1779)	1693(1218)	2661(1322)	   21(21)	     8(8)	
+  +u_feed0:im2col_feed             	    23(23)	    41(41)	    52(52)	     0(0)	     0(0)	
+  +gen_feed1.u_feed1:im2col_feed   	    64(64)	  106(106)	    82(82)	     0(0)	     0(0)	
+  +gen_rq_lanes.u_rq0:neon_rq_lane 	  366(366)	  164(164)	  602(602)	     0(0)	     0(0)	
+  +gen_rq_lanes.u_rq1:neon_rq_lane 	  366(366)	  164(164)	  603(603)	     0(0)	     0(0)	

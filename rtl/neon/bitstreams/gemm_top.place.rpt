@@ -1,0 +1,73 @@
+
+Efinix FPGA Placement and Routing.
+Version: 2026.1.132 
+Date: Fri Dec 25 07:33:32 2026
+
+Copyright (C) 2013 - 2026 Efinix, Inc. All rights reserved.
+ 
+Family: Trion 
+Device: T8F49
+Top-level Entity Name: gemm_top
+Elapsed time for packing: 0 hours 0 minutes 0 seconds
+
+---------- Resource Summary (begin) ----------
+Inputs: 3 / 48 (6.25%)
+Outputs: 5 / 133 (3.76%)
+Clocks: 2 / 16 (12.50%)
+Logic Elements: 6280 / 7384 (85.05%)
+	LE: LUTs/Adders: 5034 / 7384 (68.17%)
+	LE: Registers: 3261 / 5280 (61.76%)
+Memory Blocks: 21 / 24 (87.50%)
+Multipliers: 8 / 8 (100.00%)
+---------- Resource Summary (end) ----------
+
+
+---------- DSP Block Information (begin) ----------
+
++-----------------+-------+-------+-------+-----------+------------+-----------+------------+-----------+------------+
+|      NAME       | A_REG | B_REG | O_REG | RSTA_SYNC | RSTA_VALUE | RSTB_SYNC | RSTB_VALUE | RSTO_SYNC | RSTO_VALUE |
++-----------------+-------+-------+-------+-----------+------------+-----------+------------+-----------+------------+
+| u_tile/mult_162 | false | true  | true  |   false   |   false    |   true    |   false    |   true    |   false    |
+| u_tile/mult_251 | false | true  | true  |   false   |   false    |   true    |   false    |   true    |   false    |
+| u_tile/mult_340 | false | true  | true  |   false   |   false    |   true    |   false    |   true    |   false    |
+| u_tile/mult_429 | false | true  | true  |   false   |   false    |   true    |   false    |   true    |   false    |
+| u_tile/mult_518 | false | true  | true  |   false   |   false    |   true    |   false    |   true    |   false    |
+| u_tile/mult_607 | false | true  | true  |   false   |   false    |   true    |   false    |   true    |   false    |
+| u_tile/mult_696 | false | true  | true  |   false   |   false    |   true    |   false    |   true    |   false    |
+| u_tile/mult_73  | false | true  | true  |   false   |   false    |   true    |   false    |   true    |   false    |
++-----------------+-------+-------+-------+-----------+------------+-----------+------------+-----------+------------+
+
+----------- DSP Block Information (end) ----------
+
+
+---------- Memory Block Information (begin) ----------
+
++-----------------------------------------+------+------------+-------------+------------+------------+
+|                  NAME                   | MODE | READ_WIDTH | WRITE_WIDTH | WRITE_MODE | OUTPUT_REG |
++-----------------------------------------+------+------------+-------------+------------+------------+
+|           u_tile/wgt_mem__D$2           | SDP  |     20     |     20      | READ_FIRST |   false    |
+| u_tile/gen_strip_banked.strip_odd__D$2  | SDP  |     4      |      4      | READ_FIRST |   false    |
+|          u_tile/wgt_mem__D$12           | SDP  |     20     |     20      | READ_FIRST |   false    |
+| u_tile/gen_strip_banked.strip_even__D$1 | SDP  |     4      |      4      | READ_FIRST |   false    |
+| u_tile/gen_strip_banked.strip_odd__D$1  | SDP  |     4      |      4      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$12           | SDP  |     20     |     20      | READ_FIRST |   false    |
+|           u_tile/acc_mem__D$2           | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$c12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$d12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$e12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$f12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$g12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$h12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$i12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$j12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$k12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$l1           | SDP  |     16     |     16      | READ_FIRST |   false    |
+|          u_tile/wgt_mem__D$b12          | SDP  |     20     |     20      | READ_FIRST |   false    |
+|          u_tile/wgt_mem__D$c1           | SDP  |     4      |      4      | READ_FIRST |   false    |
+| u_tile/gen_strip_banked.strip_even__D$2 | SDP  |     4      |      4      | READ_FIRST |   false    |
+|          u_tile/acc_mem__D$b12          | SDP  |     20     |     20      | READ_FIRST |   false    |
++-----------------------------------------+------+------------+-------------+------------+------------+
+
+----------- Memory Block Information (end) ----------
+
+Elapsed time for placement: 0 hours 0 minutes 9 seconds

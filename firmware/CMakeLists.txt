@@ -492,6 +492,48 @@ if(EXISTS ${FGX_WEIGHTS} AND EXISTS ${FGX_TESTVEC})
     pico_enable_stdio_uart(forgix_m9 0)
     pico_add_extra_outputs(forgix_m9)
 
+    # Clean-room Neon implementation of the core inference, wire framing, and
+    # GEMM tiling/blocking modules, linked with the shared board/camera/USB/PIO
+    # drivers. Separate target leaving forgix_m9 completely untouched.
+    set(NEON_CORE_SOURCES
+        neon/gemm_wire.c
+        neon/gemm_block.c
+        neon/gemm_plan.c
+        neon/encoder.c
+        neon/encoder_fast.c)
+    set_source_files_properties(${NEON_CORE_SOURCES}
+        PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+
+    add_executable(forgix_neon_m9
+        m9.c
+        frame.c
+        worker.c
+        lastwords.c
+        cam.c
+        gemm_host.c
+        ${NEON_CORE_SOURCES}
+        fpga_config.c
+        ${CMAKE_CURRENT_BINARY_DIR}/blobs.S
+        qspi_park.c)
+
+    target_include_directories(forgix_neon_m9 PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+    target_compile_definitions(forgix_neon_m9 PRIVATE GW_PICO=1
+        PICO_HEAP_SIZE=0
+        PICO_STDIO_USB_STDOUT_TIMEOUT_US=50000)
+    pico_generate_pio_header(forgix_neon_m9 ${CMAKE_CURRENT_LIST_DIR}/link.pio)
+    pico_generate_pio_header(forgix_neon_m9 ${CMAKE_CURRENT_LIST_DIR}/cam_spi.pio)
+    target_link_libraries(forgix_neon_m9
+        pico_stdlib
+        pico_multicore
+        hardware_flash
+        hardware_spi
+        hardware_pio
+        hardware_dma
+        hardware_clocks)
+    pico_enable_stdio_usb(forgix_neon_m9 1)
+    pico_enable_stdio_uart(forgix_neon_m9 0)
+    pico_add_extra_outputs(forgix_neon_m9)
+
     # M8a: the camera, on its own, before anything downstream depends on it.
     # Inside this guard and linking encoder.c for one field - the blob's
     # in_scale. The probe quantizes a captured frame the way fgx_run() will eat

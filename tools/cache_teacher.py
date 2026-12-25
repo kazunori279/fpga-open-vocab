@@ -34,6 +34,7 @@ def main():
     ap.add_argument("--device", default="mps")
     ap.add_argument("--max-batches", type=int, default=0, help="stop with resumable progress after N batches")
     ap.add_argument("--basis", type=Path, help="SigLIP frozen PCA; defaults to shipped basis")
+    ap.add_argument("--seed-cache", type=Path, help="existing partial/subset cache of the same space/split to reuse")
     args = ap.parse_args()
     if args.batch < 1 or args.subset < 0 or args.holdout < 1:
         ap.error("batch and holdout must be positive; subset must be nonnegative")
@@ -89,37 +90,57 @@ def main():
         targets = np.load(partial, mmap_mode="r+")
         if targets.shape != (len(names), 512):
             raise SystemExit("Partial cache shape mismatch")
-        norms = np.linalg.norm(targets[indices[:offset]].astype(np.float32), axis=1)
-        if not np.all(np.isclose(norms, 1, atol=.002)):
-            raise SystemExit("Completed partial-cache rows are corrupt")
     else:
         targets = np.lib.format.open_memmap(partial, mode="w+", dtype=np.float16,
                                            shape=(len(names), 512))
         targets[:] = 0
+        if args.seed_cache:
+            seed_meta = json.loads(args.seed_cache.with_suffix(".json").read_text())
+            if (seed_meta.get("space_id") != config["space_id"]
+                    or seed_meta.get("split") != args.split
+                    or seed_meta.get("names_sha256") != meta["names_sha256"]):
+                raise SystemExit("Seed cache space/split/names mismatch")
+            seed_arr = np.load(args.seed_cache, mmap_mode="r")
+            if seed_arr.shape != (len(names), 512):
+                raise SystemExit("Seed cache shape mismatch")
+            seed_norms = np.linalg.norm(seed_arr.astype(np.float32), axis=1)
+            valid = np.isclose(seed_norms, 1, atol=.002)
+            targets[valid] = seed_arr[valid]
+            print(f"Seeded {int(valid.sum())} encoded rows from {args.seed_cache}", flush=True)
         targets.flush()
+    norms = np.linalg.norm(targets[indices].astype(np.float32), axis=1)
+    valid_mask = np.isclose(norms, 1, atol=.002)
+    todo = indices[~valid_mask]
+    initial_done = int(valid_mask.sum())
+    if offset > initial_done:
+        raise SystemExit("Completed partial-cache rows are corrupt")
     def progress(done):
         tmp = journal.with_suffix(".tmp")
         tmp.write_text(json.dumps({"fingerprint": fingerprint, "completed": done,
                                    "total": len(indices), "updated": time.time()}))
         tmp.replace(journal)
-    progress(offset)
+    progress(initial_done)
     backend = TeacherBackend(spec, args.device, basis)
     started = time.monotonic()
-    for number, start in enumerate(range(offset, len(indices), args.batch), 1):
-        rows = indices[start:start + args.batch]
+    done = initial_done
+    for number, start in enumerate(range(0, len(todo), args.batch), 1):
+        rows = todo[start:start + args.batch]
         images = []
         for i in rows:
             with Image.open(data.image_dir(args.split) / names[i]) as image:
                 images.append(image.convert("RGB"))
         targets[rows] = backend.encode_images(images, args.batch)
         targets.flush()
-        done = min(start + args.batch, len(indices))
+        done += len(rows)
         progress(done)
-        rate = (done - offset) / max(time.monotonic() - started, .001)
+        rate = (done - initial_done) / max(time.monotonic() - started, .001)
         print(f"{done}/{len(indices)}  {rate:.2f} images/s", flush=True)
         if args.max_batches and number >= args.max_batches and done < len(indices):
             print("Paused with resumable cache; rerun without --max-batches")
             return
+    final_norms = np.linalg.norm(targets[indices].astype(np.float32), axis=1)
+    if not np.all(np.isclose(final_norms, 1, atol=.002)):
+        raise SystemExit("Final cache validation failed: non-unit rows remain")
     if basis:
         basis_dest = data.CACHE / f"{tag}.basis.npz"
         basis_dest.write_bytes(basis.read_bytes())

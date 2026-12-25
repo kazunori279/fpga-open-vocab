@@ -1,0 +1,356 @@
+
+Efinix Static Timing Analysis Report
+Version: 2026.1.132
+Date: Fri Dec 25 07:34:02 2026
+
+Copyright (C) 2013 - 2026 Efinix, Inc. All rights reserved.
+
+Top-level Entity Name: gemm_top
+
+SDC Filename: /work/gemm_top.sdc
+
+Timing Model: C2
+	temperature : 0C to 85C
+	voltage : 1.1V +/-50mV
+	speedgrade : 2
+	technology : s40ll
+	status : final
+
+---------- Table of Contents (begin) ----------
+   1. Clock Frequency Summary
+   2. Clock Relationship Summary
+   3. Path Details for Max Critical Paths
+   4. Path Details for Min Critical Paths
+---------- Table of Contents (end) ------------
+
+---------- 1. Clock Frequency Summary (begin) ----------
+
+User target constrained clocks
+ Clock Name  Period (ns)  Frequency (MHz)    Waveform      Targets
+  link_clk      13.333        75.002      {0.000 6.666}   {link_clk}
+  clk_32m       31.250        32.000      {0.000 15.625}  {clk_32m} 
+
+Maximum possible analyzed clocks frequency
+ Clock Name  Period (ns)  Frequency (MHz)     Edge
+  link_clk      17.511        57.107         (R-R)
+  clk_32m       20.724        48.253         (R-R)
+
+Geomean max period: 19.050
+
+---------- Clock Frequency Summary (end) ---------------
+
+---------- 2. Clock Relationship Summary (begin) ----------
+
+Setup (Max) Clock Relationship
+  Launch Clock    Capture Clock   Constraint (ns)     Slack (ns)          Edge
+    link_clk         link_clk          13.333           -4.178           (R-R)
+    clk_32m          clk_32m           31.250           10.526           (R-R)
+
+Hold (Min) Clock Relationship
+  Launch Clock    Capture Clock   Constraint (ns)     Slack (ns)          Edge
+    link_clk         link_clk          0.000            0.375            (R-R)
+    clk_32m          clk_32m           0.000            0.641            (R-R)
+
+NOTE: Values are in nanoseconds.
+
+---------- Clock Relationship Summary (end) ---------------
+
+---------- 3. Path Details for Max Critical Paths (begin) ----------
+
+################################################################################
+Path Detail Report (link_clk vs link_clk)
+################################################################################
+
+
+++++ Path 1 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Path Begin    : u_tile/state[0]~FF|CLK               
+Path End      : u_tile/d_addr2[3]~FF|CE              
+Launch Clock  : link_clk (RISE)                      
+Capture Clock : link_clk (RISE)                      
+Slack         : -4.178 (required time - arrival time)
+Delay         : 16.228                               
+
+Logic Level             : 3
+Non-global nets on path : 4
+Global nets on path     : 0
+
+Launch Clock Path Delay        :  7.731
++ Clock To Q + Data Path Delay : 17.371
+---------------------------------------
+End-of-path arrival time       : 25.102
+
+Constraint                     : 13.333
++ Capture Clock Path Delay     :  7.731
+- Clock Uncertainty            :  0.140
+---------------------------------------
+End-of-path required time      : 20.924
+
+Launch Clock Path
+         name           model name   delay (ns)  cumulative delay (ns) pins on net    location
+================================================================================================
+link_clk                  inpad        0.000             0.000                0       (0,27) 
+link_clk                  inpad        0.420             0.420                2       (0,27) 
+link_clk                  net          3.993             4.413                2       (0,27) 
+   Routing elements:
+      Manhattan distance of X:1, Y:53
+CLKBUF__1|I               gbuf         3.318             7.731                2       (1,80) 
+CLKBUF__1|O               gbuf         0.000             7.731             3235       (1,80) 
+link_clk~O                net          0.000             7.731             3235       (1,80) 
+u_tile/state[0]~FF|CLK    ff           0.000             7.731             3235       (25,93)
+
+Data Path
+         name            model name   delay (ns)  cumulative delay (ns) pins on net    location
+=================================================================================================
+u_tile/state[0]~FF|Q        ff          0.650             0.650              31        (25,93) 
+u_tile/state[0]             net         4.660             5.310              31        (25,93) 
+   Routing elements:
+      Manhattan distance of X:6, Y:8
+LUT__22472|in[0]            lut         0.000             5.310              31        (19,101)
+LUT__22472|out              lut         0.000             5.310              24        (19,101)
+u_tile/rq_run               net         4.721            10.031              24        (19,101)
+   Routing elements: feedthru(2)
+      Manhattan distance of X:5, Y:10
+LUT__22950|in[0]            lut         0.000            10.031              24        (24,111)
+LUT__22950|out              lut         0.000            10.031              22        (24,111)
+u_tile/rq_adv               net         2.482            12.513              22        (24,111)
+   Routing elements:
+      Manhattan distance of X:10, Y:20
+LUT__23115|in[2]            lut         0.000            12.513              22        (14,131)
+LUT__23115|out              lut         0.000            12.513               6        (14,131)
+ceg_net18                   net         4.365            16.878               6        (14,131)
+   Routing elements:
+      Manhattan distance of X:3, Y:3
+u_tile/d_addr2[3]~FF|CE     ff          0.493            17.371               6        (11,134)
+
+Capture Clock Path
+          name            model name   delay (ns)  cumulative delay (ns) pins on net    location
+==================================================================================================
+link_clk                    inpad        0.000             0.000                0       (0,27)  
+link_clk                    inpad        0.420             0.420                2       (0,27)  
+link_clk                    net          3.993             4.413                2       (0,27)  
+   Routing elements:
+      Manhattan distance of X:1, Y:53
+CLKBUF__1|I                 gbuf         3.318             7.731                2       (1,80)  
+CLKBUF__1|O                 gbuf         0.000             7.731             3235       (1,80)  
+link_clk~O                  net          0.000             7.731             3235       (1,80)  
+u_tile/d_addr2[3]~FF|CLK    ff           0.000             7.731             3235       (11,134)
+
+################################################################################
+Path Detail Report (clk_32m vs clk_32m)
+################################################################################
+
+
+++++ Path 1 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Path Begin    : hb[4]~FF|CLK                         
+Path End      : r_cur[5]~FF|CE                       
+Launch Clock  : clk_32m (RISE)                       
+Capture Clock : clk_32m (RISE)                       
+Slack         : 10.526 (required time - arrival time)
+Delay         : 19.441                               
+
+Logic Level             : 4
+Non-global nets on path : 5
+Global nets on path     : 0
+
+Launch Clock Path Delay        :  7.006
++ Clock To Q + Data Path Delay : 20.584
+---------------------------------------
+End-of-path arrival time       : 27.590
+
+Constraint                     : 31.250
++ Capture Clock Path Delay     :  7.006
+- Clock Uncertainty            :  0.140
+---------------------------------------
+End-of-path required time      : 38.116
+
+Launch Clock Path
+    name      model name   delay (ns)  cumulative delay (ns) pins on net    location
+======================================================================================
+clk_32m         inpad        0.000             0.000               0        (0,102)
+clk_32m         inpad        0.420             0.420               2        (0,102)
+clk_32m         net          3.268             3.688               2        (0,102)
+   Routing elements:
+      Manhattan distance of X:1, Y:24
+CLKBUF__0|I     gbuf         3.318             7.006               2        (1,78) 
+CLKBUF__0|O     gbuf         0.000             7.006              78        (1,78) 
+clk_32m~O       net          0.000             7.006              78        (1,78) 
+hb[4]~FF|CLK    ff           0.000             7.006              78        (3,5)  
+
+Data Path
+      name        model name   delay (ns)  cumulative delay (ns) pins on net    location
+==========================================================================================
+hb[4]~FF|Q           ff          0.650             0.650              6          (3,5) 
+hb[4]                net         5.087             5.737              6          (3,5) 
+   Routing elements:
+      Manhattan distance of X:1, Y:1
+LUT__22425|in[0]     lut         0.000             5.737              6          (2,4) 
+LUT__22425|out       lut         0.000             5.737              2          (2,4) 
+n9049                net         1.563             7.300              2          (2,4) 
+   Routing elements:
+      Manhattan distance of X:0, Y:2
+LUT__22426|in[1]     lut         0.000             7.300              2          (2,2) 
+LUT__22426|out       lut         0.000             7.300              2          (2,2) 
+n9050                net         3.885            11.185              2          (2,2) 
+   Routing elements:
+      Manhattan distance of X:0, Y:9
+LUT__22429|in[0]     lut         0.000            11.185              2          (2,11)
+LUT__22429|out       lut         0.000            11.185              3          (2,11)
+n9053                net         3.159            14.344              3          (2,11)
+   Routing elements:
+      Manhattan distance of X:8, Y:8
+LUT__22430|in[2]     lut         0.000            14.344              3          (10,3)
+LUT__22430|out       lut         0.000            14.344              9          (10,3)
+n496                 net         5.747            20.091              9          (10,3)
+   Routing elements:
+      Manhattan distance of X:1, Y:4
+r_cur[5]~FF|CE       ff          0.493            20.584              9          (11,7)
+
+Capture Clock Path
+     name        model name   delay (ns)  cumulative delay (ns) pins on net    location
+=========================================================================================
+clk_32m            inpad        0.000             0.000               0        (0,102)
+clk_32m            inpad        0.420             0.420               2        (0,102)
+clk_32m            net          3.268             3.688               2        (0,102)
+   Routing elements:
+      Manhattan distance of X:1, Y:24
+CLKBUF__0|I        gbuf         3.318             7.006               2        (1,78) 
+CLKBUF__0|O        gbuf         0.000             7.006              78        (1,78) 
+clk_32m~O          net          0.000             7.006              78        (1,78) 
+r_cur[5]~FF|CLK    ff           0.000             7.006              78        (11,7) 
+
+---------- Path Details for Max Critical Paths (end) ---------------
+
+---------- 4. Path Details for Min Critical Paths (begin) ----------
+
+################################################################################
+Path Detail Report (link_clk vs link_clk)
+################################################################################
+
+
+++++ Path 1 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Path Begin    : u_tile/s4_wr[216]~FF|CLK            
+Path End      : u_tile/acc_mem__D$j12|WDATA[15]     
+Launch Clock  : link_clk (RISE)                     
+Capture Clock : link_clk (RISE)                     
+Slack         : 0.375 (arrival time - required time)
+Delay         : 0.386                               
+
+Logic Level             : 0
+Non-global nets on path : 1
+Global nets on path     : 0
+
+Launch Clock Path Delay        : 2.761
++ Clock To Q + Data Path Delay : 0.425
+--------------------------------------
+End-of-path arrival time       : 3.186
+
+Constraint                     : 0.000
++ Capture Clock Path Delay     : 2.761
++ Clock Uncertainty            : 0.050
+--------------------------------------
+End-of-path required time      : 2.811
+
+Launch Clock Path
+          name            model name   delay (ns)  cumulative delay (ns) pins on net    location
+==================================================================================================
+link_clk                    inpad        0.000             0.000                0       (0,27) 
+link_clk                    inpad        0.150             0.150                2       (0,27) 
+link_clk                    net          1.426             1.576                2       (0,27) 
+   Routing elements:
+      Manhattan distance of X:1, Y:53
+CLKBUF__1|I                 gbuf         1.185             2.761                2       (1,80) 
+CLKBUF__1|O                 gbuf         0.000             2.761             3235       (1,80) 
+link_clk~O                  net          0.000             2.761             3235       (1,80) 
+u_tile/s4_wr[216]~FF|CLK    ff           0.000             2.761             3235       (41,61)
+
+Data Path
+             name                model name   delay (ns)  cumulative delay (ns) pins on net    location
+=========================================================================================================
+u_tile/s4_wr[216]~FF|Q          ff               0.232            0.232              2         (41,61)
+u_tile/s4_wr[216]               net              0.386            0.618              2         (41,61)
+   Routing elements:
+      Manhattan distance of X:4, Y:19
+u_tile/acc_mem__D$j12|WDATA[15] ram_4096x20     -0.193            0.425              2         (45,42)
+
+Capture Clock Path
+           name             model name   delay (ns)  cumulative delay (ns) pins on net    location
+====================================================================================================
+link_clk                   inpad           0.000             0.000                0       (0,27) 
+link_clk                   inpad           0.150             0.150                2       (0,27) 
+link_clk                   net             1.426             1.576                2       (0,27) 
+   Routing elements:
+      Manhattan distance of X:1, Y:53
+CLKBUF__1|I                gbuf            1.185             2.761                2       (1,80) 
+CLKBUF__1|O                gbuf            0.000             2.761             3235       (1,80) 
+link_clk~O                 net             0.000             2.761             3235       (1,80) 
+u_tile/acc_mem__D$j12|WCLK ram_4096x20     0.000             2.761             3235       (45,42)
+
+################################################################################
+Path Detail Report (clk_32m vs clk_32m)
+################################################################################
+
+
+++++ Path 1 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Path Begin    : r_s0[1]~FF|CLK                      
+Path End      : r_s1[1]~FF|D                        
+Launch Clock  : clk_32m (RISE)                      
+Capture Clock : clk_32m (RISE)                      
+Slack         : 0.641 (arrival time - required time)
+Delay         : 0.459                               
+
+Logic Level             : 0
+Non-global nets on path : 1
+Global nets on path     : 0
+
+Launch Clock Path Delay        : 2.502
++ Clock To Q + Data Path Delay : 0.691
+--------------------------------------
+End-of-path arrival time       : 3.193
+
+Constraint                     : 0.000
++ Capture Clock Path Delay     : 2.502
++ Clock Uncertainty            : 0.050
+--------------------------------------
+End-of-path required time      : 2.552
+
+Launch Clock Path
+     name       model name   delay (ns)  cumulative delay (ns) pins on net    location
+========================================================================================
+clk_32m           inpad        0.000             0.000               0        (0,102)
+clk_32m           inpad        0.150             0.150               2        (0,102)
+clk_32m           net          1.167             1.317               2        (0,102)
+   Routing elements:
+      Manhattan distance of X:1, Y:24
+CLKBUF__0|I       gbuf         1.185             2.502               2        (1,78) 
+CLKBUF__0|O       gbuf         0.000             2.502              78        (1,78) 
+clk_32m~O         net          0.000             2.502              78        (1,78) 
+r_s0[1]~FF|CLK    ff           0.000             2.502              78        (9,3)  
+
+Data Path
+    name      model name   delay (ns)  cumulative delay (ns) pins on net    location
+======================================================================================
+r_s0[1]~FF|Q     ff          0.232             0.232              2          (9,3)
+r_s0[1]          net         0.459             0.691              2          (9,3)
+   Routing elements:
+      Manhattan distance of X:0, Y:1
+r_s1[1]~FF|D     ff          0.000             0.691              2          (9,2)
+
+Capture Clock Path
+     name       model name   delay (ns)  cumulative delay (ns) pins on net    location
+========================================================================================
+clk_32m           inpad        0.000             0.000               0        (0,102)
+clk_32m           inpad        0.150             0.150               2        (0,102)
+clk_32m           net          1.167             1.317               2        (0,102)
+   Routing elements:
+      Manhattan distance of X:1, Y:24
+CLKBUF__0|I       gbuf         1.185             2.502               2        (1,78) 
+CLKBUF__0|O       gbuf         0.000             2.502              78        (1,78) 
+clk_32m~O         net          0.000             2.502              78        (1,78) 
+r_s1[1]~FF|CLK    ff           0.000             2.502              78        (9,2)  
+
+---------- Path Details for Min Critical Paths (end) ---------------
+

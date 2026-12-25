@@ -11,7 +11,15 @@ __pycache__/
 
 # Build outputs
 firmware/build*/
+firmware/neon/build/
 rtl/build/
+rtl/neon/build/
+rtl/neon/bitstreams/*.place
+rtl/neon/bitstreams/*.gplace
+rtl/neon/bitstreams/*.qplace
+rtl/neon/bitstreams/*.place.out
+rtl/neon/bitstreams/*.pinout.csv
+rtl/neon/bitstreams/*.pt_timing.rpt
 
 # M4: the COCO corpus, the teacher embedding cache, and training runs. All
 # regenerable from model/*.py, and together tens of gigabytes.

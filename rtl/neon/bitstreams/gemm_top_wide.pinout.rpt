@@ -1,0 +1,67 @@
+
+# Efinity Pinout Report
+# Version: 2026.1.132
+# Date: 2026-12-25 07:34
+
+# Copyright (C) 2013 - 2026 Efinix Inc. All rights reserved.
+
+# Device: T8F49
+# Package status: final
+# Project: gemm_top_wide
+# Configuration mode: active (x1)
+
+# NOTE: Similar information is available in gemm_top_wide.pinout.csv
+
++------------+------------------------+-----------------------+---------------+----------------------+------------------+------+-------------+-----------------------------+
+| Pin Number |      Signal Name       |        Pin Name       |   Direction   |     I/O Standard     | I/O Bank Voltage | Bank |  Pull Type  |           Function          |
++------------+------------------------+-----------------------+---------------+----------------------+------------------+------+-------------+-----------------------------+
+|     A1     |        --VCC--         |        VCCA_PLL       |     Power     |                      |                  |  1C  |             |       1.1 V PLL Power       |
+|     A2     |        --GND--         |          GND          |     Power     |                      |                  |      |             |            Ground           |
+|     A3     |       --UNUSED--       |     GPIOL_18_CTRL2    |     Input     |                      |      3.3 V       |  1B  | weak pullup |        User IO/GCTRL        |
+|     A4     | --NSTATUS-- / link_ret |    GPIOL_21_NSTATUS   |     Output    | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1B  |             |    User IO/Configuration    |
+|     A5     |       --UNUSED--       |        GPIOR_05       |     Input     |                      |      3.3 V       |  2A  | weak pullup |           User IO           |
+|     A6     |        --GND--         |          GND          |     Power     |                      |                  |      |             |            Ground           |
+|     A7     |       --UNUSED--       |        GPIOR_07       |     Input     |                      |      3.3 V       |  2A  | weak pullup |           User IO           |
+|     B1     |        --GND--         |        GNDA_PLL       |     Power     |                      |                  |      |             |          PLL Ground         |
+|     B2     |        --VCC--         |        VCCIO1B        |     Power     |                      |      3.3 V       |  1B  |             |         VCCIO Power         |
+|     B3     |        link_clk        |     GPIOL_16_CLK2     |     Input     | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1B  |             |         User IO/GCLK        |
+|     B4     |        clk_32m         |     GPIOL_20_PLLIN    |     Input     | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1B  |             |      User IO/PLL_CLKIN      |
+|     B5     |       --UNUSED--       | GPIOR_02_RESERVED_OUT |     Input     |                      |      3.3 V       |  2A  | weak pullup |           User IO           |
+|     B6     |        --VCC--         |        VCCIO2A        |     Power     |                      |      3.3 V       |  2A  |             |         VCCIO Power         |
+|     B7     |       --UNUSED--       |        GPIOR_10       |     Input     |                      |      3.3 V       |  2A  | weak pullup |           User IO           |
+|     C1     |        --GND--         |          GND          |     Power     |                      |                  |      |             |            Ground           |
+|     C2     |       --UNUSED--       |     GPIOL_12_CTRL0    |     Input     |                      |      3.3 V       |  1A  | weak pullup |        User IO/GCTRL        |
+|     C3     |       --UNUSED--       |     GPIOL_14_CLK0     |     Input     |                      |      3.3 V       |  1A  | weak pullup |         User IO/GCLK        |
+|     C4     |        --VCC--         |          VCC          |     Power     |                      |                  |      |             |       1.1 V VCC Power       |
+|     C5     |        --GND--         |          GND          |     Power     |                      |                  |      |             |            Ground           |
+|     C6     |       --UNUSED--       |        GPIOR_13       |     Input     |                      |      3.3 V       |  2A  | weak pullup |           User IO           |
+|     C7     |       --CBUS1--        |  GPIOR_16_CTRL7_CBUS1 |     Input     |                      |      3.3 V       |  2A  | weak pullup | User IO/GCTRL/Configuration |
+|     D1     |        --VCC--         |        VCCIO1A        |     Power     |                      |      3.3 V       |  1A  |             |         VCCIO Power         |
+|     D2     |        --CDI3--        |     GPIOL_11_CDI3     |     Input     |                      |      3.3 V       |  1A  | weak pullup |           User IO           |
+|     D3     |       --UNUSED--       |     GPIOL_13_CTRL1    |     Input     |                      |      3.3 V       |  1A  | weak pullup |        User IO/GCTRL        |
+|     D4     |        --GND--         |          GND          |     Power     |                      |                  |      |             |            Ground           |
+|     D5     |        --VCC--         |          VCC          |     Power     |                      |                  |      |             |       1.1 V VCC Power       |
+|     D6     |       --CBUS0--        |     GPIOR_15_CBUS0    |     Input     |                      |      3.3 V       |  2A  | weak pullup |    User IO/Configuration    |
+|     D7     |       --CBUS2--        |  GPIOR_17_CTRL6_CBUS2 |     Input     |                      |      3.3 V       |  2A  | weak pullup | User IO/GCTRL/Configuration |
+|     E1     |   --CDI7-- / led_r_n   |     GPIOL_10_CDI7     |     Output    | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1A  |             |           User IO           |
+|     E2     |        --CDI2--        |     GPIOL_09_CDI2     |     Input     |                      |      3.3 V       |  1A  | weak pullup |           User IO           |
+|     E3     |        --CDI6--        |     GPIOL_07_CDI6     |     Input     |                      |      3.3 V       |  1A  | weak pullup |           User IO           |
+|     E4     |       --CBSEL1--       |  GPIOR_21_CLK4_CBSEL1 |     Input     |                      |      3.3 V       |  2B  | weak pullup |         User IO/GCLK        |
+|     E5     |       --UNUSED--       |     GPIOR_23_CTRL4    |     Input     |                      |      3.3 V       |  2B  | weak pullup |        User IO/GCTRL        |
+|     E6     |       --UNUSED--       |     GPIOR_19_CLK6     |     Input     |                      |      3.3 V       |  2A  | weak pullup |         User IO/GCLK        |
+|     E7     |        --GND--         |          GND          |     Power     |                      |                  |      |             |            Ground           |
+|     F1     |   --CDI1-- / led_g_n   |     GPIOL_06_CDI1     |     Output    | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1A  |             |    User IO/Configuration    |
+|     F2     |   --CDI0-- / link_d2   |     GPIOL_04_CDI0     |     Input     | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1A  |             |    User IO/Configuration    |
+|     F3     |   --CCK-- / link_d1    |      GPIOL_02_CCK     |     Input     | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1A  |             |    User IO/Configuration    |
+|     F4     |       --CDONE--        |         CDONE         | Bidirectional |                      |      3.3 V       |  1A  |             |        Configuration        |
+|     F5     |       --UNUSED--       |        GPIOR_24       |     Input     |                      |      3.3 V       |  2B  | weak pullup |           User IO           |
+|     F6     |       --CBSEL0--       |    GPIOR_26_CBSEL0    |     Input     |                      |      3.3 V       |  2B  | weak pullup |           User IO           |
+|     F7     |        --VCC--         |        VCCIO2B        |     Power     |                      |      3.3 V       |  2B  |             |         VCCIO Power         |
+|     G1     |   --CDI5-- / led_b_n   |     GPIOL_05_CDI5     |     Output    | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1A  |             |           User IO           |
+|     G2     |        --CDI4--        |     GPIOL_03_CDI4     |     Input     |                      |      3.3 V       |  1A  | weak pullup |           User IO           |
+|     G3     |   --SS_N-- / link_d0   |     GPIOL_01_SS_N     |     Input     | 3.3 V LVTTL / LVCMOS |      3.3 V       |  1A  |             |    User IO/Configuration    |
+|     G4     |      --CRESET_N--      |        CRESET_N       |     Input     |                      |      3.3 V       |  1A  |             |        Configuration        |
+|     G5     |        --CSI--         |      GPIOR_34_CSI     |     Input     |                      |      3.3 V       |  2B  | weak pullup |    User IO/Configuration    |
+|     G6     |        --CSO--         |      GPIOR_35_CSO     |     Input     |                      |      3.3 V       |  2B  | weak pullup |    User IO/Configuration    |
+|     G7     |       --TEST_N--       |    GPIOR_37_TEST_N    |     Input     |                      |      3.3 V       |  2B  | weak pullup |    User IO/Configuration    |
++------------+------------------------+-----------------------+---------------+----------------------+------------------+------+-------------+-----------------------------+
