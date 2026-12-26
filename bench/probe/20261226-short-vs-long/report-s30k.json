@@ -1,0 +1,610 @@
+{
+  "siglip": {
+    "run": "so400m-full-a05",
+    "spec": "ViT-SO400M-14-SigLIP2:webli",
+    "crc32": "0xF368CC6E",
+    "student_int4": {
+      "short": {
+        "cross-scene": {
+          "book": {
+            "prompts": [
+              "an opened book",
+              "a closed book"
+            ],
+            "signed_auc": 0.6419753086419753,
+            "raw_auc": 0.654320987654321
+          },
+          "glass": {
+            "prompts": [
+              "a glass with tea",
+              "an empty glass"
+            ],
+            "signed_auc": 0.6496,
+            "raw_auc": 0.6528
+          },
+          "laptop": {
+            "prompts": [
+              "an opened laptop",
+              "a closed laptop"
+            ],
+            "signed_auc": 0.5897920604914934,
+            "raw_auc": 0.7107750472589792
+          },
+          "refrigerator": {
+            "prompts": [
+              "an open refrigerator",
+              "a closed refrigerator"
+            ],
+            "signed_auc": 0.7378472222222222,
+            "raw_auc": 0.6961805555555556
+          },
+          "oven": {
+            "prompts": [
+              "an open oven",
+              "a closed oven"
+            ],
+            "signed_auc": 0.5983379501385041,
+            "raw_auc": 0.6011080332409973
+          },
+          "toilet": {
+            "prompts": [
+              "a toilet with the lid up",
+              "a toilet with the lid down"
+            ],
+            "signed_auc": 0.4928,
+            "raw_auc": 0.4736
+          },
+          "umbrella": {
+            "prompts": [
+              "an open umbrella",
+              "a folded umbrella"
+            ],
+            "signed_auc": 0.4128,
+            "raw_auc": 0.5456
+          },
+          "suitcase": {
+            "prompts": [
+              "an open suitcase",
+              "a closed suitcase"
+            ],
+            "signed_auc": 0.5651577503429356,
+            "raw_auc": 0.5679012345679012
+          },
+          "bowl": {
+            "prompts": [
+              "a bowl full of food",
+              "an empty bowl"
+            ],
+            "signed_auc": 0.6608,
+            "raw_auc": 0.72
+          },
+          "bed": {
+            "prompts": [
+              "an unmade bed",
+              "a neatly made bed"
+            ],
+            "signed_auc": 0.6652892561983471,
+            "raw_auc": 0.6570247933884298
+          }
+        },
+        "home": {
+          "towel": {
+            "prompts": [
+              "a neatly folded towel",
+              "a crumpled towel"
+            ],
+            "signed_auc": 1.0,
+            "raw_auc": 1.0
+          },
+          "mug": {
+            "prompts": [
+              "an upright mug",
+              "a mug lying on its side"
+            ],
+            "signed_auc": 0.4722222222222222,
+            "raw_auc": 0.8333333333333334
+          },
+          "banana": {
+            "prompts": [
+              "an unpeeled banana",
+              "a peeled banana"
+            ],
+            "signed_auc": 0.6111111111111112,
+            "raw_auc": 0.8333333333333334
+          },
+          "glasses": {
+            "prompts": [
+              "a pair of unfolded eyeglasses",
+              "a pair of folded eyeglasses"
+            ],
+            "signed_auc": 0.2222222222222222,
+            "raw_auc": 0.16666666666666666
+          },
+          "tray": {
+            "prompts": [
+              "a tray with keys",
+              "a tray with a wallet"
+            ],
+            "signed_auc": 0.75,
+            "raw_auc": 0.8611111111111112
+          },
+          "plant": {
+            "prompts": [
+              "a healthy basil plant",
+              "a wilted basil plant"
+            ],
+            "signed_auc": 0.3888888888888889,
+            "raw_auc": 0.6666666666666666
+          },
+          "hand_control": {
+            "prompts": [
+              "an open hand",
+              "a fist"
+            ],
+            "signed_auc": 0.19444444444444445,
+            "raw_auc": 0.0
+          }
+        }
+      },
+      "long": {
+        "cross-scene": {
+          "book": {
+            "prompts": [
+              "A hardcover or paperback book lying flat open with its printed pages spread wide apart so that the text inside is clearly visible.",
+              "A book shut completely closed with its front cover facing upward and none of its inner pages exposed."
+            ],
+            "signed_auc": 0.6450617283950617,
+            "raw_auc": 0.6574074074074074
+          },
+          "glass": {
+            "prompts": [
+              "A clear drinking glass filled with amber-colored brewed tea, showing liquid inside the transparent vessel.",
+              "A completely empty transparent drinking glass with no liquid, beverage, or contents inside it."
+            ],
+            "signed_auc": 0.68,
+            "raw_auc": 0.6784
+          },
+          "laptop": {
+            "prompts": [
+              "A portable laptop computer opened up at an angle so that both its display screen and keyboard are exposed and ready for use.",
+              "A portable laptop computer with its lid shut flat against the base, completely hiding the screen and keyboard."
+            ],
+            "signed_auc": 0.6389413988657845,
+            "raw_auc": 0.722117202268431
+          },
+          "refrigerator": {
+            "prompts": [
+              "A kitchen refrigerator with its main door swung wide open, revealing the illuminated interior shelves and stored food items.",
+              "A kitchen refrigerator with all of its doors firmly shut closed, showing only the smooth exterior front panel."
+            ],
+            "signed_auc": 0.7621527777777778,
+            "raw_auc": 0.7204861111111112
+          },
+          "oven": {
+            "prompts": [
+              "A kitchen oven with its front door pulled open downward, exposing the metal racks and dark cooking cavity inside.",
+              "A kitchen oven with its front door completely shut and latched closed, showing the exterior window and handle."
+            ],
+            "signed_auc": 0.6592797783933518,
+            "raw_auc": 0.6177285318559557
+          },
+          "toilet": {
+            "prompts": [
+              "A bathroom toilet with its seat cover lid lifted upright against the tank, leaving the open bowl clearly visible.",
+              "A bathroom toilet with its cover lid lowered flat down over the seat, completely covering the bowl."
+            ],
+            "signed_auc": 0.5824,
+            "raw_auc": 0.5968
+          },
+          "umbrella": {
+            "prompts": [
+              "A rain umbrella fully expanded and opened wide into a dome canopy shape, ready to shield from rain.",
+              "A rain umbrella tightly folded and collapsed shut into a narrow slender cylinder with its fabric wrapped around the shaft."
+            ],
+            "signed_auc": 0.5824,
+            "raw_auc": 0.6848
+          },
+          "suitcase": {
+            "prompts": [
+              "A travel suitcase unzipped and opened wide into two halves, exposing the interior packing compartments.",
+              "A travel suitcase zipped completely shut and closed up tightly into a single rectangular shell ready to carry."
+            ],
+            "signed_auc": 0.5473251028806584,
+            "raw_auc": 0.5528120713305898
+          },
+          "bowl": {
+            "prompts": [
+              "A ceramic or kitchen bowl filled with prepared food, ingredients, or a meal piled inside it.",
+              "A clean, completely empty kitchen bowl with nothing inside it and its bare interior surface fully visible."
+            ],
+            "signed_auc": 0.8512,
+            "raw_auc": 0.8432
+          },
+          "bed": {
+            "prompts": [
+              "A messy, unmade bedroom bed with rumpled sheets, bunched-up blankets, and tossed pillows after someone just got up.",
+              "A neatly made bedroom bed with smooth, tightly tucked sheets, a flat bedspread, and pillows arranged tidily at the head."
+            ],
+            "signed_auc": 0.6425619834710744,
+            "raw_auc": 0.6198347107438017
+          }
+        },
+        "home": {
+          "towel": {
+            "prompts": [
+              "A cloth bath or hand towel neatly folded into a tidy, flat rectangular stack with crisp aligned edges.",
+              "A messy, crumpled cloth towel bunched up and wrinkled in a disorganized heap on the surface."
+            ],
+            "signed_auc": 1.0,
+            "raw_auc": 1.0
+          },
+          "mug": {
+            "prompts": [
+              "A ceramic coffee mug standing upright on its flat bottom base with its open rim facing straight upward.",
+              "A ceramic coffee mug tipped over and lying sideways on its curved side with its opening facing horizontally."
+            ],
+            "signed_auc": 0.5277777777777778,
+            "raw_auc": 0.9722222222222222
+          },
+          "banana": {
+            "prompts": [
+              "A whole unpeeled yellow banana still completely enclosed inside its intact outer skin.",
+              "A partially or fully peeled banana with its yellow skin pulled back to expose the soft pale fruit inside."
+            ],
+            "signed_auc": 0.6666666666666666,
+            "raw_auc": 0.8611111111111112
+          },
+          "glasses": {
+            "prompts": [
+              "A pair of eyeglasses with both temple arms opened wide and extended outward, ready to be worn.",
+              "A pair of eyeglasses with both temple arms folded neatly inward flat against the front lenses."
+            ],
+            "signed_auc": 1.0,
+            "raw_auc": 1.0
+          },
+          "tray": {
+            "prompts": [
+              "A small catchall tabletop tray holding a set of metal keys resting inside it.",
+              "A small catchall tabletop tray holding a folded leather wallet resting inside it."
+            ],
+            "signed_auc": 0.8888888888888888,
+            "raw_auc": 0.8888888888888888
+          },
+          "plant": {
+            "prompts": [
+              "A healthy, vibrant potted basil plant with firm, upright bright green leaves growing vigorously.",
+              "A drooping, wilted potted basil plant with limp, sagging leaves showing clear signs of dehydration."
+            ],
+            "signed_auc": 0.5833333333333334,
+            "raw_auc": 0.7222222222222222
+          },
+          "hand_control": {
+            "prompts": [
+              "A human hand held up with the palm facing forward and all five fingers spread straight open.",
+              "A human hand tightly clenched into a closed fist with all fingers curled inward against the palm."
+            ],
+            "signed_auc": 0.7222222222222222,
+            "raw_auc": 1.0
+          }
+        }
+      }
+    },
+    "teacher": null,
+    "means": {
+      "student_int4": {
+        "short": {
+          "cross-scene": 0.6014399548035477,
+          "home": 0.5198412698412699
+        },
+        "long": {
+          "cross-scene": 0.6591322769783708,
+          "home": 0.7698412698412699
+        }
+      }
+    }
+  },
+  "gemma": {
+    "run": "compare43-gemma-s30k-seed0",
+    "spec": "gemma:google/embeddinggemma-2@f9972ac22e696a105c482202646979e33e4b5a1e",
+    "crc32": "0xAFF86EF7",
+    "student_int4": {
+      "short": {
+        "cross-scene": {
+          "book": {
+            "prompts": [
+              "an opened book",
+              "a closed book"
+            ],
+            "signed_auc": 0.5308641975308642,
+            "raw_auc": 0.5308641975308642
+          },
+          "glass": {
+            "prompts": [
+              "a glass with tea",
+              "an empty glass"
+            ],
+            "signed_auc": 0.6288,
+            "raw_auc": 0.6112
+          },
+          "laptop": {
+            "prompts": [
+              "an opened laptop",
+              "a closed laptop"
+            ],
+            "signed_auc": 0.500945179584121,
+            "raw_auc": 0.500945179584121
+          },
+          "refrigerator": {
+            "prompts": [
+              "an open refrigerator",
+              "a closed refrigerator"
+            ],
+            "signed_auc": 0.8402777777777778,
+            "raw_auc": 0.8229166666666666
+          },
+          "oven": {
+            "prompts": [
+              "an open oven",
+              "a closed oven"
+            ],
+            "signed_auc": 0.5817174515235457,
+            "raw_auc": 0.5429362880886427
+          },
+          "toilet": {
+            "prompts": [
+              "a toilet with the lid up",
+              "a toilet with the lid down"
+            ],
+            "signed_auc": 0.6192,
+            "raw_auc": 0.6352
+          },
+          "umbrella": {
+            "prompts": [
+              "an open umbrella",
+              "a folded umbrella"
+            ],
+            "signed_auc": 0.432,
+            "raw_auc": 0.3904
+          },
+          "suitcase": {
+            "prompts": [
+              "an open suitcase",
+              "a closed suitcase"
+            ],
+            "signed_auc": 0.6680384087791496,
+            "raw_auc": 0.6735253772290809
+          },
+          "bowl": {
+            "prompts": [
+              "a bowl full of food",
+              "an empty bowl"
+            ],
+            "signed_auc": 0.7424,
+            "raw_auc": 0.8128
+          },
+          "bed": {
+            "prompts": [
+              "an unmade bed",
+              "a neatly made bed"
+            ],
+            "signed_auc": 0.5785123966942148,
+            "raw_auc": 0.5537190082644629
+          }
+        },
+        "home": {
+          "towel": {
+            "prompts": [
+              "a neatly folded towel",
+              "a crumpled towel"
+            ],
+            "signed_auc": 0.8888888888888888,
+            "raw_auc": 1.0
+          },
+          "mug": {
+            "prompts": [
+              "an upright mug",
+              "a mug lying on its side"
+            ],
+            "signed_auc": 0.7777777777777778,
+            "raw_auc": 1.0
+          },
+          "banana": {
+            "prompts": [
+              "an unpeeled banana",
+              "a peeled banana"
+            ],
+            "signed_auc": 0.4166666666666667,
+            "raw_auc": 0.6388888888888888
+          },
+          "glasses": {
+            "prompts": [
+              "a pair of unfolded eyeglasses",
+              "a pair of folded eyeglasses"
+            ],
+            "signed_auc": 0.4722222222222222,
+            "raw_auc": 0.75
+          },
+          "tray": {
+            "prompts": [
+              "a tray with keys",
+              "a tray with a wallet"
+            ],
+            "signed_auc": 0.6666666666666666,
+            "raw_auc": 0.6388888888888888
+          },
+          "plant": {
+            "prompts": [
+              "a healthy basil plant",
+              "a wilted basil plant"
+            ],
+            "signed_auc": 0.6388888888888888,
+            "raw_auc": 0.5833333333333334
+          },
+          "hand_control": {
+            "prompts": [
+              "an open hand",
+              "a fist"
+            ],
+            "signed_auc": 0.7222222222222222,
+            "raw_auc": 0.9444444444444444
+          }
+        }
+      },
+      "long": {
+        "cross-scene": {
+          "book": {
+            "prompts": [
+              "A hardcover or paperback book lying flat open with its printed pages spread wide apart so that the text inside is clearly visible.",
+              "A book shut completely closed with its front cover facing upward and none of its inner pages exposed."
+            ],
+            "signed_auc": 0.5154320987654321,
+            "raw_auc": 0.5123456790123457
+          },
+          "glass": {
+            "prompts": [
+              "A clear drinking glass filled with amber-colored brewed tea, showing liquid inside the transparent vessel.",
+              "A completely empty transparent drinking glass with no liquid, beverage, or contents inside it."
+            ],
+            "signed_auc": 0.6496,
+            "raw_auc": 0.6432
+          },
+          "laptop": {
+            "prompts": [
+              "A portable laptop computer opened up at an angle so that both its display screen and keyboard are exposed and ready for use.",
+              "A portable laptop computer with its lid shut flat against the base, completely hiding the screen and keyboard."
+            ],
+            "signed_auc": 0.5954631379962193,
+            "raw_auc": 0.5992438563327032
+          },
+          "refrigerator": {
+            "prompts": [
+              "A kitchen refrigerator with its main door swung wide open, revealing the illuminated interior shelves and stored food items.",
+              "A kitchen refrigerator with all of its doors firmly shut closed, showing only the smooth exterior front panel."
+            ],
+            "signed_auc": 0.7118055555555556,
+            "raw_auc": 0.6944444444444444
+          },
+          "oven": {
+            "prompts": [
+              "A kitchen oven with its front door pulled open downward, exposing the metal racks and dark cooking cavity inside.",
+              "A kitchen oven with its front door completely shut and latched closed, showing the exterior window and handle."
+            ],
+            "signed_auc": 0.703601108033241,
+            "raw_auc": 0.628808864265928
+          },
+          "toilet": {
+            "prompts": [
+              "A bathroom toilet with its seat cover lid lifted upright against the tank, leaving the open bowl clearly visible.",
+              "A bathroom toilet with its cover lid lowered flat down over the seat, completely covering the bowl."
+            ],
+            "signed_auc": 0.5968,
+            "raw_auc": 0.5984
+          },
+          "umbrella": {
+            "prompts": [
+              "A rain umbrella fully expanded and opened wide into a dome canopy shape, ready to shield from rain.",
+              "A rain umbrella tightly folded and collapsed shut into a narrow slender cylinder with its fabric wrapped around the shaft."
+            ],
+            "signed_auc": 0.5632,
+            "raw_auc": 0.4736
+          },
+          "suitcase": {
+            "prompts": [
+              "A travel suitcase unzipped and opened wide into two halves, exposing the interior packing compartments.",
+              "A travel suitcase zipped completely shut and closed up tightly into a single rectangular shell ready to carry."
+            ],
+            "signed_auc": 0.7448559670781894,
+            "raw_auc": 0.7366255144032922
+          },
+          "bowl": {
+            "prompts": [
+              "A ceramic or kitchen bowl filled with prepared food, ingredients, or a meal piled inside it.",
+              "A clean, completely empty kitchen bowl with nothing inside it and its bare interior surface fully visible."
+            ],
+            "signed_auc": 0.7344,
+            "raw_auc": 0.7376
+          },
+          "bed": {
+            "prompts": [
+              "A messy, unmade bedroom bed with rumpled sheets, bunched-up blankets, and tossed pillows after someone just got up.",
+              "A neatly made bedroom bed with smooth, tightly tucked sheets, a flat bedspread, and pillows arranged tidily at the head."
+            ],
+            "signed_auc": 0.6487603305785123,
+            "raw_auc": 0.6446280991735537
+          }
+        },
+        "home": {
+          "towel": {
+            "prompts": [
+              "A cloth bath or hand towel neatly folded into a tidy, flat rectangular stack with crisp aligned edges.",
+              "A messy, crumpled cloth towel bunched up and wrinkled in a disorganized heap on the surface."
+            ],
+            "signed_auc": 0.8888888888888888,
+            "raw_auc": 0.9444444444444444
+          },
+          "mug": {
+            "prompts": [
+              "A ceramic coffee mug standing upright on its flat bottom base with its open rim facing straight upward.",
+              "A ceramic coffee mug tipped over and lying sideways on its curved side with its opening facing horizontally."
+            ],
+            "signed_auc": 0.6666666666666666,
+            "raw_auc": 1.0
+          },
+          "banana": {
+            "prompts": [
+              "A whole unpeeled yellow banana still completely enclosed inside its intact outer skin.",
+              "A partially or fully peeled banana with its yellow skin pulled back to expose the soft pale fruit inside."
+            ],
+            "signed_auc": 0.6388888888888888,
+            "raw_auc": 0.6666666666666666
+          },
+          "glasses": {
+            "prompts": [
+              "A pair of eyeglasses with both temple arms opened wide and extended outward, ready to be worn.",
+              "A pair of eyeglasses with both temple arms folded neatly inward flat against the front lenses."
+            ],
+            "signed_auc": 0.5555555555555556,
+            "raw_auc": 0.7222222222222222
+          },
+          "tray": {
+            "prompts": [
+              "A small catchall tabletop tray holding a set of metal keys resting inside it.",
+              "A small catchall tabletop tray holding a folded leather wallet resting inside it."
+            ],
+            "signed_auc": 0.6111111111111112,
+            "raw_auc": 0.5833333333333334
+          },
+          "plant": {
+            "prompts": [
+              "A healthy, vibrant potted basil plant with firm, upright bright green leaves growing vigorously.",
+              "A drooping, wilted potted basil plant with limp, sagging leaves showing clear signs of dehydration."
+            ],
+            "signed_auc": 0.6111111111111112,
+            "raw_auc": 0.6111111111111112
+          },
+          "hand_control": {
+            "prompts": [
+              "A human hand held up with the palm facing forward and all five fingers spread straight open.",
+              "A human hand tightly clenched into a closed fist with all fingers curled inward against the palm."
+            ],
+            "signed_auc": 0.8055555555555556,
+            "raw_auc": 0.8055555555555556
+          }
+        }
+      }
+    },
+    "teacher": null,
+    "means": {
+      "student_int4": {
+        "short": {
+          "cross-scene": 0.6122755411889673,
+          "home": 0.6547619047619048
+        },
+        "long": {
+          "cross-scene": 0.646391819800715,
+          "home": 0.6825396825396826
+        }
+      }
+    }
+  }
+}
