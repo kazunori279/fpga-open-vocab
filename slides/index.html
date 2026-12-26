@@ -1524,6 +1524,34 @@ enrol : an opened book, level +1.07, scatter 0.14
   </ul>
 </section>
 
+<!-- ============ OPUS VS GEMINI 4 NEON CODE COMPARISON ============ -->
+<section class="slide">
+  <div class="h">Opus vs Gemini 4 Neon: RTL &amp; MCU code comparison</div>
+  <div class="hsub">Side-by-side comparison of the shipped Opus stack (<code>rtl/</code>, <code>firmware/</code>) and the clean-room Gemini 4 Neon stack (<code>rtl/neon/</code>, <code>firmware/neon/</code>).</div>
+  <table class="gt tight" style="margin-top:18px; font-size:16px;">
+    <thead>
+      <tr>
+        <th style="width:280px;">Dimension</th>
+        <th class="r">Original (Opus)</th>
+        <th class="r">Gemini 4 Neon</th>
+        <th style="width:270px;">Observation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>FPGA RTL (5 Verilog files)</td><td class="r">3,671 lines</td><td class="r"><b>1,930 lines</b></td><td>-47% LOC (no legacy probe knobs)</td></tr>
+      <tr><td>MCU core (5 C files)</td><td class="r">1,777 lines</td><td class="r"><b>1,360 lines</b></td><td>-23% LOC (<code>-Werror</code>, 0 warnings)</td></tr>
+      <tr><td>Bit-exact verification</td><td class="r">19,072 w / 2,048 f</td><td class="r"><b>19,072 w / 2,048 f</b></td><td>Identical <code>KPACK=1</code> cycles (882,252)</td></tr>
+      <tr><td>T8F49C2 <code>gemm_top</code> (NARROW)</td><td class="r">6,265 LE · 56.65 MHz</td><td class="r">6,280 LE · <b>57.11 MHz</b></td><td>+0.45 MHz Fmax · 21 RAM · 8 MULT</td></tr>
+      <tr><td>T8F49C2 <code>gemm_top_wide</code> (WIDE)</td><td class="r">6,232 LE · 52.87 MHz</td><td class="r">6,241 LE · <b>54.29 MHz</b></td><td>+1.42 MHz Fmax · 21 RAM · 8 MULT</td></tr>
+      <tr><td>RP2350 UF2 (Gemma export)</td><td class="r">2,235,392 B</td><td class="r"><b>2,231,296 B</b></td><td>-4.1 KB, same wire protocol</td></tr>
+    </tbody>
+  </table>
+  <ul class="dots" style="margin-top:18px; font-size:17px;">
+    <li><b>Why LOC differs:</b> Opus evolved incrementally across M6–M16 with extensive hardware-bring-up notes and experimental parameters (<code>DPIPE</code>, <code>APACK</code>). Neon generated a clean-room implementation directly against the frozen specs and testbenches.</li>
+    <li><b>Validation status:</b> Opus is hardware-validated on the Forgix board (293 ms/frame). Neon matches bit-exact in simulation, passes Efinity PnR with slightly higher static Fmax, and builds <code>forgix_neon_m9.uf2</code>; on-board timing remains to be measured.</li>
+  </ul>
+</section>
+
 <!-- ============ SHORT VS LONG DESCRIPTIVE PHRASES (SIGLIP VS GEMMA) ============ -->
 <section class="slide">
   <div class="h">Short vs long descriptive phrases: SigLIP vs Gemma</div>
@@ -1629,7 +1657,7 @@ enrol : an opened book, level +1.07, scatter 0.14
 </div></div>
 
 <div id="lang"><a href="index.ja.html?lang=ja" hreflang="ja">日本語</a></div>
-<div id="hud">1 / 49</div>
+<div id="hud">1 / 50</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> navigate &nbsp; <kbd>f</kbd> fullscreen</div>
 
 <script>

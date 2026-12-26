@@ -1532,6 +1532,34 @@ enrol : an opened book, level +1.07, scatter 0.14
   </ul>
 </section>
 
+<!-- ============ OPUS VS GEMINI 4 NEON CODE COMPARISON ============ -->
+<section class="slide">
+  <div class="h">Opus vs Gemini 4 Neon：RTL・MCU コード比較</div>
+  <div class="hsub">既存の Opus 実装（<code>rtl/</code>, <code>firmware/</code>）と Gemini 4 Neon のクリーンルーム実装（<code>rtl/neon/</code>, <code>firmware/neon/</code>）の比較。</div>
+  <table class="gt tight" style="margin-top:18px; font-size:15px;">
+    <thead>
+      <tr>
+        <th style="width:280px;">比較項目</th>
+        <th class="r">既存（Opus）</th>
+        <th class="r">Gemini 4 Neon</th>
+        <th style="width:270px;">所見</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>FPGA RTL（Verilog 5ファイル）</td><td class="r">3,671 行</td><td class="r"><b>1,930 行</b></td><td>-47%（実験用パラメータなし）</td></tr>
+      <tr><td>MCU コア（C 5ファイル）</td><td class="r">1,777 行</td><td class="r"><b>1,360 行</b></td><td>-23%（<code>-Werror</code> 警告0）</td></tr>
+      <tr><td>Bit-exact 検証</td><td class="r">19,072 語 / 2,048 f</td><td class="r"><b>19,072 語 / 2,048 f</b></td><td><code>KPACK=1</code> 同一 882,252 cycles</td></tr>
+      <tr><td>T8F49C2 <code>gemm_top</code> (NARROW)</td><td class="r">6,265 LE · 56.65 MHz</td><td class="r">6,280 LE · <b>57.11 MHz</b></td><td>+0.45 MHz · 21 RAM · 8 MULT</td></tr>
+      <tr><td>T8F49C2 <code>gemm_top_wide</code> (WIDE)</td><td class="r">6,232 LE · 52.87 MHz</td><td class="r">6,241 LE · <b>54.29 MHz</b></td><td>+1.42 MHz · 21 RAM · 8 MULT</td></tr>
+      <tr><td>RP2350 UF2（Gemma export）</td><td class="r">2,235,392 B</td><td class="r"><b>2,231,296 B</b></td><td>-4.1 KB、同一ワイヤプロトコル</td></tr>
+    </tbody>
+  </table>
+  <ul class="dots" style="margin-top:18px; font-size:16px;">
+    <li><b>行数の差の背景:</b> Opus 版は M6〜M16 の実機立ち上げを通じて段階的に発展したため、詳細な設計メモや検証用パラメータ（<code>DPIPE</code>, <code>APACK</code>）を含む。Neon 版は確定仕様・テストベンチに対してクリーンルームで一括生成した。</li>
+    <li><b>検証ステータス:</b> Opus 版は Forgix 実機検証済み（293 ms/frame）。Neon 版はシミュレーション bit-exact 一致・Efinity 配置配線（静的 Fmax わずかに上回る）・<code>forgix_neon_m9.uf2</code> ビルドまで完了（実機計測は未実施）。</li>
+  </ul>
+</section>
+
 <!-- ============ SHORT VS LONG DESCRIPTIVE PHRASES (SIGLIP VS GEMMA) ============ -->
 <section class="slide">
   <div class="h">短文 vs 長文フレーズ比較：SigLIP vs Gemma</div>
@@ -1637,7 +1665,7 @@ enrol : an opened book, level +1.07, scatter 0.14
 </div></div>
 
 <div id="lang"><a href="index.html?lang=en" hreflang="en">English</a></div>
-<div id="hud">1 / 49</div>
+<div id="hud">1 / 50</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> ページ送り &nbsp; <kbd>f</kbd> 全画面</div>
 
 <script>
