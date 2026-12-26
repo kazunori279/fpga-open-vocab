@@ -356,7 +356,7 @@
   </div>
   <div class="footerbar">
     <span class="pill">fpga-open-vocab · Forgix RP2354A + Efinix Trion T8</span>
-    <span>2026年11月更新 · 50分</span>
+    <span>2026年12月更新 · 55分</span>
   </div>
 </section>
 
@@ -374,7 +374,8 @@
       <li><span class="num">04</span><span class="txt">推論の高速化</span><span class="min">7分</span></li>
       <li><span class="num">05</span><span class="txt">埋め込みから判定へ</span><span class="min">7分</span></li>
       <li><span class="num">06</span><span class="txt">実装で分かったこと</span><span class="min">5分</span></li>
-      <li><span class="num">07</span><span class="txt">まとめとQ&amp;A</span><span class="min">2分</span></li>
+      <li><span class="num">07</span><span class="txt">EmbeddingGemma 2 と Gemini 4 Neon</span><span class="min">5分</span></li>
+      <li><span class="num">08</span><span class="txt">まとめとQ&amp;A</span><span class="min">2分</span></li>
     </ol>
   </div></section>
 
@@ -1468,9 +1469,101 @@ enrol : an opened book, level +1.07, scatter 0.14
     </ul>
   </div></section>
 
-<!-- ============ SECTION 07 · WRAP-UP ============ -->
+<!-- ============ SECTION 07 · EMBEDDINGGEMMA 2 & GEMINI 4 NEON ============ -->
 <section class="slide divider">
   <div class="num">07</div>
+  <div class="name">EmbeddingGemma 2 と Gemini 4 Neon</div>
+  <div class="kick">切り替え可能なオープン・マルチモーダル教師モデル、Gemini 4 NeonによるRTL/MCU新規生成、および短文・長文プロンプト比較。</div>
+</section>
+
+<!-- ============ EMBEDDINGGEMMA 2 TEACHER & FULL-DATA DISTILLATION ============ -->
+<section class="slide">
+  <div class="h">EmbeddingGemma 2 教師バックエンドとフルデータ蒸留</div>
+  <div class="hsub">既存の SigLIP 2 スタックをそのまま維持しつつ、切り替え可能な第2の教師バックエンドを追加。</div>
+  <table class="gt tight" style="margin-top:20px; font-size:16px;">
+    <thead>
+      <tr>
+        <th style="width:290px;">モデル / バリアント</th>
+        <th class="r">Holdout top-1</th>
+        <th class="r">Cross-scene AUC</th>
+        <th class="r">Home AUC</th>
+        <th class="r">fp32とのCosine</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Gemma 30k · int4 / RGB565</td><td class="r">0.402 <span style="opacity:.6">(fp32)</span></td><td class="r">0.6123</td><td class="r">0.6548</td><td class="r">0.9648</td></tr>
+      <tr><td>Gemma full (118k, 40 ep) · fp32 / RGB888</td><td class="r"><b>0.715</b></td><td class="r"><b>0.6386</b></td><td class="r"><b>0.7778</b></td><td class="r">1.0000</td></tr>
+      <tr><td>Gemma full · int8 / RGB565</td><td class="r">—</td><td class="r"><b>0.6390</b></td><td class="r"><b>0.7778</b></td><td class="r">0.9935</td></tr>
+      <tr><td>Gemma full · int4 PTQ / RGB565</td><td class="r">—</td><td class="r">0.6153</td><td class="r">0.5595</td><td class="r">0.7974</td></tr>
+      <tr><td>Gemma full · int4 QAT (10 ep) / RGB565</td><td class="r"><b>0.667</b> <span style="opacity:.6">(int4)</span></td><td class="r">0.6059</td><td class="r">0.4405</td><td class="r"><b>0.9018</b></td></tr>
+    </tbody>
+  </table>
+  <ul class="dots" style="margin-top:20px; font-size:17px;">
+    <li><b>PCA不要:</b> <code>google/embeddinggemma-2</code> の Matryoshka (MRL) 先頭512次元をそのまま利用し、ボード側の512次元フォーマットと780 KB int4 生徒構成を変更せずに搭載。</li>
+    <li><b>フルデータの潜在力とPTQ劣化:</b> 118k枚蒸留で holdout top-1 が <b>0.715</b>（SigLIP full: 0.635）、int8でも Home AUC <b>0.7778</b> を維持する一方、単純な int4 PTQ では cosine が 0.7974 へ低下。</li>
+    <li><b>QATの知見:</b> BN-folded STE による int4 QAT で量子化耐性（<code>0.797 → 0.902</code>）と int4 COCO top-1（<code>0.514 → 0.667</code>）は回復。一方、BN統計固定の微調整による合成 home 領域への過適合も判明。</li>
+  </ul>
+</section>
+
+<!-- ============ GEMINI 4 NEON AGENTIC EDA: FPGA RTL & MCU FIRMWARE ============ -->
+<section class="slide">
+  <div class="h">Gemini 4 Neon による FPGA RTL・MCU ファームウェア新規生成</div>
+  <div class="hsub">既存の SigLIP 用 RTL と <code>forgix_m9</code> を無変更のまま、<code>rtl/neon/</code> と <code>firmware/neon/</code> をクリーンルーム実装。</div>
+  <table class="gt tight" style="margin-top:20px; font-size:16px;">
+    <thead>
+      <tr>
+        <th style="width:280px;">Efinity 2026.1 配置配線 (T8F49C2)</th>
+        <th class="r">LEs (/ 7,384)</th>
+        <th class="r">FFs (/ 5,280)</th>
+        <th class="r">RAM_5K (/ 24)</th>
+        <th class="r">MULT (/ 8)</th>
+        <th class="r"><code>link_clk</code> Fmax</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>rtl/neon/gemm_top</code> (NARROW, RQ=1, KPACK=1)</td><td class="r">6,280 (85.1%)</td><td class="r">3,261 (61.8%)</td><td class="r">21 (87.5%)</td><td class="r">8 (100%)</td><td class="r"><b>57.11 MHz</b></td></tr>
+      <tr><td><code>rtl/neon/gemm_top_wide</code> (WIDE, RQ=1, KPACK=1)</td><td class="r">6,241 (84.5%)</td><td class="r">3,255 (61.7%)</td><td class="r">21 (87.5%)</td><td class="r">8 (100%)</td><td class="r"><b>54.29 MHz</b></td></tr>
+    </tbody>
+  </table>
+  <ul class="dots" style="margin-top:22px; font-size:17px;">
+    <li><b>FPGA RTL (<code>rtl/neon/</code>):</b> Verilog-2005 5モジュールを新規生成（警告0）。SigLIP / Gemma 両 export の1レーン・3レーン試験で <b>19,072 / 19,072</b> 語 bit-exact 一致。<code>KPACK=1</code> で演算サイクルを <b>1,241,964 → 882,252（1.408倍）</b>に削減。</li>
+    <li><b>MCU ファームウェア (<code>firmware/neon/</code>):</b> Cortex-M33 DSP 対応を含む C 5モジュールを <code>-Wall -Wextra -Werror</code> で構築。<b>2,048 / 2,048</b> float bit-exact 一致、RP2350 用 <code>forgix_neon_m9.uf2</code>（2.1 MiB）を生成。</li>
+    <li><b>自動パイプライン:</b> <code>tools/run_gemma_full_pipeline.py</code> で蒸留・評価・Neon RTL/MCU 検証・UF2ビルド・<code>artifacts/demo-gemma-neon/</code> へのパッケージングを一貫自動化。</li>
+  </ul>
+</section>
+
+<!-- ============ SHORT VS LONG DESCRIPTIVE PHRASES (SIGLIP VS GEMMA) ============ -->
+<section class="slide">
+  <div class="h">短文 vs 長文フレーズ比較：SigLIP vs Gemma</div>
+  <div class="hsub">合成画像17コントラスト（cross-scene 10件 + home 7件）の平均 Standardized Signed AUC（実機 int4/RGB565 生徒 vs 教師）。</div>
+  <table class="gt tight" style="margin-top:18px; font-size:15px;">
+    <thead>
+      <tr>
+        <th style="width:320px;">モデル</th>
+        <th class="r">短文 cross</th>
+        <th class="r">長文 cross (Δ)</th>
+        <th class="r">短文 home</th>
+        <th class="r">長文 home (Δ)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>SigLIP full (<code>so400m-full-a05</code>, int4)</td><td class="r">0.6014</td><td class="r"><b>0.6591</b> (+0.058)</td><td class="r">0.5198</td><td class="r"><b>0.7698</b> (+0.250)</td></tr>
+      <tr><td>Gemma 30k (<code>compare43-gemma-s30k</code>, int4)</td><td class="r">0.6123</td><td class="r"><b>0.6464</b> (+0.034)</td><td class="r"><b>0.6548</b></td><td class="r"><b>0.6825</b> (+0.028)</td></tr>
+      <tr><td>Gemma full PTQ (<code>gemma2-full-neon</code>, int4)</td><td class="r"><b>0.6153</b></td><td class="r"><b>0.6479</b> (+0.033)</td><td class="r">0.5595</td><td class="r"><b>0.6071</b> (+0.048)</td></tr>
+      <tr><td>Gemma full QAT (<code>gemma2-full-neon-qat</code>, int4)</td><td class="r">0.6059</td><td class="r"><b>0.6321</b> (+0.026)</td><td class="r">0.4405</td><td class="r"><b>0.5714</b> (+0.131)</td></tr>
+      <tr style="opacity:.78;"><td>SigLIP 2 SO400M 教師単体（参考）</td><td class="r">0.8161</td><td class="r">0.8204 (+0.004)</td><td class="r">0.9405</td><td class="r">0.8849 (-0.056)</td></tr>
+      <tr style="opacity:.78;"><td>EmbeddingGemma 2 教師単体（参考）</td><td class="r"><b>0.8421</b></td><td class="r">0.7966 (-0.046)</td><td class="r">0.8730</td><td class="r">0.8651 (-0.008)</td></tr>
+    </tbody>
+  </table>
+  <ul class="dots" style="margin-top:18px; font-size:16px;">
+    <li><b>短文フレーズは Gemma 生徒が優位:</b> <i>"an open hand"</i> / <i>"a fist"</i> などの短い表現では、cross-scene（<code>0.6153</code> vs <code>0.6014</code>）・home（<code>0.6548</code> vs <code>0.5198</code>）ともに Gemma 生徒が SigLIP 生徒を上回った。</li>
+    <li><b>長文の視覚描写で全1.4M int4 生徒が大幅改善:</b> 教師単体は横ばい〜微減なのに対し、20〜35語の具体的な外観描写では全生徒モデルが上昇（SigLIP home <b>+0.250</b>、Gemma QAT <b>+0.131</b>）。超軽量CNNの空間では、色・形・開閉状態を言語で明示するほど分離軸が揃いやすい。</li>
+  </ul>
+</section>
+
+<!-- ============ SECTION 08 · WRAP-UP ============ -->
+<section class="slide divider">
+  <div class="num">08</div>
   <div class="name">まとめとQ&amp;A</div>
   <div class="kick">主な成果と残る制約を整理し、実装と測定記録の参照先を紹介します。</div>
 </section>
@@ -1505,6 +1598,8 @@ enrol : an opened book, level +1.07, scatter 0.14
       <li><code>docs/history.md</code>：設計の変更履歴と過去の実装から得た知見</li>
       <li><code>docs/monitor.md</code>：シーンの変化を監視する装置としての使い方</li>
       <li><code>docs/fit.md</code>：想定する用途に適するかを評価する方法</li>
+      <li><code>docs/teachers.md</code>：SigLIP 2 / EmbeddingGemma 2 バックエンドと比較記録</li>
+      <li><code>rtl/neon/</code>・<code>firmware/neon/</code>：Gemini 4 Neon が新規生成した RTL・MCU スタック</li>
     </ul>
     <div class="lbl"><svg class="lico" width="26" height="26" viewBox="0 0 26 26" fill="none">
       <path d="M 5 2 h 11 l 5 5 v 17 H 5 Z" stroke="#188038" stroke-width="2" stroke-linejoin="round"/>
@@ -1522,7 +1617,7 @@ enrol : an opened book, level +1.07, scatter 0.14
       <path d="M 2 18 l 11 6 l 11 -6" stroke="#f9ab00" stroke-width="2" stroke-linejoin="round" fill="none"/>
     </svg>スタック</div>
     <ul class="dots">
-      <li>CLIP：arxiv.org/abs/2103.00020。現在の教師モデル：SigLIP 2 SO400M</li>
+      <li>教師モデル：SigLIP 2 SO400M（既定）および EmbeddingGemma 2（512次元MRL）。Agentic EDA：Gemini 4 Neon</li>
       <li>Forgix：forgix.tech。FPGA：Efinix Trion T8。MCU：Raspberry Pi RP2354A</li>
       <li>FPGAオーディオシンセサイザー：github.com/kazunori279/xls32-fpga-synth</li>
     </ul>
@@ -1542,7 +1637,7 @@ enrol : an opened book, level +1.07, scatter 0.14
 </div></div>
 
 <div id="lang"><a href="index.html?lang=en" hreflang="en">English</a></div>
-<div id="hud">1 / 44</div>
+<div id="hud">1 / 49</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> ページ送り &nbsp; <kbd>f</kbd> 全画面</div>
 
 <script>
