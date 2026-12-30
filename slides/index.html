@@ -1544,6 +1544,7 @@ enrol : an opened book, level +1.07, scatter 0.14
       <tr><td>T8F49C2 <code>gemm_top</code> (NARROW)</td><td class="r">6,265 LE · 56.65 MHz</td><td class="r">6,280 LE · <b>57.11 MHz</b></td><td>+0.45 MHz Fmax · 21 RAM · 8 MULT</td></tr>
       <tr><td>T8F49C2 <code>gemm_top_wide</code> (WIDE)</td><td class="r">6,232 LE · 52.87 MHz</td><td class="r">6,241 LE · <b>54.29 MHz</b></td><td>+1.42 MHz Fmax · 21 RAM · 8 MULT</td></tr>
       <tr><td>RP2350 UF2 (Gemma export)</td><td class="r">2,235,392 B</td><td class="r"><b>2,231,296 B</b></td><td>-4.1 KB, same wire protocol</td></tr>
+      <tr><td>On-board validation (320/160 MHz)</td><td class="r">265 / 293 ms (WIDE)</td><td class="r"><b>321 / 348 ms (NARROW)</b></td><td><b>512/512 exact</b> · 8.86× vs MCU · 16/16 ok</td></tr>
     </tbody>
   </table>
   <ul class="dots" style="margin-top:18px; font-size:17px;">
@@ -1578,6 +1579,34 @@ enrol : an opened book, level +1.07, scatter 0.14
   <ul class="dots" style="margin-top:18px; font-size:17px;">
     <li><b>Short phrases favor Gemma:</b> on concise labels (e.g., <i>"an open hand"</i> / <i>"a fist"</i>), Gemma students beat SigLIP on both cross-scene (<code>0.6153</code> vs <code>0.6014</code>) and home (<code>0.6548</code> vs <code>0.5198</code>).</li>
     <li><b>Long descriptions boost every 1.4M int4 student:</b> while full teachers stay flat or dip slightly, 20–35 word visual descriptions lift every student—up to <b>+0.250</b> on SigLIP home and <b>+0.131</b> on Gemma QAT—showing that explicit visual wording helps align queries with a tiny CNN’s space.</li>
+  </ul>
+</section>
+
+<!-- ============ SEMANTIC SEPARATION & LIVE DEMO IMPROVEMENTS ============ -->
+<section class="slide">
+  <div class="h">Semantic separation &amp; live demo improvements</div>
+  <div class="hsub">Real home-photo benchmarks (SigLIP 2 vs EmbeddingGemma 2) and zero-RTL host techniques for cleaner live separation.</div>
+  <table class="gt tight" style="margin-top:16px; font-size:15px;">
+    <thead>
+      <tr>
+        <th style="width:290px;">Model</th>
+        <th class="r">18-photo retrieval (Top-3 / MRR)</th>
+        <th class="r">6 real vs synth pairs (Short)</th>
+        <th class="r">6 real vs synth pairs (Semantic)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="opacity:.78;"><td>SigLIP 2 teacher (reference)</td><td class="r">14/14 (100%) · 1.000</td><td class="r">6/6 · +0.0423</td><td class="r">6/6 · +0.0368</td></tr>
+      <tr style="opacity:.78;"><td>EmbeddingGemma 2 teacher (reference)</td><td class="r">14/14 (100%) · 1.000</td><td class="r">6/6 · +0.0492</td><td class="r"><b>6/6 · +0.0599</b></td></tr>
+      <tr><td>SigLIP full student (int4/RGB565)</td><td class="r">6/14 (42.9%) · 0.430</td><td class="r">5/6 · +0.0163</td><td class="r">5/6 · +0.0261</td></tr>
+      <tr><td>Gemma 30k student (int4/RGB565)</td><td class="r"><b>8/14 (57.1%)</b> · 0.440</td><td class="r">5/6 · +0.0291</td><td class="r"><b>6/6 (100%) · +0.0405</b></td></tr>
+      <tr><td>Gemma full student (int4/RGB565)</td><td class="r"><b>8/14 (57.1%) · 0.471</b></td><td class="r">5/6 · +0.0175</td><td class="r"><b>6/6 (100%) · +0.0354</b></td></tr>
+    </tbody>
+  </table>
+  <ul class="dots" style="margin-top:16px; font-size:16px;">
+    <li><b>Concept erasure (<code>--erase</code>):</b> Gram-Schmidt orthogonal projection removes nuisance concepts (e.g., <i>"a human hand"</i>, <i>"a shadow"</i>, <i>"bright lighting"</i>) on the host. On live 2-vs-4 fingers, class separation jumped <b>0.47 → 4.19 apart (~9×)</b> with empty-scene level <code>-9.22</code> (avoid erasing the target object itself).</li>
+    <li><b>Single-frame response (<code>--no-smooth</code>):</b> Disabling the default 5-frame EMA (~1.7–2.0 s lag) switches the LED in a single <b>~340 ms</b> inference pass.</li>
+    <li><b>Live demo ergonomics (<code>host/spot.py</code>):</b> Added auto-deduplicated <code>--labels</code> for long sentences, <code>--expand</code> (Gemini API + offline fallback), <code>--contrast</code>, and hands-free voice-cued enrolment (<code>--auto-delay</code>).</li>
   </ul>
 </section>
 
@@ -1657,7 +1686,7 @@ enrol : an opened book, level +1.07, scatter 0.14
 </div></div>
 
 <div id="lang"><a href="index.ja.html?lang=ja" hreflang="ja">日本語</a></div>
-<div id="hud">1 / 50</div>
+<div id="hud">1 / 51</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> navigate &nbsp; <kbd>f</kbd> fullscreen</div>
 
 <script>

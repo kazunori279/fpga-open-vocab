@@ -1552,6 +1552,7 @@ enrol : an opened book, level +1.07, scatter 0.14
       <tr><td>T8F49C2 <code>gemm_top</code> (NARROW)</td><td class="r">6,265 LE · 56.65 MHz</td><td class="r">6,280 LE · <b>57.11 MHz</b></td><td>+0.45 MHz · 21 RAM · 8 MULT</td></tr>
       <tr><td>T8F49C2 <code>gemm_top_wide</code> (WIDE)</td><td class="r">6,232 LE · 52.87 MHz</td><td class="r">6,241 LE · <b>54.29 MHz</b></td><td>+1.42 MHz · 21 RAM · 8 MULT</td></tr>
       <tr><td>RP2350 UF2（Gemma export）</td><td class="r">2,235,392 B</td><td class="r"><b>2,231,296 B</b></td><td>-4.1 KB、同一ワイヤプロトコル</td></tr>
+      <tr><td>実機検証（320/160 MHz）</td><td class="r">265 / 293 ms (WIDE)</td><td class="r"><b>321 / 348 ms (NARROW)</b></td><td><b>512/512一致</b> · MCU比8.86倍 · 16/16正常</td></tr>
     </tbody>
   </table>
   <ul class="dots" style="margin-top:18px; font-size:16px;">
@@ -1586,6 +1587,34 @@ enrol : an opened book, level +1.07, scatter 0.14
   <ul class="dots" style="margin-top:18px; font-size:16px;">
     <li><b>短文フレーズは Gemma 生徒が優位:</b> <i>"an open hand"</i> / <i>"a fist"</i> などの短い表現では、cross-scene（<code>0.6153</code> vs <code>0.6014</code>）・home（<code>0.6548</code> vs <code>0.5198</code>）ともに Gemma 生徒が SigLIP 生徒を上回った。</li>
     <li><b>長文の視覚描写で全1.4M int4 生徒が大幅改善:</b> 教師単体は横ばい〜微減なのに対し、20〜35語の具体的な外観描写では全生徒モデルが上昇（SigLIP home <b>+0.250</b>、Gemma QAT <b>+0.131</b>）。超軽量CNNの空間では、色・形・開閉状態を言語で明示するほど分離軸が揃いやすい。</li>
+  </ul>
+</section>
+
+<!-- ============ SEMANTIC SEPARATION & LIVE DEMO IMPROVEMENTS ============ -->
+<section class="slide">
+  <div class="h">セマンティック分離と実機デモの改善</div>
+  <div class="hsub">実写ホーム写真ベンチマーク（SigLIP 2 vs EmbeddingGemma 2）と、RTL 変更ゼロのホスト側分離改善。</div>
+  <table class="gt tight" style="margin-top:16px; font-size:14.5px;">
+    <thead>
+      <tr>
+        <th style="width:295px;">モデル</th>
+        <th class="r">実写18枚検索 (Top-3 / MRR)</th>
+        <th class="r">実写vs合成 6ペア (短文)</th>
+        <th class="r">実写vs合成 6ペア (中規模文)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="opacity:.78;"><td>SigLIP 2 教師単体（参考）</td><td class="r">14/14 (100%) · 1.000</td><td class="r">6/6 · +0.0423</td><td class="r">6/6 · +0.0368</td></tr>
+      <tr style="opacity:.78;"><td>EmbeddingGemma 2 教師単体（参考）</td><td class="r">14/14 (100%) · 1.000</td><td class="r">6/6 · +0.0492</td><td class="r"><b>6/6 · +0.0599</b></td></tr>
+      <tr><td>SigLIP full 生徒 (int4/RGB565)</td><td class="r">6/14 (42.9%) · 0.430</td><td class="r">5/6 · +0.0163</td><td class="r">5/6 · +0.0261</td></tr>
+      <tr><td>Gemma 30k 生徒 (int4/RGB565)</td><td class="r"><b>8/14 (57.1%)</b> · 0.440</td><td class="r">5/6 · +0.0291</td><td class="r"><b>6/6 (100%) · +0.0405</b></td></tr>
+      <tr><td>Gemma full 生徒 (int4/RGB565)</td><td class="r"><b>8/14 (57.1%) · 0.471</b></td><td class="r">5/6 · +0.0175</td><td class="r"><b>6/6 (100%) · +0.0354</b></td></tr>
+    </tbody>
+  </table>
+  <ul class="dots" style="margin-top:16px; font-size:15.5px;">
+    <li><b>交絡概念の直交除去（<code>--erase</code>）:</b> Gram-Schmidt 直交射影で「手そのもの・影・照明」等の交絡信号をホスト側で除去。実機 2本指 vs 4本指の分離距離が <b>0.47 → 4.19 apart（約 9 倍）</b> に拡大、空背景も <code>level -9.22</code> で完全分離（対象本体を消しすぎないことが重要）。</li>
+    <li><b>1 フレーム即応（<code>--no-smooth</code>）:</b> 既定の 5 フレーム EMA 遅延（約 1.7〜2.0 秒）を OFF にし、<b>約 340 ms</b> の単発推論で LED を即時切替。</li>
+    <li><b>実機デモ UX（<code>host/spot.py</code>）:</b> 長文向け自動短縮 <code>--labels</code>、視覚描写への自動展開 <code>--expand</code>、<code>--contrast</code>、音声カウントダウンによるハンズフリー登録（<code>--auto-delay</code>）を追加。</li>
   </ul>
 </section>
 
@@ -1665,7 +1694,7 @@ enrol : an opened book, level +1.07, scatter 0.14
 </div></div>
 
 <div id="lang"><a href="index.html?lang=en" hreflang="en">English</a></div>
-<div id="hud">1 / 50</div>
+<div id="hud">1 / 51</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> ページ送り &nbsp; <kbd>f</kbd> 全画面</div>
 
 <script>

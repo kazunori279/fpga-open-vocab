@@ -3,7 +3,7 @@
 [`index.html`](index.html) is a self-contained 50-minute talk about this project:
 what CLIP is, what the board is, how the encoder was split between an MCU and an
 FPGA, how the frame came down from 3,359 ms, and how a 512-d embedding becomes
-an answer on an LED. 50 slides, nine sections, aimed at readers with basic FPGA and machine-learning knowledge.
+an answer on an LED. 51 slides, nine sections, aimed at readers with basic FPGA and machine-learning knowledge.
 It introduces project-specific terms before explaining the implementation.
 
 **The frame time and the shipped clock are current** — both decks say 282 ms as
@@ -11,7 +11,7 @@ the sum of parts and **293 ms** by the board's own clock, 265 ms encode,
 320 MHz sys / 160 MHz link, the same as the rest of the repo.
 See [Keeping it true](#keeping-it-true) for which files to re-read from.
 
-[`index.ja.html`](index.ja.html) is the same 50 slides in Japanese. It is a
+[`index.ja.html`](index.ja.html) is the same 51 slides in Japanese. It is a
 translation, not a fork: the structure, the SVGs and every number are the same,
 and a link in the top-right corner of each deck switches to the other one. The
 type is set a few points smaller with the negative tracking relaxed, because
@@ -118,10 +118,8 @@ A precision diagram after the Host/MCU/FPGA responsibilities slide distinguishes
 The example `255 × 7 = 1,785` illustrates why weight precision cannot also be
 the accumulator precision.
 
-On 2026-12-26, Section 07 (*EmbeddingGemma 2 & Gemini 4 Neon*, 5 slides) was
-added to both decks covering the pluggable `google/embeddinggemma-2` (512-d MRL)
-teacher and full-data distillation/QAT results, the clean-room `rtl/neon/` and
-`firmware/neon/` stack synthesized for Trion T8F49C2 by Gemini 4 Neon, a
-side-by-side comparison against the original RTL/MCU stack, and the
-short-vs-long descriptive phrase benchmark across 17 synthesized contrasts
-(`bench/probe/20261226-short-vs-long/`).
+On 2026-12-30, Section 07 was updated with on-board hardware validation metrics
+for the Gemini 4 Neon stack (512/512 bit-exact at 320 MHz sys / 160 MHz link,
+321 ms encode / 348 ms frame in Config A NARROW) and a new slide covering real
+home-photo semantic benchmarks and host-side separation improvements (`--erase`
+concept erasure, `--no-smooth`, `--expand`, `--labels`, and `--auto-delay`).
