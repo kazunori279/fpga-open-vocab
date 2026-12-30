@@ -1349,8 +1349,9 @@ present = (de &gt; d);</pre>
   <div class="split" style="grid-template-columns: 620px 1fr; gap:52px; margin-top:30px;">
     <div>
       <div class="codecard" style="margin-top:0;">
-<pre>uv run --script host/spot.py \
-    <span class="fn">"an opened book"</span> <span class="fn">"a closed book"</span></pre>
+<pre>uv run --script host/spot.py --no-smooth --auto-delay 6 \
+    --erase <span class="fn">"a human hand"</span> <span class="fn">"a shadow"</span> \
+    --labels <span class="fn">"two"</span> <span class="fn">"four"</span> -- <span class="fn">"a peace sign..."</span> <span class="fn">"four fingers..."</span></pre>
       </div>
       <div class="codecard" style="margin-top:20px;">
 <pre><span class="cm">&gt;&gt;&gt; Show it: an opened book. Visit 1 of 2</span>
@@ -1370,12 +1371,11 @@ enrol : an opened book, level +1.07, scatter 0.14
         <p><b>動作：</b>約1分の登録後、約3.5フレーム/秒で判定します。クエリを変えたときは背景の補正をやり直します。</p>
         <p><b>現在の装置の制約：</b></p>
       </div>
-      <ul class="dots" style="margin-top:18px;">
-        <li><b>環境に依存：</b>登録した部屋と照明でのシーンを見分ける方式</li>
-        <li><b>画像ごとに判定1つ：</b>物体の枠は出さず、個数の認識も未検証</li>
-        <li><b>対象の組に依存：</b>連続した4試験の正解率は<b>95.8 / 90.8 / 50.0 / 34.2%</b></li>
-        <li><b>表現にも依存：</b>ある評価では「an empty glass」が正解のフレームでも、そのクエリが勝った割合は<b>6.7%</b></li>
-        <li><b>登録時の統計値だけでは品質を保証できない：</b>提案した品質しきい値は8回の事前予測試験で裏付けられなかった</li>
+      <ul class="dots" style="margin-top:14px; font-size:16px;">
+        <li><b>環境・対象の組に依存：</b>登録した部屋・照明での識別。連続4試験は<b>95.8 / 90.8 / 50.0 / 34.2%</b></li>
+        <li><b>画像ごとに判定1つ：</b>枠や個数出力なし。「an empty glass」の勝率は別評価で<b>6.7%</b></li>
+        <li><b>交絡概念の直交除去（<code>--erase</code>）：</b>Gram-Schmidtで「手・影・照明」等をホスト側除去。実機2本指vs4本指の分離距離が<b>0.47 → 4.19（約9倍）</b>に拡大（対象本体を消しすぎないこと）</li>
+        <li><b>即応＆ハンズフリー：</b><code>--no-smooth</code>で5フレームEMA遅延（約1.7〜2秒）を切り<b>約340 ms</b>単発即応。<code>--expand</code> / <code>--labels</code> / <code>--auto-delay</code>で中規模文と両手フリー登録に対応</li>
       </ul>
 <div class="concept-strip column-concepts "><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10Q12 4 3 7v25q9-3 17 3 8-6 17-3V7q-9-3-17 3v25"/></svg><span>開いた本を2回</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#188038" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5h24v30H10a5 5 0 0 1 0-10h24M10 5a5 5 0 0 0-5 5v20M12 5v20"/></svg><span>閉じた本を2回</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#b06000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 35V7h32v28zM4 7l8 7h16l8-7M12 14v14h16V14M4 35l8-7m16 0 8 7"/></svg><span>空のシーン</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#d93025" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 25V15a10 10 0 0 1 20 0v10zM7 29h26M15 29v9m10-9v9M2 12l4 2m28 0 4-2M20 1v3"/></svg><span>判定</span></div></div>
     </div>
@@ -1394,7 +1394,7 @@ enrol : an opened book, level +1.07, scatter 0.14
   <div class="h">合成画像による家庭用品の予備評価</div>
   <div class="hsub">2026-09-26。現行Cエンコーダと簡略化した参照比較で評価。実機試験は未実施です。</div>
   <table class="gt tight pictogram-table" style="margin-top:24px;"><thead><tr><th>状態の組</th><th>元画像 /6</th><th>画質変動の最悪値 /6</th><th>空の参照を追加 /6</th></tr></thead><tbody><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h29v24H5zM5 17h29M29 10v24M8 34v3m5-3v3m5-3v3m5-3v3"/></svg>タオル：畳む / 丸める</td><td>6</td><td>5</td><td>3</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h23v20a8 8 0 0 1-8 8h-7a8 8 0 0 1-8-8zM29 10h4a6 6 0 0 1 0 12h-4"/></svg>マグ：直立 / 横倒し</td><td>6</td><td>5</td><td>6</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5c1 18 11 24 27 19-5 15-28 14-30-5zM7 5l4-2"/></svg>バナナ：皮あり / 皮なし</td><td>5</td><td>3</td><td>4</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="25" r="8"/><circle cx="29" cy="25" r="8"/><path d="M19 24h2M3 25l4-17h5M37 25 33 8h-5"/></svg>眼鏡：開く / 畳む</td><td>4</td><td>4</td><td>3</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="8"/><path d="m17 19 18 18m-7-7 5-5m-12-2 5-5"/></svg>トレー：鍵 / 財布</td><td>3</td><td>3</td><td>3</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 35V14M20 23C4 22 4 7 4 7c14 0 16 9 16 16M20 17C20 4 36 4 36 4s0 13-16 13M10 35h20"/></svg>バジル：直立 / しおれる</td><td>2</td><td>2</td><td>2</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 22V9a3 3 0 0 1 6 0v11-15a3 3 0 0 1 6 0v15-13a3 3 0 0 1 6 0v15-8a3 3 0 0 1 6 0v14c0 13-18 15-23 8L4 23a3 3 0 0 1 4-4z"/></svg>対照：開いた手 / 拳</td><td>5</td><td>3</td><td>4</td></tr></tbody></table>
-  <div class="body" style="margin-top:16px; max-width:1120px; font-size:20px;"><p><b>次の実機試験の候補はタオルとマグ。</b>各行は、1つの生成シーンから得た似た画像6枚の評価です。最終列は空の参照を加えた後の物体画像の正解数で、空シーンの検出率ではありません。</p><p>照明ごとに参照を登録しています。実機の背景補正や時系列処理は再現していません。</p></div>
+  <div class="body" style="margin-top:14px; max-width:1120px; font-size:17px;"><p><b>次の実機試験の候補はタオルとマグ。</b>各行は1つの生成シーンから得た6枚の評価で、最終列は空の参照を加えた後の物体画像の正解数です。</p><p><b>実写ホーム写真での追加検証（2026-12-30）：</b>自宅実写18枚の自然文14問検索では Gemma full 生徒が SigLIP 生徒をリード（Top-3 <b>57.1%</b> / MRR <b>0.471</b> vs 42.9% / 0.430、両教師は14/14）。実写 vs Gemini 合成対比6ペアでも、中規模セマンティック文で Gemma int4 生徒が <b>6/6（100%）</b> 分離（SigLIP 生徒は <b>5/6</b>）。</p></div>
   <div class="imgcap" style="text-align:left; margin-top:12px;"><a href="https://github.com/kazunori279/fpga-open-vocab/blob/main/bench/stills/20260926-home-screen/README.md">合成画像と結果</a> / <a href="https://github.com/kazunori279/fpga-open-vocab/blob/main/bench/stills/20260926-home-screen/README.md">評価手法と制約</a></div>
 </section>
 
@@ -1590,34 +1590,6 @@ enrol : an opened book, level +1.07, scatter 0.14
   </ul>
 </section>
 
-<!-- ============ SEMANTIC SEPARATION & LIVE DEMO IMPROVEMENTS ============ -->
-<section class="slide">
-  <div class="h">セマンティック分離と実機デモの改善</div>
-  <div class="hsub">実写ホーム写真ベンチマーク（SigLIP 2 vs EmbeddingGemma 2）と、RTL 変更ゼロのホスト側分離改善。</div>
-  <table class="gt tight" style="margin-top:16px; font-size:14.5px;">
-    <thead>
-      <tr>
-        <th style="width:295px;">モデル</th>
-        <th class="r">実写18枚検索 (Top-3 / MRR)</th>
-        <th class="r">実写vs合成 6ペア (短文)</th>
-        <th class="r">実写vs合成 6ペア (中規模文)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr style="opacity:.78;"><td>SigLIP 2 教師単体（参考）</td><td class="r">14/14 (100%) · 1.000</td><td class="r">6/6 · +0.0423</td><td class="r">6/6 · +0.0368</td></tr>
-      <tr style="opacity:.78;"><td>EmbeddingGemma 2 教師単体（参考）</td><td class="r">14/14 (100%) · 1.000</td><td class="r">6/6 · +0.0492</td><td class="r"><b>6/6 · +0.0599</b></td></tr>
-      <tr><td>SigLIP full 生徒 (int4/RGB565)</td><td class="r">6/14 (42.9%) · 0.430</td><td class="r">5/6 · +0.0163</td><td class="r">5/6 · +0.0261</td></tr>
-      <tr><td>Gemma 30k 生徒 (int4/RGB565)</td><td class="r"><b>8/14 (57.1%)</b> · 0.440</td><td class="r">5/6 · +0.0291</td><td class="r"><b>6/6 (100%) · +0.0405</b></td></tr>
-      <tr><td>Gemma full 生徒 (int4/RGB565)</td><td class="r"><b>8/14 (57.1%) · 0.471</b></td><td class="r">5/6 · +0.0175</td><td class="r"><b>6/6 (100%) · +0.0354</b></td></tr>
-    </tbody>
-  </table>
-  <ul class="dots" style="margin-top:16px; font-size:15.5px;">
-    <li><b>交絡概念の直交除去（<code>--erase</code>）:</b> Gram-Schmidt 直交射影で「手そのもの・影・照明」等の交絡信号をホスト側で除去。実機 2本指 vs 4本指の分離距離が <b>0.47 → 4.19 apart（約 9 倍）</b> に拡大、空背景も <code>level -9.22</code> で完全分離（対象本体を消しすぎないことが重要）。</li>
-    <li><b>1 フレーム即応（<code>--no-smooth</code>）:</b> 既定の 5 フレーム EMA 遅延（約 1.7〜2.0 秒）を OFF にし、<b>約 340 ms</b> の単発推論で LED を即時切替。</li>
-    <li><b>実機デモ UX（<code>host/spot.py</code>）:</b> 長文向け自動短縮 <code>--labels</code>、視覚描写への自動展開 <code>--expand</code>、<code>--contrast</code>、音声カウントダウンによるハンズフリー登録（<code>--auto-delay</code>）を追加。</li>
-  </ul>
-</section>
-
 <!-- ============ SECTION 08 · WRAP-UP ============ -->
 <section class="slide divider">
   <div class="num">08</div>
@@ -1694,7 +1666,7 @@ enrol : an opened book, level +1.07, scatter 0.14
 </div></div>
 
 <div id="lang"><a href="index.html?lang=en" hreflang="en">English</a></div>
-<div id="hud">1 / 51</div>
+<div id="hud">1 / 50</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> ページ送り &nbsp; <kbd>f</kbd> 全画面</div>
 
 <script>

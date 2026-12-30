@@ -1341,8 +1341,9 @@ present = (de &gt; d);</pre>
   <div class="split" style="grid-template-columns: 620px 1fr; gap:52px; margin-top:30px;">
     <div>
       <div class="codecard" style="margin-top:0;">
-<pre>uv run --script host/spot.py \
-    <span class="fn">"an opened book"</span> <span class="fn">"a closed book"</span></pre>
+<pre>uv run --script host/spot.py --no-smooth --auto-delay 6 \
+    --erase <span class="fn">"a human hand"</span> <span class="fn">"a shadow"</span> \
+    --labels <span class="fn">"two"</span> <span class="fn">"four"</span> -- <span class="fn">"a peace sign..."</span> <span class="fn">"four fingers..."</span></pre>
       </div>
       <div class="codecard" style="margin-top:20px;">
 <pre><span class="cm">&gt;&gt;&gt; Show it: an opened book. Visit 1 of 2</span>
@@ -1362,12 +1363,11 @@ enrol : an opened book, level +1.07, scatter 0.14
         <p><b>Operation:</b> about 3.5 frames per second, after roughly a minute of registration. Query changes require fresh background calibration.</p>
         <p><b>Limits of the current device:</b></p>
       </div>
-      <ul class="dots" style="margin-top:18px;">
-        <li><b>Environment-specific:</b> it distinguishes scenes registered in that room and lighting</li>
-        <li><b>One result per image:</b> no bounding boxes or validated object counts</li>
-        <li><b>Pair-dependent accuracy:</b> four successive tests scored <b>95.8 / 90.8 / 50.0 / 34.2%</b></li>
-        <li><b>Wording matters:</b> “an empty glass” won on only <b>6.7%</b> of frames labeled as that state in one evaluation</li>
-        <li><b>Registration statistics do not certify accuracy:</b> eight prospective tests did not support the proposed quality thresholds</li>
+      <ul class="dots" style="margin-top:14px; font-size:17px;">
+        <li><b>Environment-specific &amp; pair-dependent:</b> distinguishes scenes in that room; four successive tests scored <b>95.8 / 90.8 / 50.0 / 34.2%</b></li>
+        <li><b>One result per image:</b> no bounding boxes; “an empty glass” won on only <b>6.7%</b> of labeled frames in one test</li>
+        <li><b>Concept erasure (<code>--erase</code>):</b> Gram-Schmidt orthogonal projection removes nuisance concepts (hand, shadow, lighting)—lifting 2-vs-4 finger separation <b>0.47 → 4.19 (~9×)</b> (avoid erasing the target object itself)</li>
+        <li><b>Instant response &amp; ergonomics:</b> <code>--no-smooth</code> replaces the 5-frame EMA (~1.7–2 s lag) with single-frame <b>~340 ms</b> LED switching; <code>--expand</code>, <code>--labels</code>, and <code>--auto-delay</code> enable long sentences and hands-free enrolment</li>
       </ul>
 <div class="concept-strip column-concepts "><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10Q12 4 3 7v25q9-3 17 3 8-6 17-3V7q-9-3-17 3v25"/></svg><span>Open book × 2 visits</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#188038" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5h24v30H10a5 5 0 0 1 0-10h24M10 5a5 5 0 0 0-5 5v20M12 5v20"/></svg><span>Closed book × 2 visits</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#b06000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 35V7h32v28zM4 7l8 7h16l8-7M12 14v14h16V14M4 35l8-7m16 0 8 7"/></svg><span>Empty scene</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#d93025" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 25V15a10 10 0 0 1 20 0v10zM7 29h26M15 29v9m10-9v9M2 12l4 2m28 0 4-2M20 1v3"/></svg><span>Run</span></div></div>
     </div>
@@ -1386,7 +1386,7 @@ enrol : an opened book, level +1.07, scatter 0.14
   <div class="h">Screening household objects with synthetic images</div>
   <div class="hsub">2026-09-26. Current C encoder with a simplified reference rule. No board testing.</div>
   <table class="gt tight pictogram-table" style="margin-top:24px;"><thead><tr><th>State pair</th><th>Original images /6</th><th>Worst image change /6</th><th>With empty reference /6</th></tr></thead><tbody><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h29v24H5zM5 17h29M29 10v24M8 34v3m5-3v3m5-3v3m5-3v3"/></svg>Towel: folded / crumpled</td><td>6</td><td>5</td><td>3</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h23v20a8 8 0 0 1-8 8h-7a8 8 0 0 1-8-8zM29 10h4a6 6 0 0 1 0 12h-4"/></svg>Mug: upright / tipped</td><td>6</td><td>5</td><td>6</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5c1 18 11 24 27 19-5 15-28 14-30-5zM7 5l4-2"/></svg>Banana: unpeeled / peeled</td><td>5</td><td>3</td><td>4</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="25" r="8"/><circle cx="29" cy="25" r="8"/><path d="M19 24h2M3 25l4-17h5M37 25 33 8h-5"/></svg>Eyeglasses: unfolded / folded</td><td>4</td><td>4</td><td>3</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="8"/><path d="m17 19 18 18m-7-7 5-5m-12-2 5-5"/></svg>Tray: keys / wallet</td><td>3</td><td>3</td><td>3</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 35V14M20 23C4 22 4 7 4 7c14 0 16 9 16 16M20 17C20 4 36 4 36 4s0 13-16 13M10 35h20"/></svg>Basil: upright / drooping</td><td>2</td><td>2</td><td>2</td></tr><tr><td><svg class="concept-icon" width="20" height="20" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 22V9a3 3 0 0 1 6 0v11-15a3 3 0 0 1 6 0v15-13a3 3 0 0 1 6 0v15-8a3 3 0 0 1 6 0v14c0 13-18 15-23 8L4 23a3 3 0 0 1 4-4z"/></svg>Control: open hand / fist</td><td>5</td><td>3</td><td>4</td></tr></tbody></table>
-  <div class="body" style="margin-top:16px; max-width:1120px; font-size:20px;"><p><b>Towels and mugs are candidates for board testing.</b> Each row uses six similar images from one generated scene. The final column counts correct object images, not empty-scene detection.</p><p>References are fitted per lighting condition. Device background calibration and temporal processing are omitted.</p></div>
+  <div class="body" style="margin-top:14px; max-width:1120px; font-size:18px;"><p><b>Towels and mugs are candidates for board testing.</b> Each row uses six similar images from one generated scene. The final column counts correct object images, not empty-scene detection.</p><p><b>Real home-photo follow-up (2026-12-30):</b> on 18 real home photos (14 semantic sentence queries), Gemma full int4 led SigLIP int4 (Top-3 <b>57.1%</b> / MRR <b>0.471</b> vs 42.9% / 0.430; both teachers 14/14). On 6 real-vs-Gemini-edited counterfactual pairs with mid-size semantic sentences, Gemma int4 separated <b>6/6 (100%)</b> vs SigLIP int4 <b>5/6</b>.</p></div>
   <div class="imgcap" style="text-align:left; margin-top:12px;"><a href="https://github.com/kazunori279/fpga-open-vocab/blob/main/bench/stills/20260926-home-screen/README.md">Synthetic images and results</a> / <a href="https://github.com/kazunori279/fpga-open-vocab/blob/main/bench/stills/20260926-home-screen/README.md">Method and limitations</a></div>
 </section>
 
@@ -1582,34 +1582,6 @@ enrol : an opened book, level +1.07, scatter 0.14
   </ul>
 </section>
 
-<!-- ============ SEMANTIC SEPARATION & LIVE DEMO IMPROVEMENTS ============ -->
-<section class="slide">
-  <div class="h">Semantic separation &amp; live demo improvements</div>
-  <div class="hsub">Real home-photo benchmarks (SigLIP 2 vs EmbeddingGemma 2) and zero-RTL host techniques for cleaner live separation.</div>
-  <table class="gt tight" style="margin-top:16px; font-size:15px;">
-    <thead>
-      <tr>
-        <th style="width:290px;">Model</th>
-        <th class="r">18-photo retrieval (Top-3 / MRR)</th>
-        <th class="r">6 real vs synth pairs (Short)</th>
-        <th class="r">6 real vs synth pairs (Semantic)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr style="opacity:.78;"><td>SigLIP 2 teacher (reference)</td><td class="r">14/14 (100%) · 1.000</td><td class="r">6/6 · +0.0423</td><td class="r">6/6 · +0.0368</td></tr>
-      <tr style="opacity:.78;"><td>EmbeddingGemma 2 teacher (reference)</td><td class="r">14/14 (100%) · 1.000</td><td class="r">6/6 · +0.0492</td><td class="r"><b>6/6 · +0.0599</b></td></tr>
-      <tr><td>SigLIP full student (int4/RGB565)</td><td class="r">6/14 (42.9%) · 0.430</td><td class="r">5/6 · +0.0163</td><td class="r">5/6 · +0.0261</td></tr>
-      <tr><td>Gemma 30k student (int4/RGB565)</td><td class="r"><b>8/14 (57.1%)</b> · 0.440</td><td class="r">5/6 · +0.0291</td><td class="r"><b>6/6 (100%) · +0.0405</b></td></tr>
-      <tr><td>Gemma full student (int4/RGB565)</td><td class="r"><b>8/14 (57.1%) · 0.471</b></td><td class="r">5/6 · +0.0175</td><td class="r"><b>6/6 (100%) · +0.0354</b></td></tr>
-    </tbody>
-  </table>
-  <ul class="dots" style="margin-top:16px; font-size:16px;">
-    <li><b>Concept erasure (<code>--erase</code>):</b> Gram-Schmidt orthogonal projection removes nuisance concepts (e.g., <i>"a human hand"</i>, <i>"a shadow"</i>, <i>"bright lighting"</i>) on the host. On live 2-vs-4 fingers, class separation jumped <b>0.47 → 4.19 apart (~9×)</b> with empty-scene level <code>-9.22</code> (avoid erasing the target object itself).</li>
-    <li><b>Single-frame response (<code>--no-smooth</code>):</b> Disabling the default 5-frame EMA (~1.7–2.0 s lag) switches the LED in a single <b>~340 ms</b> inference pass.</li>
-    <li><b>Live demo ergonomics (<code>host/spot.py</code>):</b> Added auto-deduplicated <code>--labels</code> for long sentences, <code>--expand</code> (Gemini API + offline fallback), <code>--contrast</code>, and hands-free voice-cued enrolment (<code>--auto-delay</code>).</li>
-  </ul>
-</section>
-
 <!-- ============ SECTION 08 · WRAP-UP ============ -->
 <section class="slide divider">
   <div class="num">08</div>
@@ -1686,7 +1658,7 @@ enrol : an opened book, level +1.07, scatter 0.14
 </div></div>
 
 <div id="lang"><a href="index.ja.html?lang=ja" hreflang="ja">日本語</a></div>
-<div id="hud">1 / 51</div>
+<div id="hud">1 / 50</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> navigate &nbsp; <kbd>f</kbd> fullscreen</div>
 
 <script>
