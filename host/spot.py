@@ -64,13 +64,18 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
+import os
 import queue
 import re
 import signal
+import statistics
 import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -114,6 +119,81 @@ ENROL_PAIR = re.compile(r"^enrol\s+:\s+\d+ classes, nearest pair")
 
 EMPTY_NAME = "the empty scene"
 UNKNOWN_NAME = "something else"
+
+
+def make_labels(phrases: list[str], explicit: list[str] | None = None) -> tuple[list[str], bool]:
+    """Return unique <=23-byte wire/display labels for each phrase.
+
+    Returns (labels, needs_override), where needs_override is True when any
+    label differs from the raw clipped phrase (e.g. --labels, --expand, or
+    collision disambiguation for long sentences with a shared prefix).
+    """
+    if explicit is not None:
+        if len(explicit) != len(phrases):
+            raise SystemExit("--labels count must match the number of phrases")
+        raw = [board_name(lb) for lb in explicit]
+        if len(set(raw)) != len(raw):
+            raise SystemExit("--labels must be distinct within 23 UTF-8 bytes")
+        return raw, True
+
+    clipped = [board_name(p) for p in phrases]
+    if len(set(clipped)) == len(clipped):
+        return clipped, False
+
+    # Long descriptive sentences often share an opening prefix ("A refrigerator
+    # vegetable drawer..."). Prefixing with "1: ", "2: " guarantees uniqueness
+    # while keeping the display compact on the board and terminal.
+    deduped = [board_name(f"{i}: {p}") for i, p in enumerate(phrases, 1)]
+    return deduped, True
+
+
+def _local_expand_fallback(phrases: list[str]) -> list[str]:
+    """Offline visual-detail expansion when no Gemini API key is available."""
+    return [
+        f"A clear real-world camera view showing {p.strip().rstrip('.')}, "
+        f"with distinct visible shape, surface state, and surrounding context"
+        for p in phrases
+    ]
+
+
+def expand_phrases(phrases: list[str], model: str | None = None) -> tuple[list[str], str]:
+    """Expand short user phrases into mid-size visual descriptions (20-30 words).
+
+    Uses Gemini REST API when GEMINI_API_KEY or GOOGLE_API_KEY is set; falls
+    back cleanly to an offline visual-context template otherwise.
+    Returns (expanded_phrases, source_tag).
+    """
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
+        return _local_expand_fallback(phrases), "offline-template"
+
+    model_name = model or os.environ.get("SPOT_EXPAND_MODEL", "gemini-2.5-flash")
+    url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
+           f"{model_name}:generateContent?key={api_key}")
+    prompt = (
+        "Rewrite each of the following short scene labels into a concise, "
+        "photorealistic visual description (18-28 words each) for a vision-"
+        "language embedding model watching a single fixed camera scene. "
+        "Emphasize concrete visible differences (shape, orientation, lighting, "
+        "open/closed state, presence of specific objects) rather than negation. "
+        "Return ONLY a JSON array of strings in the exact same order.\n\n"
+        f"Input labels: {json.dumps(phrases)}"
+    )
+    body = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+    }).encode("utf-8")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        text = data["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(text)
+        if isinstance(parsed, list) and len(parsed) == len(phrases) and all(isinstance(x, str) and x.strip() for x in parsed):
+            return [x.strip() for x in parsed], f"gemini:{model_name}"
+    except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError, json.JSONDecodeError) as exc:
+        print(f"expand    : Gemini API unavailable ({exc}); using offline template", file=sys.stderr)
+    return _local_expand_fallback(phrases), "offline-template"
 
 
 def cue(text: str, *, speak: bool) -> None:
@@ -224,6 +304,8 @@ def drain(b: Board, until: float, want=None):
         m = FRAME.match(line)
         if m:
             b.frame = int(m.group(1))
+        if frame_times is not None:
+            frame_times.append(time.monotonic())
         show(line)
         if want is not None:
             hit = want(line, b.frame)
@@ -273,7 +355,7 @@ def enrol(b: Board, key: str, name: str, visit: int, visits: int,
 
 
 def live(b: Board, names: list[str], tally: dict[str, int], *,
-         tty: bool) -> None:
+         tty: bool, frame_times: list[float] | None = None) -> None:
     """Mirror the board's verdict until Ctrl-C.
 
     Nothing is smoothed, held or voted on. The board decides once a frame and
@@ -300,6 +382,8 @@ def live(b: Board, names: list[str], tally: dict[str, int], *,
             show(line)
             continue
         b.frame = int(m.group(1))
+        if frame_times is not None:
+            frame_times.append(time.monotonic())
 
         # THREE VERDICTS, NOT TWO, and the third is the easy one to lose - the
         # same trap host/watch.py fell into until 2026-08-22. A frame line that
@@ -349,6 +433,11 @@ def main() -> int:
                     help="student export bundle; its metadata selects the matching teacher")
     ap.add_argument("--bitstream", type=Path, default=None,
                     help="FPGA image to send; forwarded to host/demo.py")
+    ap.add_argument("--labels", nargs="+", default=None,
+                    help="optional short display/board labels (<=23 bytes) for long phrases")
+    ap.add_argument("--expand", action="store_true",
+                    help="expand short phrases into 20-30 word visual descriptions "
+                         "(uses GEMINI_API_KEY/GOOGLE_API_KEY when set, with offline fallback)")
     ap.add_argument("--port", default=None)
     ap.add_argument("--enrol-timeout", type=float, default=90.0, metavar="S",
                     help="how long to wait for the board to confirm a press")
@@ -376,21 +465,34 @@ def main() -> int:
               file=sys.stderr)
         return 1
 
-    names = [board_name(p) for p in args.phrases]
-    clipped = [(p, n) for p, n in zip(args.phrases, names, strict=True)
+    raw_phrases = list(args.phrases)
+    explicit_labels = args.labels
+    if args.expand:
+        if explicit_labels is None:
+            explicit_labels = [board_name(p) for p in raw_phrases]
+            if len(set(explicit_labels)) != len(explicit_labels):
+                explicit_labels = [board_name(f"{i}: {p}") for i, p in enumerate(raw_phrases, 1)]
+        query_phrases, expand_src = expand_phrases(raw_phrases)
+        print(f"\nexpand    : {expand_src}")
+        for orig, exp in zip(raw_phrases, query_phrases, strict=True):
+            print(f"            {orig!r} -> {exp!r}")
+    else:
+        query_phrases = raw_phrases
+
+    names, needs_labels = make_labels(query_phrases, explicit_labels)
+    clipped = [(p, n) for p, n in zip(query_phrases, names, strict=True)
                if p != n]
-    if clipped:
+    if clipped and not args.expand and args.labels is None:
         print("clipped to the board's 23-byte name slot - the display below "
               "uses the short form:", file=sys.stderr)
         for was, now in clipped:
             print(f"  {was!r} -> {now!r}", file=sys.stderr)
-    if len(set(names)) != len(names):
-        raise SystemExit("two phrases clip to the same board name; the "
-                         "receipts could not be told apart")
 
     cmd = ["uv", "run", str(ROOT / "host/demo.py"),
            "--ask", "--leave-running", "--frames", "0",
-           "--out", str(args.out), *args.phrases]
+           "--out", str(args.out), *query_phrases]
+    if needs_labels:
+        cmd += ["--labels", *names]
     if args.export:
         cmd += ["--export", str(args.export.resolve())]
     if args.bitstream:
@@ -398,11 +500,14 @@ def main() -> int:
     if args.port:
         cmd += ["--port", args.port]
 
-    print(f"\nspot      : {len(args.phrases)} phrases, {args.visits} visit"
+    print(f"\nspot      : {len(query_phrases)} phrases, {args.visits} visit"
           f"{'' if args.visits == 1 else 's'} each"
           f"{', plus the empty scene' if args.empty else ''}")
-    for i, n in enumerate(names, 1):
-        print(f"            '{i}' = {n}")
+    for i, (n, full) in enumerate(zip(names, query_phrases, strict=True), 1):
+        if n == full:
+            print(f"            '{i}' = {n}")
+        else:
+            print(f"            '{i}' = [{n}] {full}")
     print(f"log       : {args.out}  (not a bench record - nothing here is "
           f"archived)")
     print("\nLEAVE THE SCENE EMPTY. The board averages its first "
@@ -413,6 +518,7 @@ def main() -> int:
 
     b = Board(cmd)
     tally: dict[str, int] = dict.fromkeys([*names, EMPTY_NAME, UNKNOWN_NAME], 0)
+    frame_times: list[float] = []
     try:
         # The teacher load, the port open and the handshake all happen before
         # the first frame line, and how long that takes depends on whether the
@@ -454,7 +560,7 @@ def main() -> int:
 
         cue("Ready. Show me either one.", speak=args.speak)
         print("    Ctrl-C to stop.\n", flush=True)
-        live(b, names, tally, tty=sys.stdout.isatty())
+        live(b, names, tally, tty=sys.stdout.isatty(), frame_times=frame_times)
     except KeyboardInterrupt:
         pass
     finally:
@@ -474,6 +580,12 @@ def main() -> int:
         # turns held scenes into a number, and it needs host/cue.py's cues.
         print("  (what the board said, not what was there - this run held "
               "nothing out)")
+    if len(frame_times) >= 2:
+        dts_ms = [(t1 - t0) * 1000.0 for t0, t1 in zip(frame_times, frame_times[1:])]
+        med_ms = statistics.median(dts_ms)
+        fps = 1000.0 / med_ms if med_ms > 0 else 0.0
+        print(f"\nframe rate: median {med_ms:.1f} ms/frame ({fps:.2f} fps) "
+              f"over {len(dts_ms)} live intervals")
     print(f"\nfull output: {args.out}")
     print("the board is still running - the next start skips the flash.")
     return 0

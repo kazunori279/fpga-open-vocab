@@ -432,7 +432,8 @@ class Encoder:
         return float(s.mean()), float(s.std())
 
     def encode(self, specs: list[str], gate_specs: list[str] | None = None,
-               state_specs: list[str] | None = None):
+               state_specs: list[str] | None = None,
+               labels: list[str] | None = None):
         """(display names, vectors, calibration, roles), provenance each.
 
         A spec is either a plain query, which behaves exactly as it did before
@@ -500,6 +501,8 @@ class Encoder:
                 name = pos[:NAME_LEN - 2] + CONTRAST_MARK
             else:
                 v, name = e_pos, pos
+            if labels and k < len(labels) and labels[k]:
+                name = labels[k]
             rows.append(v)
             names.append(name)
 
@@ -670,6 +673,10 @@ def main() -> int:
                          "chooses the query space - and must match "
                          "firmware/CMakeLists.txt's FGX_EXPORT. The board's "
                          "crc32 is checked against it before any query is sent")
+    ap.add_argument("--labels", nargs="+", default=None,
+                    help="optional short wire/display labels (<=23 UTF-8 bytes) "
+                         "matching the positional queries, so long descriptive "
+                         "sentences do not collide in the board's name slot")
     ap.add_argument("--thresholds", type=Path, default=None,
                     help="from model/evaluate.py --emit-thresholds. Defaults to "
                          "model/cache/thresholds_<run>.json for the export's "
@@ -938,7 +945,8 @@ def main() -> int:
               f"{enc.meta.get('fpr', 0):.0%} FPR on "
               f"{enc.meta.get('geometry', '?')} geometry, median "
               f"z {enc.median['z_threshold']:.2f}", file=sys.stderr)
-    names, vecs, cal, roles = enc.encode(args.queries, args.gate, args.state)
+    names, vecs, cal, roles = enc.encode(args.queries, args.gate, args.state,
+                                         labels=args.labels)
     bg_flags = ((BG_HOLD if args.bg_hold else 0)
                 | (BG_ROOM_SD if args.room_sd else 0)
                 | (BG_SMOOTH if args.smooth else 0))

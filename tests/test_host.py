@@ -126,5 +126,30 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(calls, 2)
 
 
+class SpotLabelAndExpandTests(unittest.TestCase):
+    def test_long_shared_prefix_sentences_get_distinct_labels(self):
+        p1 = "A refrigerator vegetable drawer packed full of fresh tomatoes"
+        p2 = "A refrigerator vegetable drawer completely empty and needing restock"
+        labels, override = spot.make_labels([p1, p2])
+        self.assertTrue(override)
+        self.assertEqual(len(set(labels)), 2)
+        for lb in labels:
+            self.assertLessEqual(len(lb.encode("utf-8")), 23)
+
+    def test_explicit_labels_override(self):
+        labels, override = spot.make_labels(["long phrase one", "long phrase two"],
+                                            explicit=["on", "off"])
+        self.assertTrue(override)
+        self.assertEqual(labels, ["on", "off"])
+
+    def test_offline_expand_fallback(self):
+        with patch.dict("os.environ", {}, clear=True):
+            expanded, src = spot.expand_phrases(["lava lamp on", "lava lamp off"])
+        self.assertEqual(src, "offline-template")
+        self.assertEqual(len(expanded), 2)
+        self.assertIn("lava lamp on", expanded[0])
+        self.assertIn("lava lamp off", expanded[1])
+
+
 if __name__ == "__main__":
     unittest.main()
