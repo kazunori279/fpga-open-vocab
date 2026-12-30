@@ -150,6 +150,16 @@ class SpotLabelAndExpandTests(unittest.TestCase):
         self.assertIn("lava lamp on", expanded[0])
         self.assertIn("lava lamp off", expanded[1])
 
+    def test_erase_subspace_makes_queries_orthogonal_to_nuisance(self):
+        import math
+        nuis = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]]
+        q = [[0.8, 0.5, 0.3, 0.1], [0.8, 0.5, -0.3, 0.1]]
+        erased = demo.erase_subspace(q, nuis)
+        for v in erased:
+            self.assertAlmostEqual(math.sqrt(sum(x * x for x in v)), 1.0, places=5)
+            for n in nuis:
+                self.assertLess(abs(sum(x * y for x, y in zip(v, n))), 1e-5)
+
 
 if __name__ == "__main__":
     unittest.main()

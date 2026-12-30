@@ -433,7 +433,9 @@ class Encoder:
 
     def encode(self, specs: list[str], gate_specs: list[str] | None = None,
                state_specs: list[str] | None = None,
-               labels: list[str] | None = None):
+               labels: list[str] | None = None,
+               contrast_alpha: float = 0.0,
+               erase_specs: list[str] | None = None):
         """(display names, vectors, calibration, roles), provenance each.
 
         A spec is either a plain query, which behaves exactly as it did before
@@ -582,7 +584,59 @@ class Encoder:
                   f"--gate - the board has nothing to rank them behind, so "
                   f"they fall back to their own thresholds and the LED shows "
                   f"confidence, not state.", file=sys.stderr)
-        return names, np.stack(rows), cal, roles
+        mat = np.stack(rows)
+        if erase_specs and n_plain >= 1:
+            e_mat = teacher.encode_queries_spec(
+                model, self.tokenizer, list(erase_specs),
+                self.device, basis=self.basis).astype(np.float32)
+            mat[:n_plain] = erase_subspace(mat[:n_plain], e_mat)
+            print(f"erase     : projected out {len(erase_specs)} nuisance concept(s): "
+                  f"{', '.join(repr(s) for s in erase_specs)}", file=sys.stderr)
+        if contrast_alpha > 0.0 and n_plain >= 2:
+            raw_plain = mat[:n_plain].copy()
+            for i in range(n_plain):
+                others = np.delete(raw_plain, i, axis=0).mean(axis=0)
+                v = raw_plain[i] - contrast_alpha * others
+                nrm = float(np.linalg.norm(v))
+                if nrm > 1e-6:
+                    mat[i] = v / nrm
+            print(f"contrast  : subtracted {contrast_alpha:.2f}x peer mean across "
+                  f"{n_plain} queries to amplify subtle differences", file=sys.stderr)
+        return names, mat, cal, roles
+
+
+def erase_subspace(vecs, nuisance):
+    """Orthogonally project out the subspace spanned by `nuisance` rows and re-normalize."""
+    import math
+
+    def _dot(a, b):
+        return sum(x * y for x, y in zip(a, b, strict=True))
+
+    # Modified Gram-Schmidt to build an orthonormal basis of the nuisance subspace.
+    basis = []
+    for row in nuisance:
+        v = [float(x) for x in row]
+        for b in basis:
+            c = _dot(v, b)
+            v = [vi - c * bi for vi, bi in zip(v, b, strict=True)]
+        nrm = math.sqrt(_dot(v, v))
+        if nrm > 1e-6:
+            basis.append([vi / nrm for vi in v])
+
+    out = []
+    for row in vecs:
+        v = [float(x) for x in row]
+        orig = list(v)
+        for b in basis:
+            c = _dot(v, b)
+            v = [vi - c * bi for vi, bi in zip(v, b, strict=True)]
+        nrm = math.sqrt(_dot(v, v))
+        out.append([vi / nrm for vi in v] if nrm > 1e-6 else orig)
+
+    if hasattr(vecs, "dtype"):
+        import numpy as np
+        return np.asarray(out, dtype=np.float32)
+    return out
 
 
 def pack_queries(names: list[str], vecs, cal, roles=None,
@@ -677,6 +731,12 @@ def main() -> int:
                     help="optional short wire/display labels (<=23 UTF-8 bytes) "
                          "matching the positional queries, so long descriptive "
                          "sentences do not collide in the board's name slot")
+    ap.add_argument("--contrast", type=float, default=0.0, metavar="ALPHA",
+                    help="subtract ALPHA * mean(other queries) and re-normalize "
+                         "(e.g. 0.75-0.85) to amplify subtle semantic differences")
+    ap.add_argument("--erase", nargs="+", default=None, metavar="PHRASE",
+                    help="nuisance semantic concepts (e.g. 'a human hand' 'a shadow') "
+                         "whose subspace is orthogonally projected out of query vectors")
     ap.add_argument("--thresholds", type=Path, default=None,
                     help="from model/evaluate.py --emit-thresholds. Defaults to "
                          "model/cache/thresholds_<run>.json for the export's "
@@ -946,7 +1006,9 @@ def main() -> int:
               f"{enc.meta.get('geometry', '?')} geometry, median "
               f"z {enc.median['z_threshold']:.2f}", file=sys.stderr)
     names, vecs, cal, roles = enc.encode(args.queries, args.gate, args.state,
-                                         labels=args.labels)
+                                         labels=args.labels,
+                                         contrast_alpha=args.contrast,
+                                         erase_specs=args.erase)
     bg_flags = ((BG_HOLD if args.bg_hold else 0)
                 | (BG_ROOM_SD if args.room_sd else 0)
                 | (BG_SMOOTH if args.smooth else 0))

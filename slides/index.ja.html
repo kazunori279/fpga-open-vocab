@@ -1556,7 +1556,7 @@ enrol : an opened book, level +1.07, scatter 0.14
   </table>
   <ul class="dots" style="margin-top:18px; font-size:16px;">
     <li><b>行数の差の背景:</b> Opus 版は M6〜M16 の実機立ち上げを通じて段階的に発展したため、詳細な設計メモや検証用パラメータ（<code>DPIPE</code>, <code>APACK</code>）を含む。Neon 版は確定仕様・テストベンチに対してクリーンルームで一括生成した。</li>
-    <li><b>検証ステータス:</b> Opus 版は Forgix 実機検証済み（293 ms/frame）。Neon 版はシミュレーション bit-exact 一致・Efinity 配置配線（静的 Fmax わずかに上回る）・<code>forgix_neon_m9.uf2</code> ビルドまで完了（実機計測は未実施）。</li>
+    <li><b>検証ステータス:</b> Opus 版は Config C WIDE で実機検証済み（265 ms encode / 293 ms frame）。Neon 版もフルデータ EmbeddingGemma 2 生徒で Config A NARROW 実機検証を完了（320 MHz sys / 160 MHz link で <b>512/512 float bit-exact 一致</b>、<b>321 ms encode / 348 ms frame</b>、16/16 正常フレーム、MCU 単体比 8.86 倍高速）。</li>
   </ul>
 </section>
 

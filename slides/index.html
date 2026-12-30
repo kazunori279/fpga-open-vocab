@@ -1548,7 +1548,7 @@ enrol : an opened book, level +1.07, scatter 0.14
   </table>
   <ul class="dots" style="margin-top:18px; font-size:17px;">
     <li><b>Why LOC differs:</b> Opus evolved incrementally across M6–M16 with extensive hardware-bring-up notes and experimental parameters (<code>DPIPE</code>, <code>APACK</code>). Neon generated a clean-room implementation directly against the frozen specs and testbenches.</li>
-    <li><b>Validation status:</b> Opus is hardware-validated on the Forgix board (293 ms/frame). Neon matches bit-exact in simulation, passes Efinity PnR with slightly higher static Fmax, and builds <code>forgix_neon_m9.uf2</code>; on-board timing remains to be measured.</li>
+    <li><b>Validation status:</b> Opus is hardware-validated on Config C WIDE (265 ms encode / 293 ms frame). Neon is now hardware-validated on Config A NARROW (<b>512/512 floats bit-exact</b> at 320 MHz sys / 160 MHz link, <b>321 ms encode / 348 ms frame</b>, 16/16 good frames, 8.86× faster than MCU alone) running the full-data EmbeddingGemma 2 student.</li>
   </ul>
 </section>
 

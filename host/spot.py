@@ -304,8 +304,6 @@ def drain(b: Board, until: float, want=None):
         m = FRAME.match(line)
         if m:
             b.frame = int(m.group(1))
-        if frame_times is not None:
-            frame_times.append(time.monotonic())
         show(line)
         if want is not None:
             hit = want(line, b.frame)
@@ -315,7 +313,7 @@ def drain(b: Board, until: float, want=None):
 
 
 def enrol(b: Board, key: str, name: str, visit: int, visits: int,
-          *, speak: bool, timeout: float) -> bool:
+          *, speak: bool, timeout: float, auto_delay: float = 0.0) -> bool:
     """One press, one held scene, one receipt from the board.
 
     The receipt is not optional. A press that the board did not act on - the
@@ -331,10 +329,18 @@ def enrol(b: Board, key: str, name: str, visit: int, visits: int,
     if visits > 1:
         what += f". Visit {visit} of {visits}"
     cue(what, speak=speak)
-    try:
-        input("    press Enter when the scene is right (Ctrl-C to stop) ")
-    except EOFError:
-        raise KeyboardInterrupt from None
+    if auto_delay > 0:
+        print(f"    auto-enrolling in {auto_delay:.0f}s (hands-free)...", flush=True)
+        deadline = time.monotonic() + auto_delay
+        while time.monotonic() < deadline:
+            if not b.alive():
+                return False
+            time.sleep(0.2)
+    else:
+        try:
+            input("    press Enter when the scene is right (Ctrl-C to stop) ")
+        except EOFError:
+            raise KeyboardInterrupt from None
     if not b.alive():
         return False
     b.press(key)
@@ -438,9 +444,19 @@ def main() -> int:
     ap.add_argument("--expand", action="store_true",
                     help="expand short phrases into 20-30 word visual descriptions "
                          "(uses GEMINI_API_KEY/GOOGLE_API_KEY when set, with offline fallback)")
+    ap.add_argument("--contrast", type=float, default=0.0, metavar="ALPHA",
+                    help="subtract ALPHA * mean(other queries) to amplify subtle "
+                         "semantic differences (recommended 0.75-0.85)")
+    ap.add_argument("--erase", nargs="+", default=None, metavar="PHRASE",
+                    help="nuisance semantic concepts to project out orthogonally "
+                         "(e.g. 'a human hand' 'a shadow' 'bright lighting')")
     ap.add_argument("--port", default=None)
     ap.add_argument("--enrol-timeout", type=float, default=90.0, metavar="S",
                     help="how long to wait for the board to confirm a press")
+    ap.add_argument("--auto-delay", type=float, default=0.0, metavar="S",
+                    help="hands-free mode: wait S seconds after each cue instead of pressing Enter")
+    ap.add_argument("--no-smooth", dest="smooth", action="store_false", default=True,
+                    help="disable board-side EMA smoothing (instant single-frame response)")
     args = ap.parse_args()
 
     if len(args.phrases) < 2:
@@ -493,6 +509,12 @@ def main() -> int:
            "--out", str(args.out), *query_phrases]
     if needs_labels:
         cmd += ["--labels", *names]
+    if args.contrast > 0:
+        cmd += ["--contrast", str(args.contrast)]
+    if args.erase:
+        cmd += ["--erase", *args.erase]
+    if not args.smooth:
+        cmd += ["--no-smooth"]
     if args.export:
         cmd += ["--export", str(args.export.resolve())]
     if args.bitstream:
@@ -542,12 +564,14 @@ def main() -> int:
             for i, name in enumerate(names, 1):
                 if not enrol(b, str(i), name, visit, args.visits,
                              speak=args.speak,
-                             timeout=args.enrol_timeout):
+                             timeout=args.enrol_timeout,
+                             auto_delay=args.auto_delay):
                     return 1
 
         if args.empty and not enrol(b, "0", EMPTY_NAME, 1, 1,
                                     speak=args.speak,
-                                    timeout=args.enrol_timeout):
+                                    timeout=args.enrol_timeout,
+                                    auto_delay=args.auto_delay):
             return 1
 
         # The board prints how far apart the references landed and how much
