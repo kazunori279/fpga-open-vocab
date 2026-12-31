@@ -516,23 +516,23 @@
   <div class="split" style="grid-template-columns: 600px 1fr; margin-top: 42px;">
     <div>
       <div class="dgbox">
-        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="30" height="23" rx="2"/><path d="M2 34h36l-3-5H5zM12 13h16M12 19h10"/></svg>Laptop <small>host/demo.py — a Python script</small></div>
-        <div class="dgd">Enter up to six text queries. The <b>teacher model’s text encoder</b> converts each query to a 512-dimensional vector. The host also loads the FPGA bitstream at startup.</div>
+        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="30" height="23" rx="2"/><path d="M2 34h36l-3-5H5zM12 13h16M12 19h10"/></svg>Laptop <small>host/demo.py &amp; host/spot.py</small></div>
+        <div class="dgd">Encodes text queries with the <b>teacher text encoder + host-side Residual MLP</b> (<code>text_mapper.npz</code>) into the int4 student’s 512-d space. Optional 1-pass <code>--calibrate</code> uses Gemini VLM to build <code>Q_GATE</code> + <code>Q_CLASS</code> vectors.</div>
       </div>
       <div class="dgarr">
-        <span class="dn">▼ 512-d query vectors</span><span class="md">USB serial</span><span class="up">score · verdict ▲</span>
+        <span class="dn">▼ aligned 512-d vectors</span><span class="md">USB serial</span><span class="up">score · verdict · 'P'/'V' ▲</span>
       </div>
       <div class="dgbox">
         <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3"/><path d="M15 2v7m10-7v7M15 31v7m10-7v7M2 15h7m-7 10h7m22-10h7m-7 10h7"/><rect x="15" y="15" width="10" height="10"/></svg>Forgix board <small>RP2354A + Trion T8</small></div>
-        <div class="dgd">The camera provides images. The MCU and FPGA compute an embedding, compare it with the query vectors, and drive the RGB LED. Scene registration supplies the reference examples.</div>
+        <div class="dgd">The camera provides 128×128 frames. The MCU and FPGA compute the 512-d int4 embedding, score it against the query vectors (~3 fps), and drive the RGB LED.</div>
       </div>
       <div class="codecard" style="margin-top:22px; padding:18px 22px;">
-<pre><span class="cm"># compare four text queries</span>
+<pre><span class="cm"># zero-shot with host-side Residual MLP (auto-loaded)</span>
 uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
 
-<span class="cm"># register examples of two scenes</span>
-uv run --script host/spot.py \
-    <span class="fn">"an opened book" "a closed book"</span></pre>
+<span class="cm"># 1-pass Gemini VLM + MLP calibration (zero fw change)</span>
+./artifacts/demo-gemma-neon/run.sh --calibrate --no-smooth \
+    <span class="fn">"opened book" "closed book"</span></pre>
       </div>
     </div>
     <div class="body" style="margin-top:4px;">
@@ -814,8 +814,8 @@ uv run --script host/spot.py \
         <path d="M1 36 h44" stroke="#9aa0a6" stroke-width="2.2" stroke-linecap="round"/>
       </svg></div>
       <div class="lbl">Host</div>
-      <p>Runs the <b>text encoder</b> when a query changes and sends its 512-dimensional vector over USB. Loads the FPGA bitstream at startup.</p>
-      <p class="small">Training, quantization and model export also run off-device.</p>
+      <p>Runs the <b>text encoder + Residual MLP</b> (<code>text_mapper.npz</code>) and optional <b>1-pass Gemini VLM calibration</b>, sending aligned 512-d vectors (<code>Q_GATE</code> / <code>Q_CLASS</code>) over USB. Loads the FPGA bitstream at startup.</p>
+      <p class="small">Training, quantization, mapper fitting and model export also run off-device.</p>
     </div>
     <div>
       <div class="cico"><svg width="46" height="40" viewBox="0 0 46 40" fill="none">
@@ -1239,89 +1239,76 @@ z[i] = (cos[i] − <span class="fn">qbg</span>[i]) / <span class="fn">bg_spread<
 
 <!-- ============ TWO AXES ============ -->
 <section class="slide">
-  <div class="h">State classification and presence detection</div>
-  <div class="hsub">The device must decide both <b>which registered state is closest</b> and <b>whether an object is present</b>. These decisions use different comparisons.</div>
-  <div class="split" style="grid-template-columns: 560px 1fr; margin-top:34px;">
+  <div class="h">Residual MLP alignment &amp; decoupled presence/state</div>
+  <div class="hsub">Host-side Residual MLP bridges the int4 modality gap; decoupled <code>Q_GATE</code> + orthogonal <code>Q_CLASS</code> separate presence from state with zero FPGA changes.</div>
+  <div class="split" style="grid-template-columns: 560px 1fr; margin-top:30px;">
     <div>
-      <div class="codecard">
-<pre><span class="fn">level</span> = mean(z)       <span class="cm">// shared score component</span>
-<span class="fn">c</span>[i]  = z[i] − level  <span class="cm">// centered query scores</span></pre>
+      <div class="codecard" style="margin-top:0;">
+<pre><span class="cm">// Host: Zero-init Residual MLP (512-&gt;1024-&gt;512, 4.21 MB)</span>
+<span class="fn">t_map</span>   = normalize(t + FC2(GELU(FC1(LN(t)))))
+<span class="cm">// Board: decoupled gate + empty/midpoint-orthogonal states</span>
+<span class="fn">present</span> = (z[Q_GATE] &gt;= gate_thr)        <span class="cm">// 3.5-5.5 sigma</span>
+<span class="fn">winner</span>  = argmax(z[Q_CLASS_A], z[Q_CLASS_B])</pre>
       </div>
-      <div class="body" style="margin-top:28px; font-size:19px;">
-        <p><b>State:</b> subtract the mean across queries. This removes score changes shared equally by all queries. Compare the resulting vector <code>c[]</code> with registered class references.</p>
-        <p>On two recorded runs, the revised state rule improved accuracy from <b>44.2% to 84.2%</b> and <b>87.5% to 95.8%</b>.</p>
-        <p><b>Presence:</b> using <code>level</code> failed because it retained the common drift. The current rule instead compares distance to the closest class with distance to an empty-scene reference.</p>
+      <div class="body" style="margin-top:22px; font-size:18px;">
+        <p><b>Why raw text fell short:</b> teacher text-image modality gap plus 1.4M int4 PTQ distortion shifted the text cone relative to the FPGA student’s output space.</p>
+        <p><b>Host-side Residual MLP (<code>text_mapper.npz</code>):</b> trained on all <b>118,287 COCO <code>train2017</code></b> <code>(caption, int4_student_img)</code> pairs (InfoNCE + cosine, early-stopped at ep 6). Recovers the int4 PTQ drop in pure NumPy (max diff vs PyTorch <code>5.96e-8</code>).</p>
+        <p><b>Decoupled axes:</b> <code>Q_GATE</code> tracks empty→object presence; projecting <code>Q_CLASS</code> orthogonal to <code>[ve_bar, mid_shift]</code> sets <code>cos(empty, q)=0</code> and centers <code>z[A]-z[B]=0</code>.</p>
       </div>
     </div>
     <div>
-      <div class="imgcard" style="height:390px;">
-        <svg viewBox="0 0 400 350" fill="none" font-family="Roboto, sans-serif">
-          <line x1="60" y1="300" x2="370" y2="300" stroke="#dadce0" stroke-width="2"/>
-          <line x1="60" y1="30" x2="60" y2="300" stroke="#dadce0" stroke-width="2"/>
-          <text x="215" y="332" font-size="14" fill="#5f6368" text-anchor="middle">c[]: z minus the mean across queries</text>
-
-          <!-- the three cells: perpendicular bisectors, meeting at one point -->
-          <g stroke="#9aa0a6" stroke-width="1.6" stroke-dasharray="5 4">
-            <line x1="205" y1="164" x2="201" y2="28"/>
-            <line x1="205" y1="164" x2="66" y2="224"/>
-            <line x1="205" y1="164" x2="366" y2="243"/>
-          </g>
-          <text x="356" y="44" font-size="12" fill="#9aa0a6" text-anchor="end">nearest wins</text>
-
-          <!-- class A cluster -->
-          <g fill="#188038"><circle cx="128" cy="76" r="5"/><circle cx="112" cy="96" r="5"/><circle cx="140" cy="104" r="5"/><circle cx="120" cy="118" r="5"/><circle cx="150" cy="86" r="5"/></g>
-          <circle cx="130" cy="96" r="8.5" fill="#fff" stroke="#188038" stroke-width="3"/>
-          <text x="130" y="152" font-size="12.5" fill="#188038" text-anchor="middle">"an opened book"</text>
-
-          <!-- class B cluster -->
-          <g fill="#d93025"><circle cx="286" cy="84" r="5"/><circle cx="302" cy="102" r="5"/><circle cx="272" cy="108" r="5"/><circle cx="294" cy="122" r="5"/><circle cx="266" cy="90" r="5"/></g>
-          <circle cx="284" cy="100" r="8.5" fill="#fff" stroke="#d93025" stroke-width="3"/>
-          <text x="284" y="152" font-size="12.5" fill="#d93025" text-anchor="middle">"a closed book"</text>
-
-          <!-- empty reference -->
-          <g fill="#9aa0a6"><circle cx="182" cy="248" r="5"/><circle cx="222" cy="252" r="5"/><circle cx="196" cy="284" r="5"/><circle cx="226" cy="278" r="5"/></g>
-          <circle cx="203" cy="265" r="8.5" fill="#fff" stroke="#5f6368" stroke-width="3"/>
-          <text x="203" y="298" font-size="12.5" fill="#5f6368" text-anchor="middle">the empty desk</text>
-        </svg>
-      </div>
-      <div class="imgcap">Conceptual nearest-reference regions. With two queries, the centered scores lie on a single line.</div>
+      <table class="gt tight" style="margin-top:0;">
+        <thead><tr><th>Unseen benchmark (int4 FPGA student)</th><th>Raw text</th><th>Residual MLP</th><th>Delta</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>COCO <code>val2017</code> 5k Top-1</td><td>5.00%</td><td class="ok">8.64%</td><td class="ok">+73% rel</td></tr>
+          <tr class="hl"><td>COCO <code>val2017</code> 5k Top-5</td><td>16.44%</td><td class="ok">25.54%</td><td class="ok">+55% rel</td></tr>
+          <tr class="hl"><td>COCO <code>val2017</code> 5k MRR</td><td>0.1161</td><td class="ok">0.1762</td><td class="ok">+52% rel</td></tr>
+          <tr><td>Synthetic <code>short/home</code> (7 pairs AUC)</td><td>0.5595</td><td class="ok">0.7183</td><td class="ok">+0.159</td></tr>
+          <tr><td>Synthetic <code>short/cross</code> (10 pairs AUC)</td><td>0.6153</td><td class="ok">0.6367</td><td class="ok">+0.021</td></tr>
+          <tr><td>Synthetic <code>long/cross</code> (10 pairs AUC)</td><td>0.6479</td><td class="ok">0.6718</td><td class="ok">+0.024</td></tr>
+        </tbody>
+      </table>
+      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;"><b>Zero FPGA/MCU changes:</b> contrast with int4 QAT (which degraded <code>home</code> AUC to 0.441). Host-side mapping generalizes across unseen scenes while legacy M21 nearest-reference (<code>c[i] = z[i] - mean(z)</code>) remains available for manual multi-visit enrolment.</div>
     </div>
   </div></section>
 
 <!-- ============ SHOW, DON'T THRESHOLD ============ -->
 <section class="slide">
-  <div class="h">Scene registration and nearest-reference decisions</div>
-  <div class="hsub">Registration stores measured score vectors for each scene. It does not retrain the neural network.</div>
-  <div class="split" style="grid-template-columns: 1fr 1fr; gap:52px; margin-top:34px;">
+  <div class="h">1-pass adaptive calibration vs legacy registration</div>
+  <div class="hsub">Merging Gemini VLM analysis, Residual MLP mapping and FPGA embeddings eliminates the second manual registration pass with zero firmware changes.</div>
+  <div class="split" style="grid-template-columns: 1fr 1fr; gap:52px; margin-top:30px;">
     <div>
-      <div class="body" style="margin-top:0; font-size:19px;">
-        <p><b>Register a class:</b> show the scene and press its key, <code>1</code> to <code>6</code>. The board averages <b>20 frames</b> of <code>c[]</code>.</p>
-        <p><b>Restage the object and repeat.</b> A second visit samples placement variation. Both visits contribute to the class reference. Register the empty scene with <code>0</code>.</p>
+      <div class="body" style="margin-top:0; font-size:18px;">
+        <p><b>Latest 1-pass calibration (<code>--calibrate</code>):</b> show State A once, State B once, and the empty scene once—capturing 3× 128×128 frames (<code>'P'</code>) and 512-d FPGA embeddings (<code>'V'</code>).</p>
+        <p><b>Host optimization:</b> Gemini VLM picks the clearest frame per class and extracts foreground diffs + nuisances; Residual MLP maps text into student space; Gram-Schmidt erases nuisances + <code>[ve_bar, mid_shift]</code>; packs <code>Q_GATE</code> + 2×<code>Q_CLASS</code> straight to live mode.</p>
       </div>
-      <table class="gt tight" style="margin-top:26px;">
-        <thead><tr><th>Frames averaged</th><th>1</th><th>5</th><th>12</th><th>16</th><th>20</th></tr></thead>
-        <tbody><tr><td>Test accuracy (%)</td><td>90.0</td><td>89.2</td><td>96.7</td><td>99.2</td><td class="ok">100.0 %</td></tr></tbody>
+      <table class="gt tight" style="margin-top:20px;">
+        <thead><tr><th>Live Forgix board pair (2026-12-31)</th><th>Median margin</th><th>LED (obj / empty)</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Opened / closed white notebook</td><td class="ok">12.60 / 11.86</td><td>b1.00 / dark</td></tr>
+          <tr class="hl"><td>Water / empty clear glass (791 fr)</td><td class="ok">4.53 / 4.95</td><td>b1.00 / b0.00</td></tr>
+          <tr><td>Rubik’s cube, towel (×2), scissors/paper</td><td class="ok">All clean</td><td>b1.00 / dark</td></tr>
+        </tbody>
       </table>
-      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;">The averaging table is one historical held-out test. Exclude movement while the object is being placed.</div>
-<div class="concept-strip column-concepts "><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="34" height="24" rx="3"/><path d="M10 12l4-7h12l4 7"/><circle cx="20" cy="24" r="7"/></svg><span>Show + restage</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#188038" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 17-8 17 8-17 8zM3 20l17 8 17-8M3 29l17 8 17-8"/></svg><span>Average 20 frames / visit</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#b06000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="2"/></svg><span>Compare reference distances</span></div></div>
+<div class="concept-strip column-concepts "><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="34" height="24" rx="3"/><path d="M10 12l4-7h12l4 7"/><circle cx="20" cy="24" r="7"/></svg><span>1-pass 'P'+'V' capture</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#188038" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 17-8 17 8-17 8zM3 20l17 8 17-8M3 29l17 8 17-8"/></svg><span>Gemini VLM + MLP</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#b06000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="2"/></svg><span>Q_GATE + 2×Q_CLASS</span></div></div>
     </div>
     <div>
-      <div class="body" style="margin-top:0; font-size:19px;">
-        <p><b>Detect presence:</b> find the closest object reference. Call the object present if it is closer than the empty-scene reference. The empty reference is used for this check, not as an object label.</p>
+      <div class="body" style="margin-top:0; font-size:18px;">
+        <p><b>Legacy manual M21 registration:</b> required showing each class twice (20 frames/visit via keys <code>1</code>–<code>6</code>) plus empty scene (<code>0</code>), comparing nearest-reference distance <code>de &gt; d</code>.</p>
       </div>
-      <div class="codecard" style="margin-top:22px;">
-<pre><span class="cm">// d = to the nearest class, de = to the empty reference</span>
-present = (de &gt; d);</pre>
+      <div class="codecard" style="margin-top:18px;">
+<pre><span class="cm">// Legacy M21 rule (still supported without --calibrate)</span>
+present = (de &gt; d);   <span class="cm">// empty ref vs nearest class</span></pre>
       </div>
-      <table class="gt tight" style="margin-top:26px;">
-        <thead><tr><th>Presence rule</th><th>Mean balanced accuracy</th></tr></thead>
+      <table class="gt tight" style="margin-top:22px;">
+        <thead><tr><th>Legacy presence rule (33 tests)</th><th>Mean balanced accuracy</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>Nearest reference (current)</td><td class="ok">79.4 %</td></tr>
+          <tr class="hl"><td>Nearest reference (M21 empty ref)</td><td class="ok">79.4 %</td></tr>
           <tr><td>Radius fitted to test answers</td><td>73.7 %</td></tr>
           <tr><td>Distance band (fallback)</td><td>53.8 %</td></tr>
         </tbody>
       </table>
-      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;"><b>Mean over 33 tests.</b> Balanced accuracy gives equal weight to present and absent recall. The current rule gains <b>25.6 percentage points</b> over the fallback, winning 29 tests. An empty reference removes the need for a manually selected radius.</div>
+      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;"><b>Mode trade-off:</b> <code>--calibrate-mode text</code> uses 100% Residual-MLP text vectors (zero instance overfitting); <code>auto</code> blends background-subtracted FPGA embeddings for extreme low-contrast pairs like a white notebook on a white wall.</div>
     </div>
   </div></section>
 

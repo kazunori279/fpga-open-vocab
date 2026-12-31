@@ -524,23 +524,23 @@
   <div class="split" style="grid-template-columns: 600px 1fr; margin-top: 42px;">
     <div>
       <div class="dgbox">
-        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="30" height="23" rx="2"/><path d="M2 34h36l-3-5H5zM12 13h16M12 19h10"/></svg>ノートPC <small>host/demo.py — Pythonスクリプト</small></div>
-        <div class="dgd">テキストクエリを最大6つ入力します。<b>教師モデルのテキストエンコーダ</b>が各クエリを512次元ベクトルに変換。ホストは起動時にFPGAのビットストリームも転送します。</div>
+        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="30" height="23" rx="2"/><path d="M2 34h36l-3-5H5zM12 13h16M12 19h10"/></svg>ノートPC <small>host/demo.py &amp; host/spot.py</small></div>
+        <div class="dgd"><b>教師テキストエンコーダ＋ホスト側 Residual MLP</b>（<code>text_mapper.npz</code>）でクエリを int4 学生の 512 次元空間へ写像。<code>--calibrate</code> では Gemini VLM による 1 パス補正で <code>Q_GATE</code>＋<code>Q_CLASS</code> を生成します。</div>
       </div>
       <div class="dgarr">
-        <span class="dn">▼ 512次元のクエリベクトル</span><span class="md">USBシリアル</span><span class="up">スコア・判定 ▲</span>
+        <span class="dn">▼ 補正済み 512 次元ベクトル</span><span class="md">USBシリアル</span><span class="up">スコア・判定・'P'/'V' ▲</span>
       </div>
       <div class="dgbox">
         <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3"/><path d="M15 2v7m10-7v7M15 31v7m10-7v7M2 15h7m-7 10h7m22-10h7m-7 10h7"/><rect x="15" y="15" width="10" height="10"/></svg>Forgixボード <small>RP2354A + Trion T8</small></div>
-        <div class="dgd">カメラ画像からMCUとFPGAが埋め込みを計算し、クエリベクトルと比較してRGB LEDに結果を表示します。シーン登録で判定の基準となる例を与えます。</div>
+        <div class="dgd">カメラの 128×128 画像から MCU と FPGA が 512 次元 int4 埋め込みを計算（約 3 fps）。クエリベクトルと比較して RGB LED に結果を表示します。</div>
       </div>
       <div class="codecard" style="margin-top:22px; padding:18px 22px;">
-<pre><span class="cm"># 4つのテキストクエリと比較</span>
+<pre><span class="cm"># ホスト側 Residual MLP（自動ロード）でゼロショット判定</span>
 uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
 
-<span class="cm"># 2種類のシーンの例を登録</span>
-uv run --script host/spot.py \
-    <span class="fn">"an opened book" "a closed book"</span></pre>
+<span class="cm"># 1 パス Gemini VLM + MLP キャリブレーション（FW無改造）</span>
+./artifacts/demo-gemma-neon/run.sh --calibrate --no-smooth \
+    <span class="fn">"opened book" "closed book"</span></pre>
       </div>
     </div>
     <div class="body" style="margin-top:4px;">
@@ -822,8 +822,8 @@ uv run --script host/spot.py \
         <path d="M1 36 h44" stroke="#9aa0a6" stroke-width="2.2" stroke-linecap="round"/>
       </svg></div>
       <div class="lbl">ホスト</div>
-      <p>クエリ変更時に<b>テキストエンコーダ</b>を実行し、512次元ベクトルをUSBで転送します。起動時にはFPGAビットストリームも読み込みます。</p>
-      <p class="small">モデルの学習、量子化、エクスポートもボード外で行います。</p>
+      <p><b>テキストエンコーダ＋Residual MLP</b>（<code>text_mapper.npz</code>）と <b>1 パス Gemini VLM キャリブレーション</b>を実行し、補正済み 512 次元ベクトル（<code>Q_GATE</code> / <code>Q_CLASS</code>）を USB 転送。起動時に FPGA ビットストリームも読み込みます。</p>
+      <p class="small">モデルの学習、量子化、MLP 学習、エクスポートもボード外で行います。</p>
     </div>
     <div>
       <div class="cico"><svg width="46" height="40" viewBox="0 0 46 40" fill="none">
@@ -1247,89 +1247,76 @@ z[i] = (cos[i] − <span class="fn">qbg</span>[i]) / <span class="fn">bg_spread<
 
 <!-- ============ TWO AXES ============ -->
 <section class="slide">
-  <div class="h">状態の分類と物体の有無の判定</div>
-  <div class="hsub">装置は<b>どの登録状態に近いか</b>と<b>物体が存在するか</b>を判断します。この2つには異なる比較を使います。</div>
-  <div class="split" style="grid-template-columns: 560px 1fr; margin-top:34px;">
+  <div class="h">Residual MLP 写像と存在・状態判定の分離</div>
+  <div class="hsub">ホスト側 Residual MLP で int4 Modality Gap を補正し、<code>Q_GATE</code> と直交 <code>Q_CLASS</code> で存在と状態を分離（FPGA 変更ゼロ）。</div>
+  <div class="split" style="grid-template-columns: 560px 1fr; margin-top:30px;">
     <div>
-      <div class="codecard">
-<pre><span class="fn">level</span> = mean(z)       <span class="cm">// クエリに共通する成分</span>
-<span class="fn">c</span>[i]  = z[i] − level  <span class="cm">// 中心化したスコア</span></pre>
+      <div class="codecard" style="margin-top:0;">
+<pre><span class="cm">// ホスト: Zero-init Residual MLP (512-&gt;1024-&gt;512, 4.21 MB)</span>
+<span class="fn">t_map</span>   = normalize(t + FC2(GELU(FC1(LN(t)))))
+<span class="cm">// ボード: 存在ゲート + 空シーン・中点直交クラス軸</span>
+<span class="fn">present</span> = (z[Q_GATE] &gt;= gate_thr)        <span class="cm">// 3.5-5.5 sigma</span>
+<span class="fn">winner</span>  = argmax(z[Q_CLASS_A], z[Q_CLASS_B])</pre>
       </div>
-      <div class="body" style="margin-top:28px; font-size:19px;">
-        <p><b>状態の分類：</b>クエリ間の平均を引きます。全クエリに同じ量だけ加わる変化を除去し、得られたベクトル<code>c[]</code>を登録クラスの参照と比較します。</p>
-        <p>記録済みの2回の試験では、状態ルールの変更により正解率が<b>44.2%から84.2%</b>、<b>87.5%から95.8%</b>に改善しました。</p>
-        <p><b>存在の判定：</b><code>level</code>には共通のドリフトが残るため、判定には不向きでした。現在は最も近いクラスまでの距離と、空シーンの参照までの距離を比較します。</p>
+      <div class="body" style="margin-top:22px; font-size:17.5px;">
+        <p><b>素のテキストの課題：</b>教師のテキスト・画像 Modality Gap と 1.4M int4 PTQ の歪みにより、テキスト軸が FPGA 学生の出力空間からズレていました。</p>
+        <p><b>ホスト側 Residual MLP（<code>text_mapper.npz</code>）：</b>COCO <code>train2017</code> 全 <b>118,287 組</b>の <code>(caption, int4学生画像)</code> で InfoNCE＋cosine 学習（ep 6 で早期終了）。Pure NumPy 推論（PyTorch 誤差 <code>5.96e-8</code>）で int4 劣化を大幅回復。</p>
+        <p><b>2 軸分離：</b><code>Q_GATE</code> が空→物体の存在を判定。<code>Q_CLASS</code> は <code>[ve_bar, mid_shift]</code> に直交射影し <code>cos(empty, q)=0</code> かつ <code>z[A]-z[B]=0</code> を中央化。</p>
       </div>
     </div>
     <div>
-      <div class="imgcard" style="height:390px;">
-        <svg viewBox="0 0 400 350" fill="none" font-family="Roboto, sans-serif">
-          <line x1="60" y1="300" x2="370" y2="300" stroke="#dadce0" stroke-width="2"/>
-          <line x1="60" y1="30" x2="60" y2="300" stroke="#dadce0" stroke-width="2"/>
-          <text x="215" y="332" font-size="14" fill="#5f6368" text-anchor="middle">c[] — zからコモンモードを引いたもの</text>
-
-          <!-- the three cells: perpendicular bisectors, meeting at one point -->
-          <g stroke="#9aa0a6" stroke-width="1.6" stroke-dasharray="5 4">
-            <line x1="205" y1="164" x2="201" y2="28"/>
-            <line x1="205" y1="164" x2="66" y2="224"/>
-            <line x1="205" y1="164" x2="366" y2="243"/>
-          </g>
-          <text x="356" y="44" font-size="12" fill="#9aa0a6" text-anchor="end">最も近いものが勝つ</text>
-
-          <!-- class A cluster -->
-          <g fill="#188038"><circle cx="128" cy="76" r="5"/><circle cx="112" cy="96" r="5"/><circle cx="140" cy="104" r="5"/><circle cx="120" cy="118" r="5"/><circle cx="150" cy="86" r="5"/></g>
-          <circle cx="130" cy="96" r="8.5" fill="#fff" stroke="#188038" stroke-width="3"/>
-          <text x="130" y="152" font-size="12.5" fill="#188038" text-anchor="middle">"an opened book"</text>
-
-          <!-- class B cluster -->
-          <g fill="#d93025"><circle cx="286" cy="84" r="5"/><circle cx="302" cy="102" r="5"/><circle cx="272" cy="108" r="5"/><circle cx="294" cy="122" r="5"/><circle cx="266" cy="90" r="5"/></g>
-          <circle cx="284" cy="100" r="8.5" fill="#fff" stroke="#d93025" stroke-width="3"/>
-          <text x="284" y="152" font-size="12.5" fill="#d93025" text-anchor="middle">"a closed book"</text>
-
-          <!-- empty reference -->
-          <g fill="#9aa0a6"><circle cx="182" cy="248" r="5"/><circle cx="222" cy="252" r="5"/><circle cx="196" cy="284" r="5"/><circle cx="226" cy="278" r="5"/></g>
-          <circle cx="203" cy="265" r="8.5" fill="#fff" stroke="#5f6368" stroke-width="3"/>
-          <text x="203" y="298" font-size="12.5" fill="#5f6368" text-anchor="middle">空の机</text>
-        </svg>
-      </div>
-      <div class="imgcap">最近傍参照で分かれる領域の模式図。クエリが2個の場合、中心化したスコアは1本の直線上にあります。</div>
+      <table class="gt tight" style="margin-top:0;">
+        <thead><tr><th>未見ベンチマーク（int4 FPGA 学生）</th><th>素のテキスト</th><th>Residual MLP</th><th>改善幅</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>COCO <code>val2017</code> 5,000枚 Top-1</td><td>5.00%</td><td class="ok">8.64%</td><td class="ok">+73% 相対</td></tr>
+          <tr class="hl"><td>COCO <code>val2017</code> 5,000枚 Top-5</td><td>16.44%</td><td class="ok">25.54%</td><td class="ok">+55% 相対</td></tr>
+          <tr class="hl"><td>COCO <code>val2017</code> 5,000枚 MRR</td><td>0.1161</td><td class="ok">0.1762</td><td class="ok">+52% 相対</td></tr>
+          <tr><td>合成 <code>short/home</code>（7ペア AUC）</td><td>0.5595</td><td class="ok">0.7183</td><td class="ok">+0.159</td></tr>
+          <tr><td>合成 <code>short/cross</code>（10ペア AUC）</td><td>0.6153</td><td class="ok">0.6367</td><td class="ok">+0.021</td></tr>
+          <tr><td>合成 <code>long/cross</code>（10ペア AUC）</td><td>0.6479</td><td class="ok">0.6718</td><td class="ok">+0.024</td></tr>
+        </tbody>
+      </table>
+      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;"><b>FPGA / MCU 変更ゼロ：</b>int4 QAT（<code>home</code> AUC が 0.441 に低下）と対照的に、ホスト側写像は未見シーンへの汎化を維持したまま精度を回復します。従来の手動 M21 最近傍参照（<code>c[i] = z[i] - mean(z)</code>）も引き続き利用可能です。</div>
     </div>
   </div></section>
 
 <!-- ============ SHOW, DON'T THRESHOLD ============ -->
 <section class="slide">
-  <div class="h">シーンの登録と最近傍参照による判定</div>
-  <div class="hsub">登録では、各シーンで測ったスコアベクトルを保存します。ニューラルネットワークを再学習する操作ではありません。</div>
-  <div class="split" style="grid-template-columns: 1fr 1fr; gap:52px; margin-top:34px;">
+  <div class="h">1 パス動的キャリブレーションと従来登録の比較</div>
+  <div class="hsub">Gemini VLM 解析・Residual MLP 写像・FPGA 埋め込みを統合し、FW 無改造で 2 回目の手動登録を不要にしました。</div>
+  <div class="split" style="grid-template-columns: 1fr 1fr; gap:52px; margin-top:30px;">
     <div>
-      <div class="body" style="margin-top:0; font-size:19px;">
-        <p><b>クラスを登録：</b>対象のシーンを見せて、対応する<code>1</code>〜<code>6</code>を押します。ボードが<code>c[]</code>を<b>20フレーム</b>平均します。</p>
-        <p><b>物体を置き直して、同じキーで再登録。</b>2回の提示で配置の変化を取り込み、1つのクラス参照を作ります。空のシーンは<code>0</code>で登録します。</p>
+      <div class="body" style="margin-top:0; font-size:17.5px;">
+        <p><b>最新の 1 パス登録（<code>--calibrate</code>）：</b>状態 A・状態 B・空シーンを <b>1 回ずつ</b>提示し、128×128 画像（<code>'P'</code>）と 512-d FPGA 埋め込み（<code>'V'</code>）を 3 組ずつ取得。</p>
+        <p><b>ホスト最適化：</b>Gemini VLM が最良フレーム選定と前景差分・ノイズ抽出を実行。Residual MLP でテキスト写像し、Gram-Schmidt でノイズ＋<code>[ve_bar, mid_shift]</code> を消去。<code>Q_GATE</code>＋2×<code>Q_CLASS</code> を送信して即ライブ判定へ移行。</p>
       </div>
-      <table class="gt tight" style="margin-top:26px;">
-        <thead><tr><th>平均フレーム数</th><th>1</th><th>5</th><th>12</th><th>16</th><th>20</th></tr></thead>
-        <tbody><tr><td>評価正解率（%）</td><td>90.0</td><td>89.2</td><td>96.7</td><td>99.2</td><td class="ok">100.0 %</td></tr></tbody>
+      <table class="gt tight" style="margin-top:20px;">
+        <thead><tr><th>Forgix 実機テスト（2026-12-31）</th><th>margin 中央値</th><th>LED（物体 / 空）</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>白い開 / 閉ノート</td><td class="ok">12.60 / 11.86</td><td>b1.00 / 消灯</td></tr>
+          <tr class="hl"><td>水入り / 空グラス（791 fr）</td><td class="ok">4.53 / 4.95</td><td>b1.00 / b0.00</td></tr>
+          <tr><td>キューブ、タオル（両順）、チョキ/パー</td><td class="ok">全ペア良好</td><td>b1.00 / 消灯</td></tr>
+        </tbody>
       </table>
-      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;">平均フレーム数の表は、過去の1回の未登録データ評価です。物体を置く途中の動きは平均から除きます。</div>
-<div class="concept-strip column-concepts "><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="34" height="24" rx="3"/><path d="M10 12l4-7h12l4 7"/><circle cx="20" cy="24" r="7"/></svg><span>提示・配置し直す</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#188038" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 17-8 17 8-17 8zM3 20l17 8 17-8M3 29l17 8 17-8"/></svg><span>各訪問20フレームを平均</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#b06000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="2"/></svg><span>参照との距離を比較</span></div></div>
+<div class="concept-strip column-concepts "><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="34" height="24" rx="3"/><path d="M10 12l4-7h12l4 7"/><circle cx="20" cy="24" r="7"/></svg><span>1 パス 'P'+'V' 取得</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#188038" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 17-8 17 8-17 8zM3 20l17 8 17-8M3 29l17 8 17-8"/></svg><span>Gemini VLM + MLP</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#b06000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="2"/></svg><span>Q_GATE + 2×Q_CLASS</span></div></div>
     </div>
     <div>
-      <div class="body" style="margin-top:0; font-size:19px;">
-        <p><b>存在を判定：</b>最も近い物体の参照を探し、それが空シーンの参照より近ければ「存在する」とします。空の参照はこの判定に使い、物体ラベルの候補には含めません。</p>
+      <div class="body" style="margin-top:0; font-size:17.5px;">
+        <p><b>従来の手動 M21 登録：</b>各クラスを 2 回ずつ（各 20 フレーム、キー <code>1</code>〜<code>6</code>）＋空シーン（<code>0</code>）を登録し、最近傍参照の距離比較 <code>de &gt; d</code> で判定していました。</p>
       </div>
-      <div class="codecard" style="margin-top:22px;">
-<pre><span class="cm">// d = 最も近いクラスまで、de = 空の参照まで</span>
-present = (de &gt; d);</pre>
+      <div class="codecard" style="margin-top:18px;">
+<pre><span class="cm">// 従来 M21 ルール（--calibrate なしで利用可能）</span>
+present = (de &gt; d);   <span class="cm">// 空参照 vs 最近傍クラス</span></pre>
       </div>
-      <table class="gt tight" style="margin-top:26px;">
-        <thead><tr><th>存在判定ルール</th><th>平均バランス正解率</th></tr></thead>
+      <table class="gt tight" style="margin-top:22px;">
+        <thead><tr><th>従来の存在判定ルール（33試験）</th><th>平均バランス正解率</th></tr></thead>
         <tbody>
-          <tr class="hl"><td>最近傍参照（現行）</td><td class="ok">79.4 %</td></tr>
+          <tr class="hl"><td>最近傍参照（M21 空参照あり）</td><td class="ok">79.4 %</td></tr>
           <tr><td>正解に合わせた最適半径</td><td>73.7 %</td></tr>
           <tr><td>距離範囲（代替ルール）</td><td>53.8 %</td></tr>
         </tbody>
       </table>
-      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;"><b>33試験の平均。</b>物体あり・なし、それぞれの再現率を等しく平均したバランス正解率です。現行ルールは代替ルールより<b>25.6ポイント</b>高く、29試験で上回りました。空の参照を登録した場合、手動の半径設定は不要です。</div>
+      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;"><b>モード選択：</b><code>--calibrate-mode text</code> は 100% Residual-MLP テキストのみ（過学習ゼロ）。<code>auto</code> は背景減算 FPGA 埋め込みも混合し、白い壁前の白いノートのような極低コントラスト差を高精度分離します。</div>
     </div>
   </div></section>
 

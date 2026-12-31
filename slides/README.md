@@ -125,9 +125,10 @@ and household screening slides were updated with real home-photo benchmarks and
 host-side semantic separation improvements (`--erase`, `--no-smooth`, `--expand`,
 `--labels`, and `--auto-delay`).
 
-On 2026-12-31, Section 05's `host/spot.py` slide was updated with 1-pass Gemini
-VLM adaptive calibration (`--calibrate`, validated across 5 live object pairs on
-the Forgix board) and the host-side Residual MLP text-to-student-image mapper
-(`tools/train_text_mapper.py`, 118,287 COCO `train2017` pairs, lifting unseen
-`val2017` 5,000-image MRR from `0.116` to `0.176` and synthetic `short/home`
-AUC from `0.560` to `0.718` with zero FPGA/MCU changes).
+On 2026-12-31, the Demo workflow, Host/MCU/FPGA responsibilities, and Section 05
+classification slides (`Residual MLP alignment & decoupled presence/state`,
+`1-pass adaptive calibration vs legacy registration`, and `host/spot.py`) were
+updated across both decks to reflect the latest host-side Residual MLP
+(`text_mapper.npz`, 118,287 COCO `train2017` pairs, `val2017` 5k MRR `0.116 -> 0.176`,
+`short/home` AUC `0.560 -> 0.718`) and 1-pass Gemini VLM calibration (`--calibrate`,
+`Q_GATE` + 2×`Q_CLASS`, validated across 5 live object pairs on the Forgix board).
