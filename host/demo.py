@@ -220,7 +220,7 @@ MAX_Q = 6
 # is also the whole of issue #34's method - enrol, then read back what the
 # enrolment actually was - so an operator does ask for it by name mid-scene.
 KEYS_LIVE = frozenset("0123456"[:MAX_Q + 1]) | {"L", "M", "H", "K", "N", "T",
-                                                "Y"}
+                                                "Y", "P", "V"}
 
 # The background policy, mirroring FGX_BG_TAU_DEFAULT / FGX_BG_HOLD_DEFAULT.
 # Under hold, bg_tau is a warm-up length and not an averaging window, which is
@@ -430,6 +430,136 @@ class Encoder:
             return None
         s = bank @ vec
         return float(s.mean()), float(s.std())
+
+    def encode_images(self, paths: list[Path]):
+        """Encode local PNG/JPG images into the board's 512-d space."""
+        import numpy as np
+        from PIL import Image
+        import torch
+        from teacher_backend import GemmaTeacher
+
+        model = self._clip()
+        imgs = [Image.open(p).convert("RGB") for p in paths]
+        if isinstance(model, GemmaTeacher):
+            return model.encode_images(imgs)
+
+        import open_clip
+        name, pretrained = self.spec.split(":", 1)
+        _, _, preprocess = open_clip.create_model_and_transforms(name, pretrained=pretrained)
+        with torch.inference_mode():
+            pixels = torch.stack([preprocess(im) for im in imgs]).to(self.device)
+            feats = model.encode_image(pixels).float().cpu().numpy()
+        feats = feats / np.linalg.norm(feats, axis=-1, keepdims=True)
+        if self.basis is not None:
+            feats = (feats - self.basis["mu"]) @ self.basis["w"]
+            feats = feats / np.linalg.norm(feats, axis=-1, keepdims=True)
+        return feats.astype(np.float32)
+
+    def calibrate_from_request(self, req: dict):
+        """Run Gemini VLM + dynamic nuisance-erased optimization from a capture JSON."""
+        import numpy as np
+        import teacher
+        import calibrate
+
+        labels = [str(x) for x in req["labels"]]
+        img_paths_a = [Path(p) for p in req.get("image_paths_a", req.get("image_paths", [])[:1])]
+        img_paths_b = [Path(p) for p in req.get("image_paths_b", req.get("image_paths", [])[1:2])]
+        png_a = [p.read_bytes() for p in img_paths_a]
+        png_b = [p.read_bytes() for p in img_paths_b]
+        analysis = calibrate.analyze_scenes_with_gemini(
+            png_a, png_b, labels, model=req.get("gemini_model")
+        )
+
+        best_a = analysis["best_index_a"]
+        best_b = analysis["best_index_b"]
+        good_a = analysis["good_indices_a"]
+        good_b = analysis["good_indices_b"]
+
+        raw_sa = req["student_a"]
+        raw_sb = req["student_b"]
+        student_a = [raw_sa[i] for i in good_a if i < len(raw_sa)] or raw_sa
+        student_b = [raw_sb[i] for i in good_b if i < len(raw_sb)] or raw_sb
+
+        model = self._clip()
+        diffs = analysis["diff_descriptions"]
+        nuisances = analysis["nuisance_concepts"]
+        text_diff = teacher.encode_queries_spec(
+            model, self.tokenizer, diffs, self.device, self.basis
+        )
+        nuisance_vecs = (
+            teacher.encode_queries_spec(
+                model, self.tokenizer, nuisances, self.device, self.basis
+            )
+            if nuisances else np.zeros((0, text_diff.shape[1]), dtype=np.float32)
+        )
+        img_teacher = self.encode_images([img_paths_a[best_a], img_paths_b[best_b]])
+
+        opt = calibrate.optimize_queries(
+            text_diff=text_diff,
+            img_teacher=img_teacher,
+            nuisance_vecs=nuisance_vecs,
+            nuisance_names=nuisances,
+            student_a=student_a,
+            student_b=student_b,
+            student_empty=req.get("student_empty"),
+        )
+        student_empty = req.get("student_empty") or []
+        one_pass = bool(req.get("one_pass", True)) and len(student_empty) >= 2
+
+        if one_pass:
+            gs = calibrate.build_gate_and_states(
+                opt["vecs"], student_a, student_b, student_empty
+            )
+            out_names = ["presence", labels[0], labels[1]]
+            mat = np.vstack([
+                np.asarray(gs["gate_vec"], dtype=np.float32)[None, :],
+                np.asarray(gs["state_vecs"], dtype=np.float32),
+            ])
+            roles = [Q_GATE, Q_CLASS, Q_CLASS]
+            thrs = [gs["gate_thr"], gs["state_thr"], gs["state_thr"]]
+        else:
+            gs = None
+            out_names = list(labels)
+            mat = np.asarray(opt["vecs"], dtype=np.float32)
+            roles = [Q_PLAIN] * len(labels)
+            thrs = [self.median["z_threshold"]] * len(labels)
+
+        cal = []
+        for i in range(len(out_names)):
+            m = self._measure(mat[i])
+            if m is not None:
+                cal.append((thrs[i], m[0], m[1]))
+            else:
+                cal.append((thrs[i],
+                            self.median["mean_neg"],
+                            self.median["std_neg"]))
+        summary = {
+            "source": analysis["source"],
+            "one_pass": one_pass,
+            "best_index_a": best_a,
+            "best_index_b": best_b,
+            "good_indices_a": good_a,
+            "good_indices_b": good_b,
+            "diff_descriptions": diffs,
+            "nuisance_concepts": nuisances,
+            "mode": opt["mode"],
+            "beta": opt["beta"],
+            "contrast": opt["contrast"],
+            "erased_names": opt["erased_names"],
+            "snr": opt["snr"],
+            "baseline_snr": opt["baseline_snr"],
+            "margin": opt["margin"],
+            "cos_ab": opt["cos_ab"],
+            "gate": ({
+                "gate_thr": gs["gate_thr"],
+                "state_thr": gs["state_thr"],
+                "z_gate_a": gs["z_gate_a"],
+                "z_gate_b": gs["z_gate_b"],
+                "z_margin_a": gs["z_margin_a"],
+                "z_margin_b": gs["z_margin_b"],
+            } if gs is not None else None),
+        }
+        return out_names, mat, cal, roles, summary
 
     def encode(self, specs: list[str], gate_specs: list[str] | None = None,
                state_specs: list[str] | None = None,
@@ -1291,6 +1421,30 @@ def main() -> int:
                     # word and a one-word query that happens to be "1" must not
                     # silently become an enrolment. The prefix cannot collide:
                     # no phrase this teacher would be given starts with it.
+                    if line_in.startswith("@CALIBRATE "):
+                        req_path = Path(line_in[len("@CALIBRATE "):].strip())
+                        try:
+                            req = json.loads(req_path.read_text())
+                            n, v, c, rl, summary = enc.calibrate_from_request(req)
+                            if req.get("out_json"):
+                                Path(req["out_json"]).write_text(
+                                    json.dumps(summary, indent=2)
+                                )
+                            send(MAGIC_Q, pack_queries(n, v, c, rl, args.bg_tau,
+                                                       bg_flags))
+                            sets += 1
+                            emit(
+                                f"calibrate : ready mode={summary['mode']} "
+                                f"snr={summary['baseline_snr']:.2f}->{summary['snr']:.2f} "
+                                f"contrast={summary['contrast']:.2f} "
+                                f"cos_ab={summary['cos_ab']:+.3f} "
+                                f"erased={summary['erased_names']}\n"
+                            )
+                        except Exception as exc:
+                            emit(f"calibrate : error {type(exc).__name__}: {exc}\n")
+                        last = time.monotonic()
+                        continue
+
                     if line_in.startswith("!"):
                         key = line_in[1:].strip()
                         if key not in KEYS_LIVE:

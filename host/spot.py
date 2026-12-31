@@ -83,6 +83,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # Below the insert above, necessarily.
 import board
+import calibrate
 from protocol import board_name
 
 # MUST MATCH demo.py's BG_TAU and firmware/m9.c's baseline window. This is the
@@ -95,7 +96,7 @@ BG_TAU = 30
 # patterns host/cue.py uses, and for the same reason: the verdict belongs to the
 # firmware and recomputing it here would eventually disagree with it.
 FRAME = re.compile(r"^frame\s+(\d+) :")
-MATCHED = re.compile(r"\sMATCH (.+?) \(cos [-+]?[\d.]+, nearer by "
+MATCHED = re.compile(r"\sMATCH (.+?) \(cos [-+]?[\d.]+, (?:nearer )?by "
                      r"([-+]?[\d.]+)\)")
 ABSENT = re.compile(r"\s-\s\(nothing there\)")
 
@@ -243,6 +244,10 @@ class Board:
         self.proc.stdin.write(f"!{key}\n")
         self.proc.stdin.flush()
 
+    def send_line(self, text: str) -> None:
+        self.proc.stdin.write(f"{text}\n")
+        self.proc.stdin.flush()
+
     def alive(self) -> bool:
         return self.proc.poll() is None
 
@@ -360,6 +365,182 @@ def enrol(b: Board, key: str, name: str, visit: int, visits: int,
     return True
 
 
+BEGIN_BLOCK = re.compile(r"^BEGIN (\w+) (\d+) (\d+) (\d+) ([0-9a-f]{8})\s*$")
+
+
+def capture_block(b: Board, key: str, want_tag: str, timeout: float = 25.0) -> bytes | None:
+    """Press `key` ('P' or 'V') and return the decoded bytes of its BEGIN/END block."""
+    b.press(key)
+    deadline = time.monotonic() + timeout
+    in_block = False
+    b64_lines: list[str] = []
+    while time.monotonic() < deadline:
+        try:
+            line = b.lines.get(timeout=0.2)
+        except queue.Empty:
+            if not b.alive():
+                return None
+            continue
+        if line is None:
+            return None
+        if not in_block:
+            m = BEGIN_BLOCK.match(line)
+            if m and m.group(1) == want_tag:
+                in_block = True
+                b64_lines = []
+                continue
+            mf = FRAME.match(line)
+            if mf:
+                b.frame = int(mf.group(1))
+            continue
+        if line.startswith(f"END {want_tag}"):
+            return calibrate.decode_block_bytes(b64_lines)
+        b64_lines.append(line.strip())
+    return None
+
+
+def capture_scene(
+    b: Board,
+    name: str,
+    *,
+    need_image: bool,
+    n_samples: int,
+    speak: bool,
+    auto_delay: float,
+) -> tuple[list[bytes], list[list[float]]] | None:
+    """Cue the user, capture `n_samples` paired (PNG, FPGA 512-d embedding) frames."""
+    if name == EMPTY_NAME:
+        what = "Calibration: empty scene. Take everything out of shot"
+    else:
+        what = f"Calibration: show it {name}"
+    cue(what, speak=speak)
+    if auto_delay > 0:
+        print(f"    capturing in {auto_delay:.0f}s (hands-free)...", flush=True)
+        deadline = time.monotonic() + auto_delay
+        while time.monotonic() < deadline:
+            if not b.alive():
+                return None
+            time.sleep(0.2)
+    else:
+        try:
+            input("    press Enter to capture (Ctrl-C to stop) ")
+        except EOFError:
+            raise KeyboardInterrupt from None
+    if not b.alive():
+        return None
+
+    pngs: list[bytes] = []
+    embs: list[list[float]] = []
+    kind = "images + FPGA embeddings" if need_image else "FPGA embeddings"
+    print(f"    capturing {n_samples} {kind} for '{name}'...", flush=True)
+    for _ in range(n_samples):
+        if need_image:
+            raw_img = capture_block(b, "P", "m9", timeout=30.0)
+            if raw_img is None:
+                print(f"    failed to capture camera image for '{name}'", file=sys.stderr)
+                return None
+            pngs.append(calibrate.rgb565_to_png_bytes(raw_img, 128, 128, hi_first=True))
+        raw_emb = capture_block(b, "V", "m9emb", timeout=20.0)
+        if raw_emb is None:
+            print(f"    failed to capture FPGA embedding for '{name}'", file=sys.stderr)
+            return None
+        embs.append(calibrate.decode_emb_bytes(raw_emb))
+    return pngs, embs
+
+
+def run_calibrate_phase(b: Board, names: list[str], args) -> bool:
+    """Capture candidate frames per scene, let Gemini pick the best ones, and push 1-pass queries."""
+    print("\n=== Adaptive Gemini VLM Calibration ===", flush=True)
+    cap_a = capture_scene(b, names[0], need_image=True, n_samples=3,
+                          speak=args.speak, auto_delay=args.auto_delay)
+    if cap_a is None:
+        return False
+    cap_b = capture_scene(b, names[1], need_image=True, n_samples=3,
+                          speak=args.speak, auto_delay=args.auto_delay)
+    if cap_b is None:
+        return False
+
+    empty_embs: list[list[float]] = []
+    if args.empty:
+        cap_0 = capture_scene(b, EMPTY_NAME, need_image=False, n_samples=3,
+                              speak=args.speak, auto_delay=args.auto_delay)
+        if cap_0 is None:
+            return False
+        empty_embs = cap_0[1]
+
+    img_paths_a = []
+    for i, png in enumerate(cap_a[0]):
+        p = Path(f"/tmp/calibrate_a_{i}.png")
+        p.write_bytes(png)
+        img_paths_a.append(p)
+    img_paths_b = []
+    for i, png in enumerate(cap_b[0]):
+        p = Path(f"/tmp/calibrate_b_{i}.png")
+        p.write_bytes(png)
+        img_paths_b.append(p)
+
+    req_path = Path("/tmp/calibrate_req.json")
+    out_path = Path("/tmp/calibrate_out.json")
+    req_path.write_text(json.dumps({
+        "labels": names,
+        "image_paths_a": [str(p) for p in img_paths_a],
+        "image_paths_b": [str(p) for p in img_paths_b],
+        "student_a": cap_a[1],
+        "student_b": cap_b[1],
+        "student_empty": empty_embs,
+        "gemini_model": args.gemini_model,
+        "out_json": str(out_path),
+    }))
+
+    cue("Keep the scene empty while calibrating", speak=args.speak)
+    print("\ncalibrate : sending 3+3 candidate 128x128 images + FPGA embeddings to Gemini VLM...",
+          flush=True)
+    b.send_line(f"@CALIBRATE {req_path}")
+    got = drain(b, time.monotonic() + 60.0,
+                lambda line, _f: line.startswith("calibrate : "))
+    if got is None:
+        print("calibrate : timed out waiting for demo.py", file=sys.stderr)
+        return False
+
+    if out_path.exists():
+        summary = json.loads(out_path.read_text())
+        print(f"calibrate : source = {summary.get('source')}", flush=True)
+        for lbl, desc in zip(names, summary.get("diff_descriptions", []), strict=False):
+            print(f"            diff[{lbl}] = {desc}", flush=True)
+        print(f"            nuisances = {summary.get('nuisance_concepts')}", flush=True)
+        print(f"            selected  = mode={summary.get('mode')}, "
+              f"contrast={summary.get('contrast')}, "
+              f"erased={summary.get('erased_names')}", flush=True)
+        print(f"            FPGA SNR  = {summary.get('baseline_snr', 0):.2f} -> "
+              f"{summary.get('snr', 0):.2f} (cos_ab={summary.get('cos_ab', 0):+.3f})",
+              flush=True)
+        g = summary.get("gate")
+        if g:
+            print(f"            1-pass    = gate_thr={g['gate_thr']:.2f} "
+                  f"(z_A={g['z_gate_a']:+.1f}, z_B={g['z_gate_b']:+.1f}), "
+                  f"z_margin A={g['z_margin_a']:+.1f} / B={g['z_margin_b']:+.1f}",
+                  flush=True)
+        print(f"            images    = {img_paths_a[0]} .. {img_paths_b[-1]}", flush=True)
+
+    # Wait for the board to accept the new calibrated queries and complete ALL
+    # BG_TAU=30 NEW background frames (note: recv_queries resets bg_n to 0 but
+    # does NOT reset the board's monotonic frame counter!).
+    print(f"\ncalibrate : keep scene EMPTY for background warm-up ({BG_TAU} frames)...",
+          flush=True)
+    accepted = drain(b, time.monotonic() + 30.0,
+                     lambda line, _f: line.startswith("queries   :") and "accepted" in line)
+    if accepted is None:
+        print("calibrate : board did not accept calibrated queries", file=sys.stderr)
+        return False
+    start_frame = b.frame
+    done = drain(b, time.monotonic() + 60.0,
+                 lambda line, frame: ("(frozen," in line) or (frame >= start_frame + BG_TAU + 2))
+    if done is None:
+        print("calibrate : board did not finish post-calibration warm-up", file=sys.stderr)
+        return False
+    return True
+
+
 def live(b: Board, names: list[str], tally: dict[str, int], *,
          tty: bool, frame_times: list[float] | None = None) -> None:
     """Mirror the board's verdict until Ctrl-C.
@@ -457,6 +638,11 @@ def main() -> int:
                     help="hands-free mode: wait S seconds after each cue instead of pressing Enter")
     ap.add_argument("--no-smooth", dest="smooth", action="store_false", default=True,
                     help="disable board-side EMA smoothing (instant single-frame response)")
+    ap.add_argument("--calibrate", action="store_true",
+                    help="capture 128x128 camera images + FPGA embeddings, analyze with Gemini VLM, "
+                         "and dynamically optimize nuisance erasure before enrolment (2 classes)")
+    ap.add_argument("--gemini-model", default=None,
+                    help="Gemini model for --calibrate (default: gemini-2.5-flash)")
     args = ap.parse_args()
 
     if len(args.phrases) < 2:
@@ -555,32 +741,36 @@ def main() -> int:
                   file=sys.stderr)
             return 1
 
-        # Every visit to a class before every visit to the next would let the
-        # light and the desk drift between the two references in a way that
-        # tracks WHICH class it is - which is the confound #30 spent four runs
-        # on. Interleaving the visits does not remove the drift, it just stops
-        # it lining up with the thing being measured.
-        for visit in range(1, args.visits + 1):
-            for i, name in enumerate(names, 1):
-                if not enrol(b, str(i), name, visit, args.visits,
-                             speak=args.speak,
-                             timeout=args.enrol_timeout,
-                             auto_delay=args.auto_delay):
-                    return 1
+        one_pass_calibrated = False
+        if args.calibrate:
+            if len(names) != 2:
+                print("--calibrate currently requires exactly 2 phrases",
+                      file=sys.stderr)
+                return 1
+            if not run_calibrate_phase(b, names, args):
+                return 1
+            one_pass_calibrated = bool(args.empty)
 
-        if args.empty and not enrol(b, "0", EMPTY_NAME, 1, 1,
-                                    speak=args.speak,
-                                    timeout=args.enrol_timeout,
-                                    auto_delay=args.auto_delay):
-            return 1
+        # In 1-pass calibrated mode (Q_GATE + 2x Q_CLASS), calibration and
+        # registration are merged into a single capture pass, so go straight
+        # to live classification without a second enrolment pass.
+        if not one_pass_calibrated:
+            for visit in range(1, args.visits + 1):
+                for i, name in enumerate(names, 1):
+                    if not enrol(b, str(i), name, visit, args.visits,
+                                 speak=args.speak,
+                                 timeout=args.enrol_timeout,
+                                 auto_delay=args.auto_delay):
+                        return 1
 
-        # The board prints how far apart the references landed and how much
-        # each wobbles, and that one line is the honest forecast for the run.
-        # Forwarded, not interpreted: turning the ratio into a pass or a fail
-        # here would be a constant fitted on this desk, which is the thing this
-        # repo does not do.
-        drain(b, time.monotonic() + 20.0,
-              lambda line, _f: ENROL_PAIR.match(line))
+            if args.empty and not enrol(b, "0", EMPTY_NAME, 1, 1,
+                                        speak=args.speak,
+                                        timeout=args.enrol_timeout,
+                                        auto_delay=args.auto_delay):
+                return 1
+
+            drain(b, time.monotonic() + 20.0,
+                  lambda line, _f: ENROL_PAIR.match(line))
 
         cue("Ready. Show me either one.", speak=args.speak)
         print("    Ctrl-C to stop.\n", flush=True)

@@ -160,6 +160,70 @@ class SpotLabelAndExpandTests(unittest.TestCase):
             for n in nuis:
                 self.assertLess(abs(sum(x * y for x, y in zip(v, n))), 1e-5)
 
+    def test_calibrate_rgb565_and_emb_decode(self):
+        import struct
+        import calibrate
+        raw_img = bytes([0xF8, 0x00] * 4)  # 2x2 pure red in RGB565 hi-first
+        png = calibrate.rgb565_to_png_bytes(raw_img, w=2, h=2, hi_first=True)
+        self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
+        raw_emb = struct.pack("<512f", *[float(i) for i in range(512)])
+        vec = calibrate.decode_emb_bytes(raw_emb)
+        self.assertEqual(len(vec), 512)
+        self.assertAlmostEqual(vec[10], 10.0, places=5)
+
+    def test_calibrate_optimize_queries_erases_noisy_nuisance(self):
+        import calibrate
+        # Dim 0 = huge noisy nuisance (fluctuates wildly within both A and B)
+        # Dim 1 = true semantic signal (+1 for A, -1 for B)
+        # Dim 2 = shared book constant
+        text_diff = [
+            [0.7, 0.2, 0.7, 0.0],
+            [0.7, -0.2, 0.7, 0.0],
+        ]
+        nuisances = [
+            [1.0, 0.0, 0.0, 0.0],  # noisy lighting/hand -> should be erased!
+            [0.0, 1.0, 0.0, 0.0],  # target signal itself -> must NOT be erased!
+            [0.0, 0.0, 1.0, 0.0],  # shared object -> safe to erase
+        ]
+        student_a = [
+            [0.8, 0.4, 0.5, 0.0],
+            [-0.8, 0.4, 0.5, 0.0],
+            [0.4, 0.35, 0.5, 0.0],
+            [-0.4, 0.45, 0.5, 0.0],
+        ]
+        student_b = [
+            [0.8, -0.4, 0.5, 0.0],
+            [-0.8, -0.4, 0.5, 0.0],
+            [0.4, -0.35, 0.5, 0.0],
+            [-0.4, -0.45, 0.5, 0.0],
+        ]
+        res = calibrate.optimize_queries(
+            text_diff=text_diff,
+            img_teacher=None,
+            nuisance_vecs=nuisances,
+            nuisance_names=["noisy_hand", "target_signal", "shared_book"],
+            student_a=student_a,
+            student_b=student_b,
+        )
+        self.assertGreater(res["snr"], res["baseline_snr"])
+        self.assertNotIn("target_signal", res["erased_names"])
+
+    def test_build_gate_and_states_centers_decision_boundary(self):
+        import calibrate
+        # Empty at [1, 0, 0, 0]; A at [0.2, 0.9, 0.3, 0]; B at [0.2, 0.9, -0.3, 0]
+        # Notice both A and B shift strongly in dim 1 relative to Empty, while dim 2 distinguishes A vs B.
+        empty = [[1.0, 0.0, 0.0, 0.0], [0.99, 0.01, 0.0, 0.0], [0.99, -0.01, 0.0, 0.0]]
+        sa = [[0.2, 0.9, 0.3, 0.0], [0.21, 0.89, 0.31, 0.0]]
+        sb = [[0.2, 0.9, -0.3, 0.0], [0.21, 0.89, -0.31, 0.0]]
+        # Asymmetric raw queries biased toward dim 1
+        raw_q = [[0.0, 0.8, 0.6, 0.0], [0.0, 0.4, -0.6, 0.0]]
+        gs = calibrate.build_gate_and_states(raw_q, sa, sb, empty)
+        self.assertGreater(gs["z_gate_a"], gs["gate_thr"])
+        self.assertGreater(gs["z_gate_b"], gs["gate_thr"])
+        # Decision boundary must be centered: A positive, B negative!
+        self.assertGreater(gs["z_margin_a"], 0.0)
+        self.assertLess(gs["z_margin_b"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
