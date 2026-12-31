@@ -224,6 +224,24 @@ class SpotLabelAndExpandTests(unittest.TestCase):
         self.assertGreater(gs["z_margin_a"], 0.0)
         self.assertLess(gs["z_margin_b"], 0.0)
 
+    def test_apply_text_mapper_zero_residual_is_identity(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("numpy not installed in stdlib test env")
+        mapper = {
+            "ln_w": np.ones(4, dtype=np.float32),
+            "ln_b": np.zeros(4, dtype=np.float32),
+            "fc1_w": np.ones((8, 4), dtype=np.float32) * 0.1,
+            "fc1_b": np.zeros(8, dtype=np.float32),
+            "fc2_w": np.zeros((4, 8), dtype=np.float32),
+            "fc2_b": np.zeros(4, dtype=np.float32),
+        }
+        v = np.array([[0.6, 0.8, 0.0, 0.0]], dtype=np.float32)
+        out = demo.apply_text_mapper(v, mapper)
+        self.assertEqual(out.shape, (1, 4))
+        self.assertTrue(np.allclose(out, v, atol=1e-5))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -644,6 +644,8 @@ def main() -> int:
                     help="hands-free mode: wait S seconds after each cue instead of pressing Enter")
     ap.add_argument("--no-smooth", dest="smooth", action="store_false", default=True,
                     help="disable board-side EMA smoothing (instant single-frame response)")
+    ap.add_argument("--no-text-mapper", dest="text_mapper", action="store_false", default=True,
+                    help="disable export_dir/text_mapper.npz host-side text->student mapper")
     ap.add_argument("--calibrate", action="store_true",
                     help="capture 128x128 camera images + FPGA embeddings, analyze with Gemini VLM, "
                          "and dynamically optimize nuisance erasure before enrolment (2 classes)")
@@ -710,6 +712,8 @@ def main() -> int:
         cmd += ["--erase", *args.erase]
     if not args.smooth:
         cmd += ["--no-smooth"]
+    if not args.text_mapper:
+        cmd += ["--no-text-mapper"]
     if args.export:
         cmd += ["--export", str(args.export.resolve())]
     if args.bitstream:

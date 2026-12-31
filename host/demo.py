@@ -334,7 +334,9 @@ class Encoder:
     """
 
     def __init__(self, export: dict, thresholds: Path, override: float | None,
-                 embeddings: Path | None = None):
+                 embeddings: Path | None = None,
+                 export_dir: Path | None = None,
+                 use_text_mapper: bool = True):
         self.model = None
         self.tokenizer = None
         self.device = None
@@ -344,6 +346,27 @@ class Encoder:
         if export["basis_path"] is not None:
             import numpy as np
             self.basis = dict(np.load(export["basis_path"]))
+        self.text_mapper = None
+        if use_text_mapper and export_dir is not None:
+            mp = export_dir / "text_mapper.npz"
+            mj = export_dir / "text_mapper.json"
+            if mp.exists():
+                ok = True
+                meta_m = {}
+                if mj.exists():
+                    meta_m = json.loads(mj.read_text())
+                    if meta_m.get("crc32") and meta_m["crc32"].upper() != export["crc32"].upper():
+                        print(f"mapper    : skipping {mp} (crc32 {meta_m['crc32']} != {export['crc32']})",
+                              file=sys.stderr)
+                        ok = False
+                if ok:
+                    import numpy as np
+                    self.text_mapper = dict(np.load(mp))
+                    raw_mrr = meta_m.get("raw_val2017", {}).get("mrr")
+                    map_mrr = meta_m.get("mapped_val2017", {}).get("mrr")
+                    extra = (f" (val2017 MRR {raw_mrr:.3f} -> {map_mrr:.3f})"
+                             if raw_mrr and map_mrr else "")
+                    print(f"mapper    : {mp}{extra}", file=sys.stderr)
         self.override = override
         self.table, self.median, self.meta = self._load(thresholds)
         check_run("thresholds", thresholds, self.meta, export)
@@ -494,6 +517,10 @@ class Encoder:
             )
             if nuisances else np.zeros((0, text_diff.shape[1]), dtype=np.float32)
         )
+        if self.text_mapper is not None:
+            text_diff = apply_text_mapper(text_diff, self.text_mapper)
+            if len(nuisance_vecs):
+                nuisance_vecs = apply_text_mapper(nuisance_vecs, self.text_mapper)
         if img_path_empty and img_path_empty.exists():
             enc_imgs = self.encode_images([img_paths_a[best_a], img_paths_b[best_b], img_path_empty])
             img_teacher = enc_imgs[:2]
@@ -626,6 +653,8 @@ class Encoder:
         enc = teacher.encode_queries_spec(model, self.tokenizer, flat,
                                           self.device,
                                           basis=self.basis).astype(np.float32)
+        if self.text_mapper is not None:
+            enc = apply_text_mapper(enc, self.text_mapper)
 
         names, rows, cal, weak, synth, roles = [], [], [], [], [], []
         at = 0
@@ -743,6 +772,27 @@ class Encoder:
             print(f"contrast  : subtracted {contrast_alpha:.2f}x peer mean across "
                   f"{n_plain} queries to amplify subtle differences", file=sys.stderr)
         return names, mat, cal, roles
+
+
+def apply_text_mapper(vecs, mapper: dict):
+    """Apply a host-side Residual MLP (LayerNorm -> FC1 -> GELU -> FC2 + x) -> unit norm."""
+    import math
+    import numpy as np
+
+    x = np.asarray(vecs, dtype=np.float32)
+    single = x.ndim == 1
+    if single:
+        x = x[None, :]
+    mean = x.mean(axis=-1, keepdims=True)
+    var = ((x - mean) ** 2).mean(axis=-1, keepdims=True)
+    h = (x - mean) / np.sqrt(var + np.float32(1e-5))
+    h = h * mapper["ln_w"] + mapper["ln_b"]
+    h = h @ mapper["fc1_w"].T + mapper["fc1_b"]
+    erf_vec = np.vectorize(math.erf, otypes=[np.float32])
+    h = np.float32(0.5) * h * (np.float32(1.0) + erf_vec(h * np.float32(0.7071067811865475)))
+    out = x + (h @ mapper["fc2_w"].T + mapper["fc2_b"])
+    out = out / np.linalg.norm(out, axis=-1, keepdims=True)
+    return out[0] if single else out.astype(np.float32)
 
 
 def erase_subspace(vecs, nuisance):
@@ -877,6 +927,8 @@ def main() -> int:
     ap.add_argument("--erase", nargs="+", default=None, metavar="PHRASE",
                     help="nuisance semantic concepts (e.g. 'a human hand' 'a shadow') "
                          "whose subspace is orthogonally projected out of query vectors")
+    ap.add_argument("--no-text-mapper", dest="text_mapper", action="store_false", default=True,
+                    help="disable export_dir/text_mapper.npz host-side text->student mapper")
     ap.add_argument("--thresholds", type=Path, default=None,
                     help="from model/evaluate.py --emit-thresholds. Defaults to "
                          "model/cache/thresholds_<run>.json for the export's "
@@ -1139,7 +1191,8 @@ def main() -> int:
     # Encode before opening the port. Loading the teacher takes long enough that
     # doing it with the board already waiting turns a slow import into what
     # looks like a dead link.
-    enc = Encoder(export, thresholds, args.threshold, embeddings)
+    enc = Encoder(export, thresholds, args.threshold, embeddings,
+                  export_dir=args.export, use_text_mapper=args.text_mapper)
     if enc.meta:
         print(f"thresholds: {thresholds}, {len(enc.table)} queries at "
               f"{enc.meta.get('fpr', 0):.0%} FPR on "
