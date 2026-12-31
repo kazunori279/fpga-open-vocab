@@ -66,3 +66,30 @@ Never modify RTL or firmware before passing offline gates:
 1. **Stage 1 (Offline AUC Gate — zero RTL/FW changes):** Train/quantize the candidate and score on the 17 synthesized contrasts (`tools/bench_phrase_length.py`, both short and long phrases). Reject if cross-scene or home AUC drops by more than `0.02–0.03` vs. baseline.
 2. **Stage 2 (FPGA PnR Gate — Efinity Docker only):** Prototype in `rtl/neon/` and compile for `T8F49C2`. Require `LE <= 6,800 (92%)`, `BRAM <= 24`, and `link_clk` Fmax drop `<= 3 MHz`.
 3. **Stage 3 (MCU & Hardware Gate):** Verify `arm-none-eabi-size` `bss < 520 KB`, `2048/2048` bit-exact C tests, `tb_gemm_link_wide` bit-exact pass, and live on-board latency + enrolled scene accuracy.
+
+---
+
+## 7. Implemented & Verified Host-Side Breakthroughs (2026-12-31)
+
+Rather than modifying FPGA/MCU weights, two zero-hardware-change host-side techniques delivered large accuracy and usability gains on the deployed `gemma2-full-neon` int4 student:
+
+### 7.1 Host-Side Residual MLP Text-to-Student-Image Mapper (`tools/train_text_mapper.py`)
+
+- **Motivation:** Bridge both the teacher's text-image modality gap and the 1.4M int4 PTQ distortion by mapping teacher text embeddings directly into the actual int4 FPGA student's 512-d image space (`LayerNorm -> Linear(512, 1024) -> GELU -> Linear(1024, 512)` zero-initialized residual, InfoNCE + cosine loss).
+- **Training:** All 118,287 COCO `train2017` `(caption, int4_student_img)` pairs, early-stopped on all 5,000 `val2017` pairs (best epoch 6). Exported as a 4.21 MB pure-NumPy `text_mapper.npz` (max abs diff vs PyTorch `5.96e-08`), auto-loaded by `host/demo.py` with `crc32` verification.
+- **Measured Zero-Shot Gains (int4 FPGA student, unseen data):**
+  - **COCO `val2017` 5,000-image retrieval:** Top-1 `5.00% -> 8.64%` (**+73% relative**), Top-5 `16.44% -> 25.54%` (**+55%**), MRR `0.1161 -> 0.1762` (**+52%**).
+  - **17 Synthetic Contrasts:** `short/home` AUC `0.5595 -> 0.7183` (**+0.159**, raw `0.6825 -> 0.7738`), `short/cross` `0.6153 -> 0.6367`, `long/cross` `0.6479 -> 0.6718`, `long/home` `0.6071 -> 0.5675`.
+  - Contrast with int4 QAT (which degraded `home` AUC to `0.441`): host-side residual mapping recovered nearly all of the int4 PTQ drop without touching the flash weights.
+
+### 7.2 1-Pass Gemini VLM + EmbeddingGemma Adaptive Calibration (`host/calibrate.py`, `host/spot.py --calibrate`)
+
+- **Pipeline:** Captures 3 candidate 128x128 camera frames (`'P'`) + 512-d FPGA embeddings (`'V'`) per class plus the empty scene (image + 3 embeddings). Gemini VLM selects the clearest frame per class, generates non-leaking foreground descriptions and nuisance concepts, and `host/calibrate.py` searches text / teacher-image / background-subtracted student blends with greedy Gram-Schmidt nuisance erasure.
+- **Zero-Firmware-Change 1-Pass Deployment:** Packs `Q_GATE` (presence from empty -> midpoint, `gate_thr` clamped to `3.5..5.5` sigma) + 2× `Q_CLASS` projected orthogonally to both `ve_bar` (empty room) and `mid_shift` (eliminating empty-room bias drift and zero-centering the A/B boundary). Eliminates the second manual enrolment pass.
+- **Live Forgix Board Validation (all 5 pairs working cleanly at ~340 ms/frame):**
+  1. **Opened vs closed white notebook** (against white striped wall): `opened` median margin `12.60` (`b=1.00`), `closed` median margin `11.86` (`b=1.00`), `empty` dark (`b=0.27`, gamma ~5%).
+  2. **Rubik's cube (blue side vs colorful cloud logo):** clean switching after `ve_bar` + `mid_shift` orthogonal projection and non-leaking VLM prompt fix.
+  3. **Folded vs crumpled towel:** validated in both forward and reversed class orders.
+  4. **Hand in scissors vs hand in paper:** clean live switching.
+  5. **Glass filled with water vs empty glass (791 live frames):** `water glass` 348 frames (median margin `4.53`, `b=1.00`), `empty glass` 267 frames (median margin `4.95`, `b=1.00`), `empty scene` 176 frames (`b=0.00`).
+

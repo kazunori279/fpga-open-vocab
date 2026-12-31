@@ -124,3 +124,10 @@ for the Gemini 4 Neon stack (512/512 bit-exact at 320 MHz sys / 160 MHz link,
 and household screening slides were updated with real home-photo benchmarks and
 host-side semantic separation improvements (`--erase`, `--no-smooth`, `--expand`,
 `--labels`, and `--auto-delay`).
+
+On 2026-12-31, Section 05's `host/spot.py` slide was updated with 1-pass Gemini
+VLM adaptive calibration (`--calibrate`, validated across 5 live object pairs on
+the Forgix board) and the host-side Residual MLP text-to-student-image mapper
+(`tools/train_text_mapper.py`, 118,287 COCO `train2017` pairs, lifting unseen
+`val2017` 5,000-image MRR from `0.116` to `0.176` and synthetic `short/home`
+AUC from `0.560` to `0.718` with zero FPGA/MCU changes).

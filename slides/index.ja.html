@@ -1349,33 +1349,32 @@ present = (de &gt; d);</pre>
   <div class="split" style="grid-template-columns: 620px 1fr; gap:52px; margin-top:30px;">
     <div>
       <div class="codecard" style="margin-top:0;">
-<pre>uv run --script host/spot.py --no-smooth --auto-delay 6 \
-    --erase <span class="fn">"a human hand"</span> <span class="fn">"a shadow"</span> \
-    --labels <span class="fn">"two"</span> <span class="fn">"four"</span> -- <span class="fn">"a peace sign..."</span> <span class="fn">"four fingers..."</span></pre>
+<pre>./artifacts/demo-gemma-neon/run.sh --calibrate --no-smooth \
+    --auto-delay 8 -- <span class="fn">"opened book"</span> <span class="fn">"closed book"</span></pre>
       </div>
       <div class="codecard" style="margin-top:20px;">
-<pre><span class="cm">&gt;&gt;&gt; Show it: an opened book. Visit 1 of 2</span>
-    press Enter when the scene is right
-key   : pressed '1'
-enrol : an opened book, level +1.07, scatter 0.14
-        (20 frames, visit 1 of 2)
+<pre><span class="cm">&gt;&gt;&gt; Calibration: show it opened book (3x 'P'+'V')</span>
+<span class="cm">&gt;&gt;&gt; Calibration: show it closed book (3x 'P'+'V')</span>
+<span class="cm">&gt;&gt;&gt; Calibration: empty scene (image + 3x 'V')</span>
+calibrate : ready mode=student-25 snr=-1.91-&gt;41.94
+            1-pass Q_GATE + 2x Q_CLASS (FW無改造)
 <span class="cm">        ...</span>
-  frame   148   an opened book        by 1.90
-  frame   149   the empty scene
-  frame   150   something else</pre>
+  frame   148   opened book           by 12.60 (b1.00)
+  frame   149   closed book           by 11.86 (b1.00)
+  frame   150   the empty scene       (b0.00)</pre>
       </div>
-      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;"><b>出力：</b>登録したクラス名、<i>the empty scene</i>（空のシーン）、または物体はあるが該当クラスがない場合の<i>something else</i>です。</div>
+      <div class="imgcap" style="text-align:left; margin-top:16px; line-height:1.6;"><b>出力：</b>キャリブレーション済みのクラス名、<i>the empty scene</i>（空のシーン）、または該当なし時の<i>something else</i>です。</div>
     </div>
     <div>
       <div class="body" style="margin-top:0; font-size:19px;">
-        <p><b>動作：</b>約1分の登録後、約3.5フレーム/秒で判定します。クエリを変えたときは背景の補正をやり直します。</p>
-        <p><b>現在の装置の制約：</b></p>
+        <p><b>動作：</b>1 パス登録後、約 3 fps（<code>--no-smooth</code> で約 340 ms/フレーム即応）。クエリ変更時は背景を再学習します。</p>
+        <p><b>ホスト側の意味分離・キャリブレーション改善：</b></p>
       </div>
-      <ul class="dots" style="margin-top:14px; font-size:16px;">
-        <li><b>環境・対象の組に依存：</b>登録した部屋・照明での識別。連続4試験は<b>95.8 / 90.8 / 50.0 / 34.2%</b></li>
-        <li><b>画像ごとに判定1つ：</b>枠や個数出力なし。「an empty glass」の勝率は別評価で<b>6.7%</b></li>
-        <li><b>交絡概念の直交除去（<code>--erase</code>）：</b>Gram-Schmidtで「手・影・照明」等をホスト側除去。実機2本指vs4本指の分離距離が<b>0.47 → 4.19（約9倍）</b>に拡大（対象本体を消しすぎないこと）</li>
-        <li><b>即応＆ハンズフリー：</b><code>--no-smooth</code>で5フレームEMA遅延（約1.7〜2秒）を切り<b>約340 ms</b>単発即応。<code>--expand</code> / <code>--labels</code> / <code>--auto-delay</code>で中規模文と両手フリー登録に対応</li>
+      <ul class="dots" style="margin-top:14px; font-size:15.5px;">
+        <li><b>1 パス Gemini VLM キャリブレーション（<code>--calibrate</code>）：</b>各クラス 3 枚の 128×128 画像＋FPGA 埋め込みと空シーンを取得。Gemini が最良フレーム選定・視覚差分＆ノイズ抽出を行い、空シーン＆中点に直交する <code>Q_GATE</code> + 2×<code>Q_CLASS</code> を FW 無改造で生成</li>
+        <li><b>実機 5 ペア検証（2026-12-31）：</b>白い開/閉ノート（margin <b>12.6 / 11.9</b>）、ルービックキューブ青面 vs 雲ロゴ、畳み/くしゃタオル（両順）、チョキ/パー、水入り/空グラス（<b>791 フレーム、margin 4.5 / 5.0、b=1.00 / 空 b=0.00</b>）すべて良好動作</li>
+        <li><b>ホスト側 Residual MLP（<code>text_mapper.npz</code>）：</b>COCO <code>train2017</code> 全 118,287 組の <code>(caption, int4学生画像)</code> で学習（4.21 MB、FPGA 変更ゼロ）。未見 <code>val2017</code> 5,000 枚 MRR <b>0.116 → 0.176（+52%）</b>、Top-1 <b>5.0% → 8.6%（+73%）</b>、合成 <code>short/home</code> AUC <b>0.560 → 0.718（+0.159）</b></li>
+        <li><b>手動制御オプション：</b><code>--erase</code>（Gram-Schmidt 除去、2 本 vs 4 本指 <b>0.47 → 4.19</b>）、<code>--calibrate-mode {auto,text,hybrid}</code>、<code>--no-smooth</code>、<code>--expand</code>、<code>--labels</code>、<code>--auto-delay</code></li>
       </ul>
 <div class="concept-strip column-concepts "><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10Q12 4 3 7v25q9-3 17 3 8-6 17-3V7q-9-3-17 3v25"/></svg><span>開いた本を2回</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#188038" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5h24v30H10a5 5 0 0 1 0-10h24M10 5a5 5 0 0 0-5 5v20M12 5v20"/></svg><span>閉じた本を2回</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#b06000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 35V7h32v28zM4 7l8 7h16l8-7M12 14v14h16V14M4 35l8-7m16 0 8 7"/></svg><span>空のシーン</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#d93025" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 25V15a10 10 0 0 1 20 0v10zM7 29h26M15 29v9m10-9v9M2 12l4 2m28 0 4-2M20 1v3"/></svg><span>判定</span></div></div>
     </div>

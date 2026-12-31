@@ -387,9 +387,11 @@ def build_gate_and_states(
     # - Smaller/angled foreground state (z ~ +6..+15) -> b = 1.00 (full bright).
     gate_thr = min(max(0.18 * min(z_gate_a, z_gate_b), 3.5), 5.5)
 
-    # Project q_A, q_B orthogonally to mid_shift so z[A] - z[B] crosses zero
-    # symmetrically halfway between A and B.
-    qa_c, qb_c = erase_subspace_list([qa, qb], [mid_shift])
+    # Project q_A, q_B orthogonally to BOTH ve_bar (empty room) and mid_shift
+    # (empty -> midpoint of A, B). This sets cos(empty, q) == 0 (eliminating
+    # opposite-sign empty-room bias drift) AND centers z[A] - z[B] = 0 dead-center
+    # between state A and state B.
+    qa_c, qb_c = erase_subspace_list([qa, qb], [ve_bar, mid_shift])
 
     # Estimate z[A] - z[B] margin on A and B using empty scene stats.
     def _stats(q: list[float]) -> tuple[float, float]:
@@ -530,7 +532,9 @@ def analyze_scenes_with_gemini(
         f'4. "good_indices_b": non-empty list of integers in 0..{nb - 1} that cleanly show {labels[1]!r} '
         "(exclude blurry, empty, or mid-transition frames).\n"
         '5. "diff_descriptions": list of 2 concrete, visually grounded English descriptions '
-        "(15-28 words each) comparing ONLY the foreground visual differences of state A vs state B at 128x128.\n"
+        "(15-28 words each) describing ONLY the foreground visual appearance at 128x128: "
+        "element 0 must describe ONLY state A (do NOT mention state B), and "
+        "element 1 must describe ONLY state B (do NOT mention state A).\n"
         '6. "nuisance_concepts": list of 5-8 short English noun phrases (2-5 words each) '
         "describing static background elements visible in the empty scene and elements SHARED by both states "
         "(wall, desk, lighting, shadows, human hand, shared object category).\n"
