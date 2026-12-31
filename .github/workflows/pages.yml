@@ -53,7 +53,7 @@ jobs:
           cp slides/assets/forgix-board.png slides/assets/arducam-mega-3mp.jpg \
              slides/assets/levorg.jpg slides/assets/digico.jpg \
              slides/assets/f35.jpg slides/assets/ul3524.png \
-             slides/assets/decision-chip-cutaway.jpg slides/assets/tiling-sram-cutaway.jpg \
+             slides/assets/hero-newyorker.jpg slides/assets/tiling-sram-cutaway.jpg \
              slides/assets/forgix-neon-5pairs-demo.mp4 \
              _site/slides/assets/
           cat > _site/index.html <<'HTML'
