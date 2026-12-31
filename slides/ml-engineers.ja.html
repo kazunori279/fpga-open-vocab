@@ -353,15 +353,15 @@
 <div id="stage"><div id="frame">
 
 <section class="slide title">
-  <div style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap:44px; align-items:center; height:100%;">
+  <div style="display:grid; grid-template-columns: 1.12fr 0.88fr; gap:40px; align-items:center; height:100%;">
     <div>
-      <div class="eyebrow">ML ソフトウェアエンジニアのための専用 LSI 入門 · FPGA 未経験者向け</div>
-      <h1 style="font-size:44px; line-height:1.18;">Gemini 4 Neon &amp; EmbeddingGemma 2 で<br>Multimodal Decision Chip を<br>自作する</h1>
-      <div class="sub" style="margin-top:20px; font-size:18px;">740M マルチモーダルモデルを約 50 ドルの FPGA 専用回路（1.4M int4）へ蒸留し、ホスト側 Residual MLP と 1 パス Gemini VLM キャリブレーションで実環境動作させるまで。</div>
-      <div class="byline" style="margin-top:28px;">Kaz Sato · <a href="https://github.com/kazunori279/fpga-open-vocab" style="color:var(--blue-bright);text-decoration:none;">github.com/kazunori279/fpga-open-vocab</a> · Apache 2.0</div>
+      <div class="eyebrow">ML ソフトウェアエンジニア向け専用 LSI 入門 · FPGA 知識ゼロから</div>
+      <h1 style="font-size:44px; line-height:1.18;">Gemini 4 Neon ＆ EmbeddingGemma 2 で<br>Multimodal Decision Chip を<br>自作する</h1>
+      <div class="sub" style="margin-top:20px; font-size:18.5px;">740M マルチモーダルモデルを 1.4M int4 モデルへ蒸留し、Agentic EDA で 3.4 秒の MCU 実装を約 50 ドルの 265–321 ms 専用 FPGA チップへ高速化するまでの全記録。</div>
+      <div class="byline" style="margin-top:26px;">Kaz Sato · <a href="https://github.com/kazunori279/fpga-open-vocab" style="color:var(--blue-bright);text-decoration:none;">github.com/kazunori279/fpga-open-vocab</a> · Apache 2.0</div>
     </div>
-    <div class="cutout-stage" style="height:430px;">
-      <img src="assets/hero-newyorker.jpg" alt="巨大な AI ロボットがピンセットで小さな FPGA ボードを配線し、開いた本と水入りグラスを緑 LED で判定する New Yorker 風イラスト">
+    <div class="cutout-stage" style="height:450px;">
+      <img src="assets/hero-newyorker.jpg" alt="グラスの水を見てイーゼルの water glass を指差す LSI チップロボットの New Yorker 風イラスト">
     </div>
   </div>
 </section>
@@ -383,60 +383,57 @@
   </div></section>
 
 <section class="slide">
-  <div class="h">Multimodal Decision Model（判定特化モデル）の波</div>
-  <div class="hsub">文章を生成せず「入力された質問に 1 パスで即答する」System One モデルを、約 50 ドルの専用 LSI ボードまで落とし込みます。</div>
-  <div class="cols c3" style="margin-top:42px;">
+  <div class="h">実機デモ：約 50 ドルのボードで 5 ペアをリアルタイム判定</div>
+  <div class="hsub">完全オフライン・約 3 fps 推論 — 再学習ゼロでテキストクエリを差し替えるだけで新しい状態を認識します。</div>
+  <div style="margin-top:22px; display:grid; grid-template-columns: 780px 1fr; gap:36px; align-items:center;">
     <div>
-      <div class="lbl" style="color:var(--blue-bright);">言葉で対象を自由に指定</div>
-      <p>従来のエッジ視覚モデルは固定クラスしか認識できません。<b>EmbeddingGemma 2</b> は画像とテキストを共通の意味空間に配置するため、<i>「開いた本」</i> vs <i>「閉じた本」</i> のようなフレーズを再学習なしで自在に変更できます。</p>
+      <video class="demo-mp4" controls playsinline muted preload="metadata" src="assets/forgix-neon-5pairs-demo.mp4"></video>
     </div>
-    <div>
-      <div class="lbl" style="color:var(--green);">約 50 ドルの専用エッジ LSI</div>
-      <p>400 ドルの GPU ボードやクラウド API ではなく、1.4M int4 学生モデルをカスタム <b>FPGA 回路</b>上で約 3 fps・完全オフライン・プライバシー保護・API 課金ゼロで動かします。</p>
-    </div>
-    <div>
-      <div class="lbl" style="color:var(--red);">Agentic EDA による回路設計</div>
-      <p>従来はハードウェア専門家の領域だった回路設計（RTL）を、<b>Gemini 4 Neon</b> が自律的に記述・シミュレーション・FPGA 配置配線・MCU ファームウェア生成まで完遂（512/512 bit-exact 検証済）。</p>
+    <div class="body" style="margin-top:0; font-size:17px;">
+      <p><b>60 秒に収録した実機 5 ペア：</b></p>
+      <ul class="dots" style="margin-top:10px;">
+        <li><b>1. 本：</b><code>"closed book"</code> vs <code>"opened book"</code></li>
+        <li><b>2. キューブ：</b><code>"colorful cloud logo"</code> vs <code>"blue side"</code></li>
+        <li><b>3. タオル：</b><code>"folded towel"</code> vs <code>"crumpled towel"</code></li>
+        <li><b>4. 手：</b><code>"hand in paper"</code> vs <code>"hand in scissors"</code></li>
+        <li><b>5. グラス：</b><code>"an empty glass"</code> vs <code>"a glass filled with water"</code></li>
+      </ul>
+      <p class="mut" style="margin-top:14px;">各テキストに一致すると LED が緑 / 赤に点灯し、空のシーンでは消灯します。</p>
     </div>
   </div>
-  <div class="vnote"><b>専用チップが毎秒約 3.5 回答える質問：</b><i>「カメラに映っているのは 2 つのフレーズのどちらか？ それとも何もないか？」</i></div>
 </section>
 
 <section class="slide">
-  <div class="h">適材適所の 3 層アーキテクチャ</div>
-  <div class="hsub">クラウドは設計とキャリブレーション、ノート PC はクエリ変換＋Residual MLP、50 ドル専用 LSI は常時視覚判定に専念します。</div>
-  <div class="svg-stage" style="margin-top:24px;">
-  <svg viewBox="0 0 1120 270" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <!-- Tier 1: Cloud -->
-    <rect x="14" y="22" width="320" height="218" rx="14" fill="#f8fafd" stroke="#1a73e8" stroke-width="2"/>
-    <rect x="14" y="22" width="320" height="44" rx="14" fill="#e8f0fe"/>
-    <rect x="14" y="50" width="320" height="16" fill="#e8f0fe"/>
-    <text x="34" y="50" font-size="17" font-weight="700" fill="#174ea6">クラウド · Gemini 4 Neon</text>
-    <text x="34" y="96" font-size="14" font-weight="600" fill="#1a73e8">設計時 ＆ 1 パス登録時</text>
-    <text x="34" y="130" font-size="14.5" fill="#3c4043">Agentic EDA（RTL+FW）· VLM 差分抽出</text>
-    <!-- visual icon -->
-    <g transform="translate(34,154)" stroke="#1a73e8" stroke-width="1.8" fill="#fff">
-      <rect x="0" y="0" width="84" height="58" rx="8"/>
-      <text x="42" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6" stroke="none">RTL + C</text>
-      <text x="42" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">1,930 LOC</text>
-      <rect x="98" y="0" width="102" height="58" rx="8"/>
-      <text x="149" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6" stroke="none">VLM Diff</text>
-      <text x="149" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">Best frame</text>
+  <div class="h">全体像：適材適所の 3 階層アーキテクチャ</div>
+  <div class="hsub">設計と 1 パス登録はクラウド、テキスト符号化はノート PC、毎フレームのオフライン推論は約 50 ドルの専用 LSI ボードへ。</div>
+  <div class="svg-stage" style="margin-top:22px;">
+  <svg viewBox="0 0 1120 264" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <rect x="14" y="18" width="320" height="218" rx="14" fill="#f8fafd" stroke="#1a73e8" stroke-width="2"/>
+    <rect x="14" y="18" width="320" height="44" rx="14" fill="#e8f0fe"/>
+    <rect x="14" y="46" width="320" height="16" fill="#e8f0fe"/>
+    <text x="34" y="46" font-size="17" font-weight="700" fill="#174ea6">クラウド · Gemini 4 Neon</text>
+    <text x="34" y="92" font-size="14" font-weight="600" fill="#1a73e8">設計時 ＆ 1 パス登録時</text>
+    <text x="34" y="124" font-size="14.5" fill="#3c4043">Agentic EDA（RTL+FW）· VLM 差分抽出</text>
+    <g transform="translate(34,150)" stroke="#1a73e8" stroke-width="1.8" fill="#fff">
+      <rect x="0" y="0" width="90" height="58" rx="8"/>
+      <text x="45" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6" stroke="none">RTL + C</text>
+      <text x="45" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">1,930 LOC</text>
+      <rect x="104" y="0" width="108" height="58" rx="8"/>
+      <text x="158" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6" stroke="none">VLM Diff</text>
+      <text x="158" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">Best frame</text>
     </g>
 
-    <!-- Arrow 1 -> 2 -->
-    <line x1="336" y1="130" x2="394" y2="130" stroke="#1a73e8" stroke-width="2.5"/>
-    <polygon points="394,124 406,130 394,136" fill="#1a73e8"/>
-    <text x="370" y="114" text-anchor="middle" font-size="11.5" fill="#5f6368">RTL & FW</text>
+    <line x1="336" y1="126" x2="394" y2="126" stroke="#1a73e8" stroke-width="2.5"/>
+    <polygon points="394,120 406,126 394,132" fill="#1a73e8"/>
+    <text x="370" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">RTL & FW</text>
 
-    <!-- Tier 2: Laptop -->
-    <rect x="408" y="22" width="320" height="218" rx="14" fill="#f8fafd" stroke="#5f6368" stroke-width="2"/>
-    <rect x="408" y="22" width="320" height="44" rx="14" fill="#f1f3f4"/>
-    <rect x="408" y="50" width="320" height="16" fill="#f1f3f4"/>
-    <text x="428" y="50" font-size="16.5" font-weight="700" fill="#202124">ノートPC · EmbeddingGemma 2 + MLP</text>
-    <text x="428" y="96" font-size="14" font-weight="600" fill="#5f6368">クエリ変更時のみ（1秒未満）</text>
-    <text x="428" y="130" font-size="14.5" fill="#3c4043">740M テキスト符号化 ＋ 4.2 MB Residual MLP</text>
-    <g transform="translate(428,154)" stroke="#5f6368" stroke-width="1.6" fill="#fff">
+    <rect x="408" y="18" width="320" height="218" rx="14" fill="#f8fafd" stroke="#5f6368" stroke-width="2"/>
+    <rect x="408" y="18" width="320" height="44" rx="14" fill="#f1f3f4"/>
+    <rect x="408" y="46" width="320" height="16" fill="#f1f3f4"/>
+    <text x="428" y="46" font-size="16.5" font-weight="700" fill="#202124">ノートPC · EmbeddingGemma 2 + MLP</text>
+    <text x="428" y="92" font-size="14" font-weight="600" fill="#5f6368">クエリ変更時のみ（1秒未満）</text>
+    <text x="428" y="124" font-size="14.5" fill="#3c4043">740M テキスト符号化 ＋ 4.2 MB Residual MLP</text>
+    <g transform="translate(428,150)" stroke="#5f6368" stroke-width="1.6" fill="#fff">
       <rect x="0" y="0" width="128" height="58" rx="8"/>
       <text x="64" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#202124" stroke="none">Text → 512-d</text>
       <text x="64" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">MRL native</text>
@@ -445,95 +442,366 @@
       <text x="210" y="44" text-anchor="middle" font-size="11" fill="#137333" stroke="none">MRR +52%</text>
     </g>
 
-    <!-- Arrow 2 -> 3 -->
-    <line x1="730" y1="130" x2="788" y2="130" stroke="#188038" stroke-width="2.5"/>
-    <polygon points="788,124 800,130 788,136" fill="#188038"/>
-    <text x="764" y="114" text-anchor="middle" font-size="11.5" font-weight="600" fill="#188038">USB 512-d</text>
+    <line x1="730" y1="126" x2="788" y2="126" stroke="#188038" stroke-width="2.5"/>
+    <polygon points="788,120 800,126 788,132" fill="#188038"/>
+    <text x="764" y="110" text-anchor="middle" font-size="11.5" font-weight="600" fill="#188038">USB 512-d</text>
 
-    <!-- Tier 3: $50 Board -->
-    <rect x="802" y="22" width="304" height="218" rx="14" fill="#f3fbf5" stroke="#188038" stroke-width="2.4"/>
-    <rect x="802" y="22" width="304" height="44" rx="14" fill="#ceead6"/>
-    <rect x="802" y="50" width="304" height="16" fill="#ceead6"/>
-    <text x="820" y="50" font-size="16" font-weight="700" fill="#137333">50ドル専用 LSI · RP2354A + Trion T8</text>
-    <text x="820" y="96" font-size="14" font-weight="600" fill="#188038">毎フレーム（約 3 fps・オフライン）</text>
-    <text x="820" y="130" font-size="14" fill="#3c4043">1.4M int4 CNN (780 KB) · 16 MAC/clk → LED</text>
-    <g transform="translate(820,154)" stroke="#188038" stroke-width="1.6" fill="#fff">
+    <rect x="802" y="18" width="304" height="218" rx="14" fill="#f3fbf5" stroke="#188038" stroke-width="2.4"/>
+    <rect x="802" y="18" width="304" height="44" rx="14" fill="#ceead6"/>
+    <rect x="802" y="46" width="304" height="16" fill="#ceead6"/>
+    <text x="820" y="46" font-size="16" font-weight="700" fill="#137333">50ドル専用 LSI · RP2354A + Trion T8</text>
+    <text x="820" y="92" font-size="14" font-weight="600" fill="#188038">毎フレーム（約 3 fps・オフライン）</text>
+    <text x="820" y="124" font-size="14" fill="#3c4043">1.4M int4 CNN (780 KB) · 16 MAC/clk → LED</text>
+    <g transform="translate(820,150)" stroke="#188038" stroke-width="1.6" fill="#fff">
       <rect x="0" y="0" width="124" height="58" rx="8"/>
       <text x="62" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#137333" stroke="none">Trion T8 FPGA</text>
-      <text x="62" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">321 ms · 8.86×</text>
+      <text x="62" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">265–321 ms</text>
       <rect x="138" y="0" width="128" height="58" rx="8" fill="#188038"/>
       <text x="202" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" stroke="none">RGB LED</text>
       <text x="202" y="44" text-anchor="middle" font-size="11" fill="#e6f4ea" stroke="none">Offline · $50</text>
     </g>
   </svg>
 </div>
-  <div class="body" style="margin-top:26px; max-width:1120px; font-size:18.5px;">
-    <p><b>ML エンジニアにとっての価値：</b>最先端マルチモーダルモデルの柔軟性を保ちつつ、常時推論をコイン大・オフライン・50 ドルの専用チップへ落とし込めます。</p>
+  <div class="body" style="margin-top:24px; max-width:1120px; font-size:18.5px;">
+    <p><b>チップが毎秒 約 3.5 回答える問い：</b><i>「いまカメラに映っているのはどちらのテキスト記述に近いか — それとも何も映っていないか？」</i></p>
   </div>
 </section>
 
 <section class="slide">
-  <div class="h">ハードウェア構成とエッジボード比較</div>
-  <div class="hsub">約 50 ドルの MCU＋小型 FPGA ボードが、この 1.4M 視覚モデルでは 385〜399 ドルのエッジ機をレイテンシで上回ります。</div>
-  <div class="split" style="grid-template-columns: 480px 1fr; gap:40px; margin-top:24px;">
+  <div class="h">ビジネスメリット：なぜ 50 ドルの専用 Decision Chip を作るのか？</div>
+  <div class="hsub">最先端マルチモーダルモデルの柔軟性と、専用シリコンならではの低コスト・プライバシー・低遅延を両立します。</div>
+  <div class="cols c3" style="margin-top:36px;">
+    <div>
+      <div class="lbl" style="color:var(--blue-bright);">再学習ゼロで即座に用途変更</div>
+      <p><i>「空のグラス」「水が入ったグラス」</i>のように自然言語で状態を定義するだけ。データ収集や物体検出モデルの再学習なしに数秒で切り替えられます。</p>
+    </div>
+    <div>
+      <div class="lbl" style="color:var(--green);">50 ドル・完全オフライン・高プライバシー</div>
+      <p>コイン大の基板上でローカル推論が完結。<b>クラウド API 課金ゼロ</b>、<b>映像を外部送信しない</b>ため安心で、400 ドル級 GPU 開発機や Linux 保守も不要です。</p>
+    </div>
+    <div>
+      <div class="lbl" style="color:var(--red);">モデルから回路まで AI が一貫生成</div>
+      <p><b>Agentic EDA</b>（Gemini 4 Neon）が Verilog RTL と MCU ファームウェアを自律生成。従来数か月かかった専用アクセラレータ開発をソフトウェア並みの速度に縮めます。</p>
+    </div>
+  </div>
+  <div class="vnote"><b>最適な適用領域：</b>工場トレイ・小売棚・実験器具・スマートホームなどの常時状態監視 — クラウド VLM では高コスト／遅延が大きく、固定クラス CNN では柔軟性が足りない現場。</div>
+</section>
+
+<section class="slide">
+  <div class="h">実機ハードウェアとエッジボード比較</div>
+  <div class="hsub">この 1.4M 画像モデルでは、約 50 ドルの MCU＋小型 FPGA ボードが 385〜399 ドル級エッジ機をレイテンシで上回ります。</div>
+  <div class="split" style="grid-template-columns: 470px 1fr; gap:40px; margin-top:24px;">
     <div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
         <div class="imgcard" style="height:195px; padding:10px;"><img src="assets/forgix-board.png" alt="Forgix ボード" style="width:100%; height:100%; object-fit:contain;"></div>
         <div class="imgcard" style="height:195px; padding:10px;"><img src="assets/arducam-mega-3mp.jpg" alt="Arducam Mega 3MP SPI" style="width:100%; height:100%; object-fit:contain;"></div>
       </div>
-      <div class="imgcap" style="text-align:left; margin-top:14px; line-height:1.55;"><b>Forgix ボード（約 50 ドル）：</b>RP2354A デュアルコア MCU + Efinix Trion T8 FPGA + RGB LED。Arducam Mega 3MP SPI 接続。Linux 起動も GPU ドライバも不要（2.2 MB UF2 + 173 KB ビットストリームのみ）。</div>
+      <div class="imgcap" style="text-align:left; margin-top:14px; line-height:1.55;"><b>Forgix（約 50 ドル）：</b>RP2354A デュアルコア MCU ＋ Efinix Trion T8 FPGA ＋ RGB LED ＋ Arducam Mega 3MP SPI カメラ。2.2 MB UF2 ＋ 173 KB ビットストリームで即起動。</div>
     </div>
     <div>
       <div class="svg-stage" style="margin-top:0;">
   <svg viewBox="0 0 600 265" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
     <text x="4" y="22" font-size="14" font-weight="700" fill="#202124">1 枚あたり推論レイテンシ（ms・短いほど高速）とボード価格</text>
-    <!-- Row 1: RPi 5 -->
     <text x="4" y="64" font-size="13.5" fill="#3c4043">Raspberry Pi 5 (16 GB · CPU)</text>
     <rect x="4" y="74" width="440" height="28" rx="5" fill="#dadce0"/>
     <text x="454" y="93" font-size="14" font-weight="700" fill="#3c4043">1,761 ms · $385</text>
-    <!-- Row 2: Jetson -->
     <text x="4" y="138" font-size="13.5" fill="#3c4043">Jetson Orin Nano Super (GPU)</text>
     <rect x="4" y="148" width="121" height="28" rx="5" fill="#aecbfa"/>
     <text x="135" y="167" font-size="14" font-weight="700" fill="#174ea6">485 ms · $399</text>
-    <!-- Row 3: Forgix -->
     <text x="4" y="212" font-size="14" font-weight="700" fill="#137333">Forgix FPGA+MCU（本デモ）</text>
     <rect x="4" y="222" width="80" height="28" rx="5" fill="#188038"/>
     <rect x="4" y="222" width="66" height="28" rx="5" fill="#34a853"/>
     <text x="94" y="241" font-size="14.5" font-weight="700" fill="#137333">265–321 ms · ~$50  (5.5–6.6× faster, 8× cheaper)</text>
   </svg>
 </div>
-      <div class="body" style="margin-top:16px; font-size:17.5px;">
-        <p><b>265 ms</b>（3 線 WIDE リンク）／<b>321 ms</b>（Neon 1 線 NARROW リンク、MCU 単体 2,843 ms 比 <b>8.86 倍</b>）。</p>
+      <div class="body" style="margin-top:16px; font-size:17px;">
+        <p><b>265 ms</b>（3 線リンク）／ <b>321 ms</b>（Neon 1 線リンク）— Raspberry Pi 5 より <b>5.5〜6.6 倍高速</b>、Jetson Orin Nano の <b>約 1/8 の価格</b>。</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="slide">
-  <div class="h">実機デモ：50 ドル Forgix Neon ボードでの 5 ペア検証</div>
-  <div class="hsub">2026-12-31 撮影：EmbeddingGemma 2 + Residual MLP + 1 パス Gemini VLM キャリブレーション（約 3 fps・オフライン推論）。</div>
-  <div style="margin-top:22px; display:grid; grid-template-columns: 780px 1fr; gap:36px; align-items:center;">
-    <div>
-      <video class="demo-mp4" controls playsinline muted preload="metadata" src="assets/forgix-neon-5pairs-demo.mp4"></video>
-    </div>
-    <div class="body" style="margin-top:0; font-size:17px;">
-      <p><b>収録した実機 5 ペア：</b></p>
-      <ul class="dots" style="margin-top:10px;">
-        <li><b>1. 開いた本 vs 閉じた本</b>（白い壁前の白いノート）</li>
-        <li><b>2. ルービックキューブ：</b>青面 vs 雲ロゴ面</li>
-        <li><b>3. 畳んだタオル vs くしゃくしゃタオル</b>（正逆両順）</li>
-        <li><b>4. 手のジェスチャー：</b>チョキ vs パー</li>
-        <li><b>5. 水入りグラス vs 空グラス</b>（791 fr、b1.00 / b0.00）</li>
-      </ul>
-      <p class="mut" style="margin-top:14px;"><a href="https://youtu.be/n6vrb4GZql0" target="_blank" rel="noopener">従来の 35 秒 YouTube デモ ↗</a></p>
     </div>
   </div>
 </section>
 
 <section class="slide divider">
   <div class="num">01</div>
-  <div class="name">ソフトウェアエンジニアのための FPGA / 専用 LSI 入門</div>
-  <div class="kick">ハードウェア知識ゼロから：書き換え可能なチップとは何か、実世界のどこで使われているか、普段の ML / GPU 概念とどう対応するか。</div>
+  <div class="name">モデルの仕組みと蒸留</div>
+  <div class="kick">まずは FPGA なしの純粋な ML の話：共通埋め込み空間の仕組み、740M を 780 KB に収める蒸留、実部屋で精度を出す工夫。</div>
+</section>
+
+<section class="slide">
+  <div class="h">オープン語彙ビジョンの中核：画像とテキストの共通空間</div>
+  <div class="hsub">EmbeddingGemma 2 は画像と自由記述テキストを同じ 512 次元 Matryoshka（MRL）ベクトル空間へ写像します。</div>
+  <div class="svg-stage" style="margin-top:20px;">
+  <svg viewBox="0 0 1100 290" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <!-- Image path -->
+    <rect x="16" y="26" width="248" height="74" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8"/>
+    <text x="140" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="#174ea6">カメラ画像 (128×128)</text>
+    <text x="140" y="81" text-anchor="middle" font-size="12.5" fill="#5f6368">毎フレーム実行（約 3 fps・オフライン）</text>
+    <line x1="266" y1="63" x2="318" y2="63" stroke="#1a73e8" stroke-width="2.2"/>
+    <polygon points="318,57 330,63 318,69" fill="#1a73e8"/>
+    <rect x="332" y="26" width="236" height="74" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+    <text x="450" y="58" text-anchor="middle" font-size="15.5" font-weight="700" fill="#174ea6">画像エンコーダ</text>
+    <text x="450" y="80" text-anchor="middle" font-size="12.5" fill="#3c4043">v_img ∈ ℝ⁵¹² (‖v‖ = 1)</text>
+
+    <!-- Text path -->
+    <rect x="16" y="180" width="248" height="74" rx="10" fill="#f3fbf5" stroke="#188038" stroke-width="1.8"/>
+    <text x="140" y="211" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">テキスト: "water glass", "empty glass"</text>
+    <text x="140" y="235" text-anchor="middle" font-size="12.5" fill="#5f6368">クエリ変更時に 1 回だけ実行（1秒未満）</text>
+    <line x1="266" y1="217" x2="318" y2="217" stroke="#188038" stroke-width="2.2"/>
+    <polygon points="318,211 330,217 318,223" fill="#188038"/>
+    <rect x="332" y="180" width="236" height="74" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+    <text x="450" y="212" text-anchor="middle" font-size="14.5" font-weight="700" fill="#137333">テキストエンコーダ (EmbeddingGemma 2)</text>
+    <text x="450" y="234" text-anchor="middle" font-size="12.5" fill="#3c4043">v_txt ∈ ℝ⁵¹² (‖v‖ = 1)</text>
+
+    <!-- Arrows to shared space -->
+    <path d="M 570 63 C 625 63, 625 112, 668 118" stroke="#1a73e8" stroke-width="2.2"/>
+    <polygon points="666,112 678,120 665,124" fill="#1a73e8"/>
+    <path d="M 570 217 C 625 217, 625 168, 668 162" stroke="#188038" stroke-width="2.2"/>
+    <polygon points="665,156 678,160 666,168" fill="#188038"/>
+
+    <!-- Shared Space -->
+    <rect x="682" y="26" width="402" height="228" rx="14" fill="#f8fafd" stroke="#202124" stroke-width="2"/>
+    <text x="883" y="56" text-anchor="middle" font-size="15.5" font-weight="700" fill="#202124">512 次元 共通意味空間（MRL）</text>
+    <!-- Unit circle / vectors -->
+    <circle cx="840" cy="146" r="62" stroke="#dadce0" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <line x1="840" y1="146" x2="886" y2="104" stroke="#1a73e8" stroke-width="3"/>
+    <circle cx="888" cy="102" r="5" fill="#1a73e8"/>
+    <text x="898" y="102" font-size="12.5" font-weight="700" fill="#174ea6">v_img</text>
+    <line x1="840" y1="146" x2="896" y2="122" stroke="#188038" stroke-width="3"/>
+    <circle cx="898" cy="121" r="5" fill="#188038"/>
+    <text x="908" y="128" font-size="12.5" font-weight="700" fill="#137333">"water glass"</text>
+    <line x1="840" y1="146" x2="788" y2="178" stroke="#d93025" stroke-width="2.5"/>
+    <circle cx="786" cy="179" r="5" fill="#d93025"/>
+    <text x="778" y="198" text-anchor="middle" font-size="12" font-weight="600" fill="#c5221f">"empty glass"</text>
+    <text x="883" y="238" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">内積 dot(v_img, v_txt) = cos θ → 最大を選択</text>
+  </svg>
+</div>
+  <div class="body" style="margin-top:20px; max-width:1120px; font-size:18px;">
+    <p><b>重要な非対称性：</b><b>740M テキストエンコーダ</b>はクエリを変えたときだけノート PC で 1 回実行すれば十分。小型ボード上で毎フレーム動かす必要があるのは<b>画像エンコーダだけ</b>で、判定は 512 次元の内積 2 回で済みます。</p>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="h">蒸留：740M モデルを 2 MB ボードに収める</div>
+  <div class="hsub">740M 画像エンコーダ（約 1.5 GB）は 2 MB フラッシュに入らないため、教師の 512 次元ベクトルを真似る 1.40M CNN を蒸留します。</div>
+  <div class="split" style="grid-template-columns: 1fr 560px; gap:44px; margin-top:24px; align-items:center;">
+    <div class="body" style="margin-top:0; font-size:18px;">
+      <p><b>Matryoshka（MRL）で直接 512-d：</b>EmbeddingGemma 2 は先頭 512 次元だけで完結するため、追加の射影層が不要です。</p>
+      <p><b>ラベル不要の蒸留学習：</b>9 層・1.40M パラメータの CNN を <b>COCO <code>train2017</code> 118,287 枚</b>（40 epoch）で学習し、教師画像埋め込みとのコサイン類似度を最大化。</p>
+      <p><b>int4 量子化：</b>重みを 5.6 MB（fp32）→ <b>780 KB</b> まで圧縮し、ボード内蔵 2 MB フラッシュに余裕で収めます。</p>
+    </div>
+    <div><div class="svg-stage" style="margin-top:0;">
+  <svg viewBox="0 0 540 330" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <rect x="20" y="16" width="500" height="68" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+    <text x="270" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">EmbeddingGemma 2 教師</text>
+    <text x="270" y="68" text-anchor="middle" font-size="13.5" fill="#3c4043">約 740M パラメータ · 約 1.5 GB</text>
+    <path d="M 270 86 V 114" stroke="#5f6368" stroke-width="2.2"/>
+    <polygon points="264,112 270,122 276,112" fill="#5f6368"/>
+    <text x="286" y="108" font-size="12" font-weight="600" fill="#1a73e8">Distill (118,287 COCO imgs, 40 ep)</text>
+    <rect x="95" y="124" width="350" height="64" rx="10" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.8"/>
+    <text x="270" y="151" text-anchor="middle" font-size="15.5" font-weight="700" fill="#202124">1.4M 学生 CNN（fp32）</text>
+    <text x="270" y="174" text-anchor="middle" font-size="13.5" fill="#5f6368">1.40M パラメータ · 5.6 MB</text>
+    <path d="M 270 190 V 218" stroke="#188038" stroke-width="2.2"/>
+    <polygon points="264,216 270,226 276,216" fill="#188038"/>
+    <text x="286" y="212" font-size="12" font-weight="600" fill="#188038">int4 PTQ (7.2× smaller)</text>
+    <rect x="155" y="228" width="230" height="66" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2.4"/>
+    <text x="270" y="256" text-anchor="middle" font-size="15.5" font-weight="700" fill="#137333">超小型 int4 学生</text>
+    <text x="270" y="279" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">1.40M パラメータ · 780 KB</text>
+    <text x="270" y="318" text-anchor="middle" font-size="12.5" fill="#5f6368">Matryoshka（MRL）512-d 共通空間 · 2 MB 内蔵フラッシュに収納</text>
+  </svg>
+</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="h">ホスト側 Residual MLP で int4 劣化と空間ズレを補正</div>
+  <div class="hsub">500 倍圧縮＋int4 量子化で生じる空間ズレを、ホスト側の 4.2 MB Residual MLP（<code>text_mapper.npz</code>）でボード変更ゼロのまま補正します。</div>
+  <div class="split" style="grid-template-columns: 510px 1fr; gap:40px; margin-top:24px; align-items:start;">
+    <div>
+      <div class="codecard" style="margin-top:0;">
+<pre><span class="cm">// Zero-init Residual MLP (512-&gt;1024-&gt;512, 4.21 MB)</span>
+<span class="fn">t_map</span> = normalize(t + FC2(GELU(FC1(LN(t)))))</pre>
+      </div>
+      <div class="body" style="margin-top:18px; font-size:17px;">
+        <p><b>学習：</b>COCO 118,287 組の <code>(caption, int4学生画像)</code> で InfoNCE＋cosine 学習、<code>val2017</code> 5,000 枚で早期終了。</p>
+        <p><b>デバイス負荷ゼロ：</b>クエリ入力時にノート PC で 1 ms 未満で実行（Pure NumPy、PyTorch 誤差 <code>5.96e-8</code>）。</p>
+        <p class="mut">int4 QAT（COCO 過学習で <code>home</code> AUC が 0.441 に悪化）と違い、未見リトリーバルと状態対比を同時に向上させます。</p>
+      </div>
+    </div>
+    <div><div class="svg-stage" style="margin-top:0;">
+  <svg viewBox="0 0 560 315" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="6" y="20" font-size="13.5" font-weight="700" fill="#202124">未見ベンチマークでのゼロショット精度回復（int4 学生そのまま）</text>
+    <rect x="6" y="34" width="14" height="12" rx="2" fill="#bdc1c6"/>
+    <text x="26" y="45" font-size="12" fill="#5f6368">素のテキスト</text>
+    <rect x="120" y="34" width="14" height="12" rx="2" fill="#188038"/>
+    <text x="140" y="45" font-size="12" font-weight="600" fill="#137333">Residual MLP（4.2 MB・ボード変更ゼロ）</text>
+
+    <text x="6" y="82" font-size="13" font-weight="600" fill="#202124">COCO val2017 5k Top-1</text>
+    <rect x="185" y="68" width="108" height="13" rx="3" fill="#bdc1c6"/>
+    <text x="300" y="79" font-size="12" fill="#5f6368">5.00%</text>
+    <rect x="185" y="84" width="187" height="15" rx="3" fill="#188038"/>
+    <text x="380" y="96" font-size="12.5" font-weight="700" fill="#137333">8.64%  (+73% rel)</text>
+
+    <text x="6" y="138" font-size="13" font-weight="600" fill="#202124">COCO val2017 5k Top-5</text>
+    <rect x="185" y="124" width="142" height="13" rx="3" fill="#bdc1c6"/>
+    <text x="334" y="135" font-size="12" fill="#5f6368">16.44%</text>
+    <rect x="185" y="140" width="221" height="15" rx="3" fill="#188038"/>
+    <text x="414" y="152" font-size="12.5" font-weight="700" fill="#137333">25.54%  (+55% rel)</text>
+
+    <text x="6" y="194" font-size="13" font-weight="600" fill="#202124">COCO val2017 5k MRR</text>
+    <rect x="185" y="180" width="145" height="13" rx="3" fill="#bdc1c6"/>
+    <text x="337" y="191" font-size="12" fill="#5f6368">0.116</text>
+    <rect x="185" y="196" width="220" height="15" rx="3" fill="#188038"/>
+    <text x="413" y="208" font-size="12.5" font-weight="700" fill="#137333">0.176  (+52% rel)</text>
+
+    <text x="6" y="250" font-size="13" font-weight="600" fill="#202124">Synth short/home AUC</text>
+    <rect x="185" y="236" width="186" height="13" rx="3" fill="#bdc1c6"/>
+    <text x="378" y="247" font-size="12" fill="#5f6368">0.560</text>
+    <rect x="185" y="252" width="239" height="15" rx="3" fill="#1a73e8"/>
+    <text x="432" y="264" font-size="12.5" font-weight="700" fill="#174ea6">0.718  (+0.159)</text>
+
+    <text x="6" y="298" font-size="13" font-weight="600" fill="#202124">Synth long/cross AUC</text>
+    <rect x="185" y="284" width="216" height="12" rx="3" fill="#bdc1c6"/>
+    <text x="408" y="294" font-size="12" fill="#5f6368">0.648</text>
+    <rect x="185" y="298" width="224" height="13" rx="3" fill="#1a73e8"/>
+    <text x="416" y="309" font-size="12.5" font-weight="700" fill="#174ea6">0.672  (+0.024)</text>
+  </svg>
+</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="h">実部屋で安定判定させる 1 パス VLM キャリブレーション</div>
+  <div class="hsub">状態 A・状態 B・空シーンを 1 回ずつ見せるだけ — Gemini VLM＋直交射影で壁・手・影などの背景ノイズを自動消去します。</div>
+  <div class="split" style="grid-template-columns: 1fr 540px; gap:40px; margin-top:22px; align-items:start;">
+    <div>
+      <div class="body" style="margin-top:0; font-size:17px;">
+        <p><b>1. 1 パス撮影：</b>各状態 3 フレーム＋埋め込みと空シーンを取得。</p>
+        <p><b>2. Gemini VLM 解析：</b>最良フレームを選び、前景の識別特徴と共通ノイズ（手・壁・影）を言語化。</p>
+        <p><b>3. 直交射影：</b>ノイズと <code>[ve_bar, mid_shift]</code> を消去し、空シーン＝0・A/B 境界＝中央に整列。</p>
+      </div>
+      <table class="gt tight" style="margin-top:16px;">
+        <thead><tr><th>Forgix 実機テスト（2026-12-31）</th><th>margin 中央値</th><th>LED（物体 / 空）</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>白い開 / 閉ノート</td><td class="ok">12.60 / 11.86</td><td>b1.00 / 消灯</td></tr>
+          <tr class="hl"><td>水入り / 空グラス（791 fr）</td><td class="ok">4.53 / 4.95</td><td>b1.00 / b0.00</td></tr>
+          <tr><td>キューブ、タオル（両順）、チョキ/パー</td><td class="ok">全ペア良好</td><td>b1.00 / 消灯</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div><div class="svg-stage" style="margin-top:0;">
+  <svg viewBox="0 0 520 290" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="8" y="20" font-size="13" font-weight="700" fill="#202124">2 軸分離の幾何構造（[ve_bar, mid_shift] 直交消去後）</text>
+    <rect x="44" y="38" width="216" height="122" fill="#fce8e6" opacity="0.45"/>
+    <rect x="260" y="38" width="230" height="122" fill="#e6f4ea" opacity="0.45"/>
+    <rect x="44" y="160" width="446" height="90" fill="#f1f3f4" opacity="0.7"/>
+    <line x1="260" y1="34" x2="260" y2="255" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <line x1="44" y1="160" x2="490" y2="160" stroke="#1a73e8" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="486" y="153" text-anchor="end" font-size="11.5" font-weight="600" fill="#1a73e8">gate_thr（3.5〜5.5σ）</text>
+    <text x="50" y="52" font-size="11.5" font-weight="600" fill="#5f6368">Q_GATE（存在判定） ↑</text>
+    <text x="260" y="276" text-anchor="middle" font-size="12" fill="#5f6368">Q_CLASS_A − Q_CLASS_B（ゼロ中央化）</text>
+    <circle cx="145" cy="92" r="24" fill="#d93025" opacity="0.16"/>
+    <circle cx="145" cy="92" r="7" fill="#d93025"/>
+    <text x="145" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c5221f">状態 A（b=1.00 赤）</text>
+    <circle cx="375" cy="92" r="24" fill="#188038" opacity="0.16"/>
+    <circle cx="375" cy="92" r="7" fill="#188038"/>
+    <text x="375" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#137333">状態 B（b=1.00 緑）</text>
+    <circle cx="260" cy="212" r="18" fill="#5f6368" opacity="0.18"/>
+    <circle cx="260" cy="212" r="6.5" fill="#5f6368"/>
+    <text x="260" y="244" text-anchor="middle" font-size="12" font-weight="600" fill="#3c4043">空の部屋（b=0.00 消灯）</text>
+  </svg>
+</div></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="h">デモの操作手順</div>
+  <div class="split" style="grid-template-columns: 600px 1fr; margin-top: 42px;">
+    <div>
+      <div class="dgbox">
+        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="30" height="23" rx="2"/><path d="M2 34h36l-3-5H5zM12 13h16M12 19h10"/></svg>ノートPC <small>host/demo.py &amp; host/spot.py</small></div>
+        <div class="dgd"><b>教師テキストエンコーダ＋ホスト側 Residual MLP</b>（<code>text_mapper.npz</code>）でクエリを int4 学生の 512 次元空間へ写像。<code>--calibrate</code> では Gemini VLM による 1 パス補正で <code>Q_GATE</code>＋<code>Q_CLASS</code> を生成します。</div>
+      </div>
+      <div class="dgarr">
+        <span class="dn">▼ 補正済み 512 次元ベクトル</span><span class="md">USBシリアル</span><span class="up">スコア・判定・'P'/'V' ▲</span>
+      </div>
+      <div class="dgbox">
+        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3"/><path d="M15 2v7m10-7v7M15 31v7m10-7v7M2 15h7m-7 10h7m22-10h7m-7 10h7"/><rect x="15" y="15" width="10" height="10"/></svg>Forgixボード <small>RP2354A + Trion T8</small></div>
+        <div class="dgd">カメラの 128×128 画像から MCU と FPGA が 512 次元 int4 埋め込みを計算（約 3 fps）。クエリベクトルと比較して RGB LED に結果を表示します。</div>
+      </div>
+      <div class="codecard" style="margin-top:22px; padding:18px 22px;">
+<pre><span class="cm"># ホスト側 Residual MLP（自動ロード）でゼロショット判定</span>
+uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
+
+<span class="cm"># 1 パス Gemini VLM + MLP キャリブレーション（FW無改造）</span>
+./artifacts/demo-gemma-neon/run.sh --calibrate --no-smooth \
+    <span class="fn">"opened book" "closed book"</span></pre>
+      </div>
+    </div>
+    <div class="body" style="margin-top:4px;">
+      <p><b>LED：</b>色と明るさの意味は動作モードによって異なります。登録後は参照との比較で判定します。未登録モードは後半で説明します。</p>
+      <p><b>コンソール：</b>各フレームのコサイン類似度、部屋を基準にしたzスコア、選択したクエリ、処理時間を表示します。</p>
+      <p class="mut"><b>クエリの変更：</b>モデルを書き換えずにテキストベクトルを更新できます。背景の補正値もリセットするため、空のシーンから始めます。</p>
+      <p class="mut"><b>評価：</b>正解のシーンを記録した試験で正解率を測ります。LEDが変化するだけでは、判定の正しさは分かりません。</p>
+    </div>
+  </div></section>
+
+<section class="slide divider">
+  <div class="num">02</div>
+  <div class="name">専用チップの設計プロセス</div>
+  <div class="kick">MCU 単体（3.4 秒/枚）から専用 FPGA アクセラレータ（265〜321 ms/枚）へ：ボトルネック特定、FPGA 入門、Agentic EDA、回路設計、量子化、最適化マイルストーン。</div>
+</section>
+
+<section class="slide">
+  <div class="h">Step 1：まずは MCU 単体バージョンから作る</div>
+  <div class="hsub">ハードウェア設計に入る前に、1.40M int4 学生モデルを RP2354A MCU 上の素の C コードで完全動作させました。</div>
+  <div class="cols c2" style="margin-top:34px; gap:44px;">
+    <div>
+      <div class="lbl" style="color:var(--green);">MCU 単体で既にできていること</div>
+      <ul class="dots" style="margin-top:12px;">
+        <li><b>2 MB フラッシュに収納：</b>780 KB の int4 重み＋C ファームウェアが余裕で収まる。</li>
+        <li><b>bit-exact 黄金参照実装：</b>全層の int8/int32 演算が Python と完全一致する基準になる。</li>
+        <li><b>カスタム RTL なしで ML を検証：</b>カメラ取得・RGB LED・USB 通信まで一気通貫で動作確認。</li>
+      </ul>
+    </div>
+    <div>
+      <div class="lbl" style="color:var(--red);">しかし MCU 単体では遅すぎる</div>
+      <div class="codecard" style="margin-top:12px;">
+<pre><span class="cm">// RP2354A Cortex-M33 単体での実測値</span>
+150 MHz 定格クロック :  <span class="fn">3,359 ms / 枚</span>  (0.30 fps)
+320 MHz オーバークロック :  <span class="fn">1,583–2,843 ms</span> (0.35–0.63 fps)</pre>
+      </div>
+      <p style="margin-top:16px; font-size:17.5px;"><b>1 枚 2〜3 秒以上</b>かかるとリアルタイム体験として重く、Raspberry Pi 5 にも負けます。50 ドル基板で 3〜4 fps を出すにはボトルネックを潰す必要があります。</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="h">Step 2：ボトルネックは畳み込み・行列積（matmul）の遅延</div>
+  <div class="hsub">MCU 単体フレーム時間の 96% 以上が、8 層の畳み込みにおける多重積和ループに消費されています。</div>
+  <div class="svg-stage" style="margin-top:22px;">
+  <svg viewBox="0 0 1100 260" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="12" y="24" font-size="15" font-weight="700" fill="#202124">MCU 単体 3,359 ms の内訳（RP2354A Cortex-M33 @ 150 MHz）</text>
+    <!-- Stacked bar -->
+    <rect x="12" y="42" width="1020" height="44" rx="8" fill="#d93025"/>
+    <text x="522" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">8 層の畳み込み / 行列積（全体の約 96%・約 3.2 秒）</text>
+    <rect x="1036" y="42" width="48" height="44" rx="6" fill="#dadce0"/>
+    <text x="1084" y="106" text-anchor="end" font-size="13" fill="#5f6368">カメラ・ReLU・Pool・線形・内積（約 4%・約 0.15 秒）</text>
+
+    <!-- Comparison boxes -->
+    <rect x="12" y="132" width="515" height="110" rx="12" fill="#fce8e6" stroke="#d93025" stroke-width="1.8"/>
+    <text x="32" y="164" font-size="16" font-weight="700" fill="#c5221f">汎用 MCU CPU（Cortex-M33）</text>
+    <text x="32" y="194" font-size="14.5" fill="#3c4043">命令フェッチ → 2 バイト読出 → 1〜2 MAC → ループ制御</text>
+    <text x="32" y="224" font-size="13.5" font-weight="700" fill="#c5221f">~1–2 MACs / several clocks  →  ~0.3 fps (too slow for live UI)</text>
+
+    <rect x="556" y="132" width="528" height="110" rx="12" fill="#e6f4ea" stroke="#188038" stroke-width="2.2"/>
+    <text x="576" y="164" font-size="16" font-weight="700" fill="#137333">専用 FPGA 空間回路（Trion T8）</text>
+    <text x="576" y="194" font-size="14.5" fill="#3c4043">命令フェッチゼロ → 毎クロック 16 並列の int8×int4 MAC</text>
+    <text x="576" y="224" font-size="13.5" font-weight="700" fill="#137333">16 MACs / clock wired in silicon  →  265–321 ms (~3.5 fps)</text>
+  </svg>
+</div>
+  <div class="body" style="margin-top:22px; max-width:1120px; font-size:18px;">
+    <p><b>根本原因：</b>Cortex-M33 は汎用スカラ CPU であり、命令フェッチ・ループ制御・int4 ニブル展開に大半のサイクルを費やします。本当に欲しいのは<b>並列 int8×int4 積和（matmul/conv）専用エンジン</b>です。</p>
+  </div>
 </section>
 
 <section class="slide">
@@ -733,7 +1001,7 @@
   </div></section>
 
 <section class="slide">
-  <div class="h">Verilogと標準的な開発フロー</div>
+  <div class="h">従来の Verilog 開発 vs 近年の革新：Agentic EDA</div>
   <div class="hsub">ハードウェア記述言語。レジスタ単位、配線単位、クロック単位で回路を記述していきます。</div>
   <div class="flow" style="margin-top:38px;">
     <div class="fphase"><div class="pillhead">RTLを書く</div>
@@ -805,65 +1073,59 @@
   </div>
   <div class="body" style="margin-top:42px; max-width:1120px;">
     <p>タイミングが通らなければRTLの編集に逆戻り。<b>このループこそが反復コスト</b>であり、
-    <b>Agentic EDA</b>（Gemini 4 Neon が RTL 記述・シミュレーション・Efinity 配置配線・bit-exact 検証まで自律実行）がソフトウェアエンジニアのために自動化する対象です。</p>
+    <b>Agentic EDA</b>（<b>Gemini 4 Neon</b> などのエージェントが RTL 記述・シミュレーション・Efinity 配置配線・bit-exact 検証まで自律ループで回す手法）がソフトウェアエンジニアのために自動化する対象です。</p>
   </div></section>
 
 <section class="slide">
-  <div class="h">ソフトウェア的メンタルモデル：GPU vs 小型 FPGA LSI</div>
-  <div class="hsub">PyTorch や GPU を知っていれば、エッジ FPGA の設計制約は「約 1/1,000 スケールになった同じ問題」として理解できます。</div>
-  <table class="gt tight" style="margin-top:34px;">
-    <thead><tr><th>ML / ソフトウェア概念</th><th>GPU（A100 / Orin など）</th><th>本デモの 50 ドル専用 LSI（MCU + Trion T8）</th></tr></thead>
+  <div class="h">Gemini 4 Neon による FPGA RTL・MCU ファームウェア新規生成</div>
+  <div class="hsub">既存の SigLIP 用 RTL と <code>forgix_m9</code> を無変更のまま、<code>rtl/neon/</code> と <code>firmware/neon/</code> をクリーンルーム実装。</div>
+  <table class="gt tight" style="margin-top:20px; font-size:16px;">
+    <thead>
+      <tr>
+        <th style="width:280px;">Efinity 2026.1 配置配線 (T8F49C2)</th>
+        <th class="r">LEs (/ 7,384)</th>
+        <th class="r">FFs (/ 5,280)</th>
+        <th class="r">RAM_5K (/ 24)</th>
+        <th class="r">MULT (/ 8)</th>
+        <th class="r"><code>link_clk</code> Fmax</th>
+      </tr>
+    </thead>
     <tbody>
-      <tr><td><b>演算ユニット</b></td><td>数千個の Tensor Core / CUDA スレッド</td><td>int8×int4 畳み込み専用の <b>16 並列 MAC / クロック</b></td></tr>
-      <tr><td><b>高速オンチップメモリ</b></td><td>Shared Memory / L1 キャッシュ（~100 KB / SM）</td><td><b>5 Kb × 24 ブロック RAM（合計 約 15 KB SRAM）</b></td></tr>
-      <tr><td><b>モデル重みの置き場</b></td><td>HBM / DRAM（8〜80 GB）</td><td><b>MCU 2 MB フラッシュ</b>（780 KB int4 重みをタイル転送）</td></tr>
-      <tr><td><b>プログラム / カーネル</b></td><td>CUDA / Triton カーネル（命令フェッチ実行）</td><td><b>ビットストリーム（173 KB）</b>— シリコン配線を直接書き換え</td></tr>
-      <tr class="hl"><td><b>最適化の勘所</b></td><td>行列積を Shared Memory へタイリングして DRAM 遅延を隠蔽</td><td><b>畳み込みを 15 KB BRAM へタイリング</b>＋MCU 準備と転送を並列化</td></tr>
+      <tr><td><code>rtl/neon/gemm_top</code> (NARROW, RQ=1, KPACK=1)</td><td class="r">6,280 (85.1%)</td><td class="r">3,261 (61.8%)</td><td class="r">21 (87.5%)</td><td class="r">8 (100%)</td><td class="r"><b>57.11 MHz</b></td></tr>
+      <tr><td><code>rtl/neon/gemm_top_wide</code> (WIDE, RQ=1, KPACK=1)</td><td class="r">6,241 (84.5%)</td><td class="r">3,255 (61.7%)</td><td class="r">21 (87.5%)</td><td class="r">8 (100%)</td><td class="r"><b>54.29 MHz</b></td></tr>
     </tbody>
   </table>
-  <div class="vnote"><b>本質：</b>FPGA はメモリから命令をフェッチしません。専用に配線されたパイプラインを、毎クロックデータがそのまま流れ抜けます。</div>
-</section>
-
-<section class="slide divider">
-  <div class="num">02</div>
-  <div class="name">マルチモーダル判定モデルの蒸留</div>
-  <div class="kick">EmbeddingGemma 2（740M）を 500 倍以上圧縮し、MCU フラッシュ 780 KB に収まる 1.4M int4 学生モデルを作る。</div>
+  <ul class="dots" style="margin-top:22px; font-size:17px;">
+    <li><b>FPGA RTL (<code>rtl/neon/</code>):</b> Verilog-2005 5モジュールを新規生成（警告0）。SigLIP / Gemma 両 export の1レーン・3レーン試験で <b>19,072 / 19,072</b> 語 bit-exact 一致。<code>KPACK=1</code> で演算サイクルを <b>1,241,964 → 882,252（1.408倍）</b>に削減。</li>
+    <li><b>MCU ファームウェア (<code>firmware/neon/</code>):</b> Cortex-M33 DSP 対応を含む C 5モジュールを <code>-Wall -Wextra -Werror</code> で構築。<b>2,048 / 2,048</b> float bit-exact 一致、RP2350 用 <code>forgix_neon_m9.uf2</code>（2.1 MiB）を生成。</li>
+    <li><b>自動パイプライン:</b> <code>tools/run_gemma_full_pipeline.py</code> で蒸留・評価・Neon RTL/MCU 検証・UF2ビルド・<code>artifacts/demo-gemma-neon/</code> へのパッケージングを一貫自動化。</li>
+  </ul>
 </section>
 
 <section class="slide">
-  <div class="h">EmbeddingGemma 2 から 1.4M int4 学生モデルへ</div>
-  <div class="hsub">蒸留（Distillation）により、小型 MobileNet 風 CNN に教師の 512-d 画像埋め込みを模倣させます（クラスラベル不要）。</div>
-  <div class="split" style="grid-template-columns: 1fr 560px; gap:44px; margin-top:26px; align-items:center;">
-    <div class="body" style="margin-top:0; font-size:18px;">
-      <p><b>Matryoshka（MRL）で直接 512-d：</b>EmbeddingGemma 2 の 768-d 出力は先頭 512 次元だけで独立して機能するため、SigLIP 2 で必要だった固定 PCA 射影が不要になります。</p>
-      <p><b>蒸留学習：</b>9 層 1.40M パラメータの CNN を <b>COCO <code>train2017</code> 118,287 枚</b>（40 epoch）で学習し、教師の 512-d 画像埋め込みとのコサイン類似度を最大化します。</p>
-      <p><b>エッジ配置サイズ：</b>学習後 <b>int4 重み量子化</b>により 5.6 MB（fp32）→ <b>780 KB</b> まで圧縮し、RP2354A 内蔵 2 MB フラッシュに余裕で収まります。</p>
+  <div class="h">Step 5：FPGA アクセラレータ設計（15 KB SRAM タイリング）</div>
+  <div class="hsub">FlashAttention が GPU Shared Memory にタイリングするのと同じ発想で、MCU が畳み込みタイルを 15 KB BRAM へ供給し毎クロック 16 MAC を並列実行します。</div>
+  <div class="split" style="grid-template-columns: 560px 1fr; gap:42px; margin-top:20px; align-items:center;">
+    <div>
+      <div class="cutout-stage" style="height:290px;">
+        <img src="assets/tiling-sram-cutaway.jpg" alt="MCU フラッシュから 15 KB FPGA SRAM と 16 並列 MAC へのタイリング図解">
+      </div>
+      <div class="imgcap" style="text-align:left; margin-top:10px;"><b>MCU/FPGA 分担：</b>MCU がカメラ・フラッシュ・タイリング・内積判定を担当し、Trion T8 FPGA が全 8 層（174 タイル）を毎クロック 16 MAC で実行。</div>
     </div>
-    <div><div class="svg-stage" style="margin-top:0;">
-  <svg viewBox="0 0 540 330" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <!-- Stage 1 -->
-    <rect x="20" y="16" width="500" height="68" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
-    <text x="270" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">EmbeddingGemma 2 教師</text>
-    <text x="270" y="68" text-anchor="middle" font-size="13.5" fill="#3c4043">約 740M パラメータ · 約 1.5 GB</text>
-    <!-- Arrow -->
-    <path d="M 270 86 V 114" stroke="#5f6368" stroke-width="2.2"/>
-    <polygon points="264,112 270,122 276,112" fill="#5f6368"/>
-    <text x="286" y="108" font-size="12" font-weight="600" fill="#1a73e8">Distill (118,287 COCO imgs, 40 ep)</text>
-    <!-- Stage 2 -->
-    <rect x="95" y="124" width="350" height="64" rx="10" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.8"/>
-    <text x="270" y="151" text-anchor="middle" font-size="15.5" font-weight="700" fill="#202124">1.4M 学生（fp32）</text>
-    <text x="270" y="174" text-anchor="middle" font-size="13.5" fill="#5f6368">1.40M パラメータ · 5.6 MB</text>
-    <!-- Arrow -->
-    <path d="M 270 190 V 218" stroke="#188038" stroke-width="2.2"/>
-    <polygon points="264,216 270,226 276,216" fill="#188038"/>
-    <text x="286" y="212" font-size="12" font-weight="600" fill="#188038">int4 PTQ (7.2× smaller)</text>
-    <!-- Stage 3 -->
-    <rect x="155" y="228" width="230" height="66" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2.4"/>
-    <text x="270" y="256" text-anchor="middle" font-size="15.5" font-weight="700" fill="#137333">実機配備 int4 学生</text>
-    <text x="270" y="279" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">1.40M パラメータ · 780 KB</text>
-    <text x="270" y="318" text-anchor="middle" font-size="12.5" fill="#5f6368">Matryoshka（MRL）512-d 共通空間 · MCU 内蔵 2 MB フラッシュに収納</text>
-  </svg>
-</div></div>
+    <div>
+      <table class="gt tight" style="margin-top:0;">
+        <thead><tr><th>Trion T8 リソース</th><th>使用量</th><th>上限</th><th>使用率</th></tr></thead>
+        <tbody>
+          <tr><td>論理素子（LE）</td><td>6,280</td><td>7,384</td><td><b>85.0%</b></td></tr>
+          <tr><td>ハード乗算器</td><td>8</td><td>8</td><td><b>100%</b>（+LUT 8 基）</td></tr>
+          <tr><td>ブロック RAM（5 Kb）</td><td>21</td><td>24</td><td><b>87.5%</b></td></tr>
+          <tr class="hl"><td>最大動作周波数（Neon PnR）</td><td colspan="3" class="ok"><b>57.11 MHz</b>（1 線）／ 54.29 MHz（3 線）</td></tr>
+        </tbody>
+      </table>
+      <div class="body" style="margin-top:16px; font-size:17px;">
+        <p><b>デュアルコア並列化：</b>MCU コア 1 が次タイルを準備する間にコア 0 が現タイルを PIO/DMA で転送。起動ごとに C 基準実装と <b>512/512 float 完全一致</b>を検証します。</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -904,387 +1166,63 @@
 </section>
 
 <section class="slide">
-  <div class="h">EmbeddingGemma 2 教師バックエンドとフルデータ蒸留</div>
-  <div class="hsub">既存の SigLIP 2 スタックをそのまま維持しつつ、切り替え可能な第2の教師バックエンドを追加。</div>
-  <table class="gt tight" style="margin-top:20px; font-size:16px;">
-    <thead>
-      <tr>
-        <th style="width:290px;">モデル / バリアント</th>
-        <th class="r">Holdout top-1</th>
-        <th class="r">Cross-scene AUC</th>
-        <th class="r">Home AUC</th>
-        <th class="r">fp32とのCosine</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td>Gemma 30k · int4 / RGB565</td><td class="r">0.402 <span style="opacity:.6">(fp32)</span></td><td class="r">0.6123</td><td class="r">0.6548</td><td class="r">0.9648</td></tr>
-      <tr><td>Gemma full (118k, 40 ep) · fp32 / RGB888</td><td class="r"><b>0.715</b></td><td class="r"><b>0.6386</b></td><td class="r"><b>0.7778</b></td><td class="r">1.0000</td></tr>
-      <tr><td>Gemma full · int8 / RGB565</td><td class="r">—</td><td class="r"><b>0.6390</b></td><td class="r"><b>0.7778</b></td><td class="r">0.9935</td></tr>
-      <tr><td>Gemma full · int4 PTQ / RGB565</td><td class="r">—</td><td class="r">0.6153</td><td class="r">0.5595</td><td class="r">0.7974</td></tr>
-      <tr><td>Gemma full · int4 QAT (10 ep) / RGB565</td><td class="r"><b>0.667</b> <span style="opacity:.6">(int4)</span></td><td class="r">0.6059</td><td class="r">0.4405</td><td class="r"><b>0.9018</b></td></tr>
-    </tbody>
-  </table>
-  <ul class="dots" style="margin-top:20px; font-size:17px;">
-    <li><b>PCA不要:</b> <code>google/embeddinggemma-2</code> の Matryoshka (MRL) 先頭512次元をそのまま利用し、ボード側の512次元フォーマットと780 KB int4 生徒構成を変更せずに搭載。</li>
-    <li><b>フルデータの潜在力とPTQ劣化:</b> 118k枚蒸留で holdout top-1 が <b>0.715</b>（SigLIP full: 0.635）、int8でも Home AUC <b>0.7778</b> を維持する一方、単純な int4 PTQ では cosine が 0.7974 へ低下。</li>
-    <li><b>QATの知見:</b> BN-folded STE による int4 QAT で量子化耐性（<code>0.797 → 0.902</code>）と int4 COCO top-1（<code>0.514 → 0.667</code>）は回復。一方、BN統計固定の微調整による合成 home 領域への過適合も判明。</li>
-  </ul>
-</section>
-
-<section class="slide divider">
-  <div class="num">03</div>
-  <div class="name">専用 LSI の内部構造</div>
-  <div class="kick">1.4M CNN を 15 KB の FPGA SRAM にタイリングし、MCU 単体比 8.86 倍の高速化をどう実現するか。</div>
-</section>
-
-<section class="slide">
-  <div class="h">ホスト・MCU・FPGAの役割分担</div>
-  <div class="hsub">FPGAアクセラレータを「タイル」と呼びます。タイルは計算するブロックだけを保持し、MCUがモデル全体の保存と実行順序を管理します。</div>
-  <div class="cols c4" style="margin-top:44px;">
-    <div>
-      <div class="cico"><svg width="46" height="40" viewBox="0 0 46 40" fill="none">
-        <rect x="3" y="4" width="40" height="26" rx="3" stroke="#9aa0a6" stroke-width="2.2"/>
-        <path d="M1 36 h44" stroke="#9aa0a6" stroke-width="2.2" stroke-linecap="round"/>
-      </svg></div>
-      <div class="lbl">ホスト</div>
-      <p><b>テキストエンコーダ＋Residual MLP</b>（<code>text_mapper.npz</code>）と <b>1 パス Gemini VLM キャリブレーション</b>を実行し、補正済み 512 次元ベクトル（<code>Q_GATE</code> / <code>Q_CLASS</code>）を USB 転送。起動時に FPGA ビットストリームも読み込みます。</p>
-      <p class="small">モデルの学習、量子化、MLP 学習、エクスポートもボード外で行います。</p>
-    </div>
-    <div>
-      <div class="cico"><svg width="46" height="40" viewBox="0 0 46 40" fill="none">
-        <rect x="6" y="6" width="34" height="28" rx="4" stroke="#4285f4" stroke-width="2.4"/>
-        <text x="23" y="25" font-size="13" fill="#4285f4" text-anchor="middle" font-family="Roboto" font-weight="700">0</text>
-      </svg></div>
-      <div class="lbl">MCU コア0</div>
-      <p><b>PIO</b>（プログラマブルI/O）と<b>DMA</b>（直接メモリアクセス）で転送を制御。コマンドを準備し、返送データを検証します。</p>
-      <p class="small">PIOがトランザクション中のFPGAクロックを供給します。演算に必要なクロックもここから生成します。</p>
-    </div>
-    <div>
-      <div class="cico"><svg width="46" height="40" viewBox="0 0 46 40" fill="none">
-        <rect x="6" y="6" width="34" height="28" rx="4" stroke="#188038" stroke-width="2.4"/>
-        <text x="23" y="25" font-size="13" fill="#188038" text-anchor="middle" font-family="Roboto" font-weight="700">1</text>
-      </svg></div>
-      <div class="lbl">MCU コア1</div>
-      <p>次のブロックの重みと入力データを準備し、結果を活性値バッファへ書き戻します。2本のロックフリー・リングバッファでコア間を連携します。</p>
-      <p class="small">現行の270 msベンチマークではコア1の処理は<b>149 ms</b>。大半を通信と並行して実行し、コア0の待ち時間は<b>5 ms</b>です。</p>
-    </div>
-    <div>
-      <div class="cico"><svg width="46" height="40" viewBox="0 0 46 40" fill="none">
-        <rect x="5" y="5" width="30" height="30" rx="4" stroke="#f9ab00" stroke-width="2.4"/>
-        <circle cx="20" cy="20" r="7" fill="#f9ab00" opacity=".35"/>
-      </svg></div>
-      <div class="lbl">FPGAタイル</div>
-      <p><b>int32の途中結果を2,048個保持。1クロックあたり16 MAC</b>。専用乗算器8個とロジックで構成した乗算器8個を使います。</p>
-      <p class="small">int4重みの展開と出力の再量子化も行います。MCUがブロックごとに演算データを供給します。</p>
-    </div>
-  </div>
-  <div class="vnote"><b>役割分担：</b>MCUはモデルとメモリ配置を管理し、FPGAはブロック単位の演算を高速化します。両者をつなぐ転送スケジュールが性能を左右します。</div>
-  </section>
-
-<section class="slide">
-  <div class="h">15 KB の FPGA SRAM に CNN をタイリングする</div>
-  <div class="hsub">FlashAttention や CUTLASS が GPU Shared Memory へタイリングするのと同じ発想で、MCU が小ブロックを FPGA へ逐次供給します。</div>
-  <div class="split" style="grid-template-columns: 560px 1fr; gap:42px; margin-top:22px; align-items:center;">
-    <div>
-      <div class="cutout-stage" style="height:290px;">
-        <img src="assets/tiling-sram-cutaway.jpg" alt="MCU フラッシュから 15 KB FPGA SRAM と 16 並列 MAC へのタイリング図解">
-      </div>
-      <div class="imgcap" style="text-align:left; margin-top:10px;">MCU フラッシュの 780 KB int4 重み → PIO/DMA でタイル転送 → 15 KB ブロック RAM ＋ 16 並列 MAC / クロック（int32 累算器 2,048 個）。</div>
-    </div>
-    <div>
-      <table class="gt tight" style="margin-top:0;">
-        <thead><tr><th>Trion T8 リソース</th><th>使用量</th><th>上限</th><th>使用率</th></tr></thead>
-        <tbody>
-          <tr><td>論理素子（LE）</td><td>6,280</td><td>7,384</td><td><b>85.0%</b></td></tr>
-          <tr><td>ハード乗算器</td><td>8</td><td>8</td><td><b>100%</b>（+LUT 8 基）</td></tr>
-          <tr><td>ブロック RAM（5 Kb）</td><td>21</td><td>24</td><td><b>87.5%</b></td></tr>
-          <tr class="hl"><td>最大動作周波数（Neon PnR）</td><td colspan="3" class="ok"><b>57.11 MHz</b>（1 線）／ 54.29 MHz（3 線）</td></tr>
-        </tbody>
-      </table>
-      <div class="body" style="margin-top:18px; font-size:17px;">
-        <p><b>デュアルコア並列化：</b>MCU コア 1 が次タイルを準備する間にコア 0 が現タイルを FPGA へ転送。起動ごとに C 参照エンコーダと <b>512/512 float 完全一致</b>を検証します。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="slide">
-  <div class="h">高速化結果：MCU 単体 vs 専用 FPGA LSI</div>
-  <div class="hsub">Forgix 実機（RP2354A 320 MHz / PIO リンク 160 MHz / 1.25 V）での Gemini 4 Neon スタック実測値。</div>
-  <div class="svg-stage" style="margin-top:24px;">
-  <svg viewBox="0 0 1100 220" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="8" y="22" font-size="15" font-weight="700" fill="#202124">Forgix 実機での画像エンコード時間（ms・短いほど高速）</text>
-    <!-- Bar 1: 2843 ms -->
-    <text x="8" y="64" font-size="14" fill="#3c4043">MCU 単体（C encoder_fast, RP2354A）</text>
-    <rect x="330" y="45" width="600" height="28" rx="5" fill="#dadce0"/>
-    <text x="942" y="64" font-size="15" font-weight="700" fill="#3c4043">2,843 ms (1.0×)</text>
-    <!-- Bar 2: 321 ms -->
-    <text x="8" y="124" font-size="14.5" font-weight="700" fill="#137333">Neon FPGA LSI（1 線 NARROW リンク）</text>
-    <rect x="330" y="105" width="68" height="28" rx="5" fill="#188038"/>
-    <text x="410" y="124" font-size="15.5" font-weight="700" fill="#137333">321 ms · 8.86× faster (348 ms full frame · 512/512 bit-exact)</text>
-    <!-- Bar 3: 265 ms -->
-    <text x="8" y="184" font-size="14" fill="#174ea6">3 線 WIDE FPGA リンク（SigLIP 構成）</text>
-    <rect x="330" y="165" width="56" height="28" rx="5" fill="#1a73e8"/>
-    <text x="398" y="184" font-size="15" font-weight="700" fill="#174ea6">265 ms · 10.7× faster (293 ms full frame · 512/512 bit-exact)</text>
+  <div class="h">Step 7：最適化マイルストーン — 3,359 ms から 265 ms へ（12.76×）</div>
+  <div class="hsub">FPGA オフロードだけでは 1.6 倍止まり。約 3.5 fps 達成には int4 パック転送・FPGA 内再量子化を含むハード/ソフト協調最適化が不可欠でした。</div>
+  <div class="svg-stage" style="margin-top:14px;">
+  <svg viewBox="0 0 1120 395" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="10" y="22" font-size="14.5" font-weight="700" fill="#202124">レイテンシ最適化マイルストーン：MCU 単体 3,359 ms → 265 ms（12.76×）・全段階 512/512 完全一致</text>
+    <text x="10" y="59" font-size="13.5" font-weight="500" fill="#202124">MCU 単体ベースライン (150 MHz)</text>
+    <rect x="330" y="44" width="560" height="22" rx="4" fill="#bdc1c6"/>
+    <text x="900" y="60" font-size="13.5" font-weight="700" fill="#3c4043">3,359 ms (1.0×)</text>
+    <text x="10" y="94" font-size="13.5" font-weight="500" fill="#202124">M7c · 全 8 層を FPGA へオフロード</text>
+    <rect x="330" y="79" width="361" height="22" rx="4" fill="#aecbfa"/>
+    <text x="701" y="95" font-size="13.5" font-weight="700" fill="#174ea6">2,164 ms (1.6×)</text>
+    <text x="10" y="129" font-size="13.5" font-weight="500" fill="#202124">M7d · DMA 転送＋ハードウェア CRC</text>
+    <rect x="330" y="114" width="247" height="22" rx="4" fill="#8ab4f8"/>
+    <text x="587" y="130" font-size="13.5" font-weight="700" fill="#174ea6">1,481 ms (2.4×)</text>
+    <text x="10" y="164" font-size="13.5" font-weight="500" fill="#202124">M7e · デュアルコア前処理オーバーラップ</text>
+    <rect x="330" y="149" width="215" height="22" rx="4" fill="#669df6"/>
+    <text x="555" y="165" font-size="13.5" font-weight="700" fill="#174ea6">1,292 ms (2.7×)</text>
+    <text x="10" y="199" font-size="13.5" font-weight="500" fill="#202124">M7f–i · 3 線リンク＋SRAM キャッシュ</text>
+    <rect x="330" y="184" width="142" height="22" rx="4" fill="#4285f4"/>
+    <text x="482" y="200" font-size="13.5" font-weight="700" fill="#174ea6">851 ms (3.9×)</text>
+    <text x="10" y="234" font-size="13.5" font-weight="700" fill="#202124">M14 · int4 重みパック転送（2 重み/B）</text>
+    <rect x="330" y="219" width="133" height="22" rx="4" fill="#f9ab00"/>
+    <text x="473" y="235" font-size="13.5" font-weight="700" fill="#b06000">798 ms (4.3×)</text>
+    <text x="10" y="269" font-size="13.5" font-weight="700" fill="#202124">M15 · FPGA 内再量子化（出力 4B→1B）</text>
+    <rect x="330" y="254" width="105" height="22" rx="4" fill="#f29900"/>
+    <text x="445" y="270" font-size="13.5" font-weight="700" fill="#b06000">631 ms (5.5×)</text>
+    <text x="10" y="304" font-size="13.5" font-weight="700" fill="#202124">M16 · 並列タップ計算（9→6 スイープ）</text>
+    <rect x="330" y="289" width="95" height="22" rx="4" fill="#34a853"/>
+    <text x="435" y="305" font-size="13.5" font-weight="700" fill="#137333">569 ms (6.1×)</text>
+    <text x="10" y="339" font-size="13.5" font-weight="700" fill="#202124">Neon 1 線構成（320 MHz・クリーンルーム）</text>
+    <rect x="330" y="324" width="54" height="22" rx="4" fill="#188038"/>
+    <text x="394" y="340" font-size="13.5" font-weight="700" fill="#137333">321 ms（320 MHz MCU 比 8.86×）</text>
+    <text x="10" y="374" font-size="13.5" font-weight="700" fill="#202124">最終 3 線構成（320 MHz / 160 MHz）</text>
+    <rect x="330" y="359" width="44" height="22" rx="4" fill="#137333"/>
+    <text x="384" y="375" font-size="13.5" font-weight="700" fill="#137333">265 ms（150 MHz MCU 比 12.76×）</text>
   </svg>
 </div>
-  <div class="body" style="margin-top:26px; max-width:1120px; font-size:18.5px;">
-    <p><b>なぜここまで速いか：</b>MCU（Cortex-M33）は命令フェッチとメモリアクセスを伴い数クロックで 1〜2 MAC ですが、FPGA は命令フェッチなしで<b>毎クロック 16 並列の int8×int4 MAC</b> を実行します。</p>
-  </div>
 </section>
 
 <section class="slide">
-  <div class="h">Gemini 4 Neon による FPGA RTL・MCU ファームウェア新規生成</div>
-  <div class="hsub">既存の SigLIP 用 RTL と <code>forgix_m9</code> を無変更のまま、<code>rtl/neon/</code> と <code>firmware/neon/</code> をクリーンルーム実装。</div>
-  <table class="gt tight" style="margin-top:20px; font-size:16px;">
-    <thead>
-      <tr>
-        <th style="width:280px;">Efinity 2026.1 配置配線 (T8F49C2)</th>
-        <th class="r">LEs (/ 7,384)</th>
-        <th class="r">FFs (/ 5,280)</th>
-        <th class="r">RAM_5K (/ 24)</th>
-        <th class="r">MULT (/ 8)</th>
-        <th class="r"><code>link_clk</code> Fmax</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td><code>rtl/neon/gemm_top</code> (NARROW, RQ=1, KPACK=1)</td><td class="r">6,280 (85.1%)</td><td class="r">3,261 (61.8%)</td><td class="r">21 (87.5%)</td><td class="r">8 (100%)</td><td class="r"><b>57.11 MHz</b></td></tr>
-      <tr><td><code>rtl/neon/gemm_top_wide</code> (WIDE, RQ=1, KPACK=1)</td><td class="r">6,241 (84.5%)</td><td class="r">3,255 (61.7%)</td><td class="r">21 (87.5%)</td><td class="r">8 (100%)</td><td class="r"><b>54.29 MHz</b></td></tr>
-    </tbody>
-  </table>
-  <ul class="dots" style="margin-top:22px; font-size:17px;">
-    <li><b>FPGA RTL (<code>rtl/neon/</code>):</b> Verilog-2005 5モジュールを新規生成（警告0）。SigLIP / Gemma 両 export の1レーン・3レーン試験で <b>19,072 / 19,072</b> 語 bit-exact 一致。<code>KPACK=1</code> で演算サイクルを <b>1,241,964 → 882,252（1.408倍）</b>に削減。</li>
-    <li><b>MCU ファームウェア (<code>firmware/neon/</code>):</b> Cortex-M33 DSP 対応を含む C 5モジュールを <code>-Wall -Wextra -Werror</code> で構築。<b>2,048 / 2,048</b> float bit-exact 一致、RP2350 用 <code>forgix_neon_m9.uf2</code>（2.1 MiB）を生成。</li>
-    <li><b>自動パイプライン:</b> <code>tools/run_gemma_full_pipeline.py</code> で蒸留・評価・Neon RTL/MCU 検証・UF2ビルド・<code>artifacts/demo-gemma-neon/</code> へのパッケージングを一貫自動化。</li>
-  </ul>
-</section>
-
-<section class="slide divider">
-  <div class="num">04</div>
-  <div class="name">埋め込みから実用的な判定へ</div>
-  <div class="kick">1.4M int4 エッジチップを実部屋で安定動作させる ML エンジニアリング：背景 z スコア、ホスト側 Residual MLP、1 パス VLM キャリブレーション。</div>
-</section>
-
-<section class="slide">
-  <div class="h">設置環境に合わせた類似度スコアの補正</div>
-  <div class="split" style="grid-template-columns: 600px 1fr;">
-    <div class="body">
-      <p>コサイン類似度は、そのままでは判定用に補正されたスコアではありません。クエリ固有の偏り、背景の影響、時間とともに変化するドリフトがありました。</p>
-      <ul class="dots">
-        <li><b>クエリ固有の偏り：</b>コサイン0.27が、あるフレーズには高く、別のフレーズには低い値になる</li>
-        <li><b>背景の影響：</b>ノートPCがない5種類の試験シーンすべてで、<code>laptop</code>が首位になった</li>
-        <li><b>時間変化：</b>静止した500フレームで、4つのクエリが4分間に約1.5 zスコアずつ同時に低下した</li>
-      </ul>
-      <p><b>設置環境での補正：</b>空のシーンで各クエリのスコアを測り、その背景からの変化として表します。背景の偏りは減らせますが、すべてのドリフトを除去するわけではありません。</p>
+  <div class="h">まとめ（Key Takeaways）</div>
+  <div class="hsub">50 ドルの Multimodal Decision Chip 自作から ML ソフトウェアエンジニアが得られる 3 つの知見。</div>
+  <div class="cols c3" style="margin-top:40px;">
+    <div>
+      <div class="lbl" style="color:var(--blue-bright);">1. 蒸留で小さくし、ホストで精度を戻す</div>
+      <p>740M モデルを <b>780 KB の int4 学生</b>へ蒸留して常時オフライン推論を実現。精度劣化はハード無改造のまま <b>4.2 MB ホスト側 Residual MLP（MRR +52%）</b>と <b>1 パス VLM 補正</b>で解決できます。</p>
     </div>
     <div>
-      <div class="codecard" style="margin-top:0;">
-<pre><span class="cm">// スコアはコサインではない</span>
-z[i] = (cos[i] − <span class="fn">qbg</span>[i]) / <span class="fn">bg_spread</span>(i);</pre>
-      </div>
-      <div class="imgcap" style="text-align:left; margin-top:14px; line-height:1.6;"><code>qbg</code>は背景のコサインの平均、<code>bg_spread</code>は下限付きの標準偏差です。最初の<b>空シーン30フレーム</b>で推定し、その後は固定します。</div>
-      <table class="gt tight" style="margin-top:24px;">
-        <thead><tr><th>背景統計</th><th>効果</th></tr></thead>
-        <tbody>
-          <tr class="hl"><td>固定（既定）</td><td>置いたままの物体も、初期の背景との差として残ります。</td></tr>
-          <tr><td>継続更新</td><td>静止した物体が徐々に背景へ取り込まれます。</td></tr>
-        </tbody>
-      </table>
-      <div class="imgcap" style="text-align:left; margin-top:16px;">背景が8フレーム未満の間は推定したばらつきを使いません。標準偏差の下限0.001で、ほぼゼロの値による除算を防ぎます。</div>
-    </div>
-  </div><div class="concept-strip "><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 35V7h32v28zM4 7l8 7h16l8-7M12 14v14h16V14M4 35l8-7m16 0 8 7"/></svg><span>空のシーン</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#188038" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 17-8 17 8-17 8zM3 20l17 8 17-8M3 29l17 8 17-8"/></svg><span>背景を30フレーム測定</span></div><span class="concept-arrow" aria-hidden="true">→</span><div><svg class="concept-icon" width="48" height="48" viewBox="0 0 40 40" fill="none" stroke="#b06000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="8"/><circle cx="20" cy="20" r="2"/></svg><span>クエリごとに正規化</span></div></div></section>
-
-<section class="slide">
-  <div class="h">ホスト側 Residual MLP（<code>text_mapper.npz</code>）</div>
-  <div class="hsub">Modality Gap と int4 PTQ の歪みをホスト側で補正し、FPGA / MCU 無変更のままゼロショット精度を回復します。</div>
-  <div class="split" style="grid-template-columns: 520px 1fr; gap:40px; margin-top:24px; align-items:start;">
-    <div>
-      <div class="codecard" style="margin-top:0;">
-<pre><span class="cm">// Zero-init Residual MLP (512-&gt;1024-&gt;512, 4.21 MB)</span>
-<span class="fn">t_map</span> = normalize(t + FC2(GELU(FC1(LN(t)))))</pre>
-      </div>
-      <div class="body" style="margin-top:20px; font-size:17px;">
-        <p><b>学習：</b><b>COCO <code>train2017</code> 全 118,287 組</b>の <code>(caption, int4学生画像)</code> で InfoNCE＋cosine 学習、全 5,000 枚 <code>val2017</code> で早期終了（ep 6 最良）。</p>
-        <p><b>ハードウェア変更ゼロ：</b>Pure NumPy <code>text_mapper.npz</code>（PyTorch 誤差 <code>5.96e-8</code>）として <code>host/demo.py</code> が CRC 検証付きで自動ロード。</p>
-        <p class="mut">int4 QAT（COCO 過学習で <code>home</code> AUC が 0.441 に低下）と対照的に、未見リトリーバルと状態対比を同時に改善します。</p>
-      </div>
-    </div>
-    <div><div class="svg-stage" style="margin-top:0;">
-  <svg viewBox="0 0 560 315" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="6" y="20" font-size="13.5" font-weight="700" fill="#202124">未見ベンチマークでのゼロショット精度回復（int4 FPGA 学生そのまま）</text>
-    <!-- Legend -->
-    <rect x="6" y="34" width="14" height="12" rx="2" fill="#bdc1c6"/>
-    <text x="26" y="45" font-size="12" fill="#5f6368">素のテキスト</text>
-    <rect x="120" y="34" width="14" height="12" rx="2" fill="#188038"/>
-    <text x="140" y="45" font-size="12" font-weight="600" fill="#137333">Residual MLP（4.2 MB・FPGA 変更ゼロ）</text>
-
-    <!-- Metric 1: val2017 Top-1 (scale 100% -> 340px, here zoom 0..30% for retrieval? Better: normalized horizontal bars per metric with exact labels) -->
-    <!-- Group 1: COCO val2017 5k Top-1 (5.00% -> 8.64%, max=12%) -->
-    <text x="6" y="82" font-size="13" font-weight="600" fill="#202124">COCO val2017 5k Top-1</text>
-    <rect x="185" y="68" width="108" height="13" rx="3" fill="#bdc1c6"/>
-    <text x="300" y="79" font-size="12" fill="#5f6368">5.00%</text>
-    <rect x="185" y="84" width="187" height="15" rx="3" fill="#188038"/>
-    <text x="380" y="96" font-size="12.5" font-weight="700" fill="#137333">8.64%  (+73% rel)</text>
-
-    <!-- Group 2: COCO val2017 5k Top-5 (16.44% -> 25.54%) -->
-    <text x="6" y="138" font-size="13" font-weight="600" fill="#202124">COCO val2017 5k Top-5</text>
-    <rect x="185" y="124" width="142" height="13" rx="3" fill="#bdc1c6"/>
-    <text x="334" y="135" font-size="12" fill="#5f6368">16.44%</text>
-    <rect x="185" y="140" width="221" height="15" rx="3" fill="#188038"/>
-    <text x="414" y="152" font-size="12.5" font-weight="700" fill="#137333">25.54%  (+55% rel)</text>
-
-    <!-- Group 3: COCO val2017 5k MRR (0.116 -> 0.176) -->
-    <text x="6" y="194" font-size="13" font-weight="600" fill="#202124">COCO val2017 5k MRR</text>
-    <rect x="185" y="180" width="145" height="13" rx="3" fill="#bdc1c6"/>
-    <text x="337" y="191" font-size="12" fill="#5f6368">0.116</text>
-    <rect x="185" y="196" width="220" height="15" rx="3" fill="#188038"/>
-    <text x="413" y="208" font-size="12.5" font-weight="700" fill="#137333">0.176  (+52% rel)</text>
-
-    <!-- Group 4: Synthetic short/home AUC (0.560 -> 0.718) -->
-    <text x="6" y="250" font-size="13" font-weight="600" fill="#202124">Synth short/home AUC</text>
-    <rect x="185" y="236" width="186" height="13" rx="3" fill="#bdc1c6"/>
-    <text x="378" y="247" font-size="12" fill="#5f6368">0.560</text>
-    <rect x="185" y="252" width="239" height="15" rx="3" fill="#1a73e8"/>
-    <text x="432" y="264" font-size="12.5" font-weight="700" fill="#174ea6">0.718  (+0.159)</text>
-
-    <!-- Group 5: Synthetic long/cross AUC (0.648 -> 0.672) -->
-    <text x="6" y="298" font-size="13" font-weight="600" fill="#202124">Synth long/cross AUC</text>
-    <rect x="185" y="284" width="216" height="12" rx="3" fill="#bdc1c6"/>
-    <text x="408" y="294" font-size="12" fill="#5f6368">0.648</text>
-    <rect x="185" y="298" width="224" height="13" rx="3" fill="#1a73e8"/>
-    <text x="416" y="309" font-size="12.5" font-weight="700" fill="#174ea6">0.672  (+0.024)</text>
-  </svg>
-</div></div>
-  </div>
-</section>
-
-<section class="slide">
-  <div class="h">1 パス Gemini VLM キャリブレーション（<code>--calibrate</code>）</div>
-  <div class="hsub">状態 A・状態 B・空シーンを 1 回ずつ見せるだけ — Gemini VLM＋Gram-Schmidt で FW 無改造のまま <code>Q_GATE</code> + 2×<code>Q_CLASS</code> を生成。</div>
-  <div class="split" style="grid-template-columns: 1fr 540px; gap:40px; margin-top:24px; align-items:start;">
-    <div>
-      <div class="body" style="margin-top:0; font-size:17px;">
-        <p><b>1. 1 パス撮影：</b>各状態 3 組の 128×128 画像（<code>'P'</code>）＋ FPGA 埋め込み（<code>'V'</code>）と空シーンを取得。</p>
-        <p><b>2. Gemini VLM 解析：</b>最良フレームを選定し、A/B 独立の前景視覚記述と共通ノイズ（手・壁・影）を抽出。</p>
-        <p><b>3. 直交射影：</b>ノイズと <code>[ve_bar, mid_shift]</code> を消去し、<code>cos(empty, q)=0</code> かつ <code>z[A]-z[B]=0</code> を中央化。</p>
-      </div>
-      <table class="gt tight" style="margin-top:16px;">
-        <thead><tr><th>Forgix 実機テスト（2026-12-31）</th><th>margin 中央値</th><th>LED（物体 / 空）</th></tr></thead>
-        <tbody>
-          <tr class="hl"><td>白い開 / 閉ノート</td><td class="ok">12.60 / 11.86</td><td>b1.00 / 消灯</td></tr>
-          <tr class="hl"><td>水入り / 空グラス（791 fr）</td><td class="ok">4.53 / 4.95</td><td>b1.00 / b0.00</td></tr>
-          <tr><td>キューブ、タオル（両順）、チョキ/パー</td><td class="ok">全ペア良好</td><td>b1.00 / 消灯</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div><div class="svg-stage" style="margin-top:0;">
-  <svg viewBox="0 0 520 290" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="8" y="20" font-size="13" font-weight="700" fill="#202124">2 軸分離の幾何構造（[ve_bar, mid_shift] 直交消去後）</text>
-    <!-- Regions -->
-    <rect x="44" y="38" width="216" height="122" fill="#fce8e6" opacity="0.45"/>
-    <rect x="260" y="38" width="230" height="122" fill="#e6f4ea" opacity="0.45"/>
-    <rect x="44" y="160" width="446" height="90" fill="#f1f3f4" opacity="0.7"/>
-    <!-- Axes -->
-    <line x1="260" y1="34" x2="260" y2="255" stroke="#5f6368" stroke-width="1.6" stroke-dasharray="5 4"/>
-    <line x1="44" y1="160" x2="490" y2="160" stroke="#1a73e8" stroke-width="2" stroke-dasharray="6 4"/>
-    <text x="486" y="153" text-anchor="end" font-size="11.5" font-weight="600" fill="#1a73e8">gate_thr（3.5〜5.5σ）</text>
-    <text x="50" y="52" font-size="11.5" font-weight="600" fill="#5f6368">Q_GATE（存在判定） ↑</text>
-    <text x="260" y="276" text-anchor="middle" font-size="12" fill="#5f6368">Q_CLASS_A − Q_CLASS_B（ゼロ中央化）</text>
-    <!-- State A cluster -->
-    <circle cx="145" cy="92" r="24" fill="#d93025" opacity="0.16"/>
-    <circle cx="145" cy="92" r="7" fill="#d93025"/>
-    <text x="145" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c5221f">状態 A（b=1.00 赤）</text>
-    <!-- State B cluster -->
-    <circle cx="375" cy="92" r="24" fill="#188038" opacity="0.16"/>
-    <circle cx="375" cy="92" r="7" fill="#188038"/>
-    <text x="375" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#137333">状態 B（b=1.00 緑）</text>
-    <!-- Empty cluster -->
-    <circle cx="260" cy="212" r="18" fill="#5f6368" opacity="0.18"/>
-    <circle cx="260" cy="212" r="6.5" fill="#5f6368"/>
-    <text x="260" y="244" text-anchor="middle" font-size="12" font-weight="600" fill="#3c4043">空の部屋（b=0.00 消灯）</text>
-  </svg>
-</div></div>
-  </div>
-</section>
-
-<section class="slide">
-  <div class="h">デモの操作手順</div>
-  <div class="split" style="grid-template-columns: 600px 1fr; margin-top: 42px;">
-    <div>
-      <div class="dgbox">
-        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="30" height="23" rx="2"/><path d="M2 34h36l-3-5H5zM12 13h16M12 19h10"/></svg>ノートPC <small>host/demo.py &amp; host/spot.py</small></div>
-        <div class="dgd"><b>教師テキストエンコーダ＋ホスト側 Residual MLP</b>（<code>text_mapper.npz</code>）でクエリを int4 学生の 512 次元空間へ写像。<code>--calibrate</code> では Gemini VLM による 1 パス補正で <code>Q_GATE</code>＋<code>Q_CLASS</code> を生成します。</div>
-      </div>
-      <div class="dgarr">
-        <span class="dn">▼ 補正済み 512 次元ベクトル</span><span class="md">USBシリアル</span><span class="up">スコア・判定・'P'/'V' ▲</span>
-      </div>
-      <div class="dgbox">
-        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3"/><path d="M15 2v7m10-7v7M15 31v7m10-7v7M2 15h7m-7 10h7m22-10h7m-7 10h7"/><rect x="15" y="15" width="10" height="10"/></svg>Forgixボード <small>RP2354A + Trion T8</small></div>
-        <div class="dgd">カメラの 128×128 画像から MCU と FPGA が 512 次元 int4 埋め込みを計算（約 3 fps）。クエリベクトルと比較して RGB LED に結果を表示します。</div>
-      </div>
-      <div class="codecard" style="margin-top:22px; padding:18px 22px;">
-<pre><span class="cm"># ホスト側 Residual MLP（自動ロード）でゼロショット判定</span>
-uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
-
-<span class="cm"># 1 パス Gemini VLM + MLP キャリブレーション（FW無改造）</span>
-./artifacts/demo-gemma-neon/run.sh --calibrate --no-smooth \
-    <span class="fn">"opened book" "closed book"</span></pre>
-      </div>
-    </div>
-    <div class="body" style="margin-top:4px;">
-      <p><b>LED：</b>色と明るさの意味は動作モードによって異なります。登録後は参照との比較で判定します。未登録モードは後半で説明します。</p>
-      <p><b>コンソール：</b>各フレームのコサイン類似度、部屋を基準にしたzスコア、選択したクエリ、処理時間を表示します。</p>
-      <p class="mut"><b>クエリの変更：</b>モデルを書き換えずにテキストベクトルを更新できます。背景の補正値もリセットするため、空のシーンから始めます。</p>
-      <p class="mut"><b>評価：</b>正解のシーンを記録した試験で正解率を測ります。LEDが変化するだけでは、判定の正しさは分かりません。</p>
-    </div>
-  </div></section>
-
-<section class="slide">
-  <div class="h">Opus vs Gemini 4 Neon：RTL・MCU コード比較</div>
-  <div class="hsub">既存の Opus 実装（<code>rtl/</code>, <code>firmware/</code>）と Gemini 4 Neon のクリーンルーム実装（<code>rtl/neon/</code>, <code>firmware/neon/</code>）の比較。</div>
-  <table class="gt tight" style="margin-top:18px; font-size:15px;">
-    <thead>
-      <tr>
-        <th style="width:280px;">比較項目</th>
-        <th class="r">既存（Opus）</th>
-        <th class="r">Gemini 4 Neon</th>
-        <th style="width:270px;">所見</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td>FPGA RTL（Verilog 5ファイル）</td><td class="r">3,671 行</td><td class="r"><b>1,930 行</b></td><td>-47%（実験用パラメータなし）</td></tr>
-      <tr><td>MCU コア（C 5ファイル）</td><td class="r">1,777 行</td><td class="r"><b>1,360 行</b></td><td>-23%（<code>-Werror</code> 警告0）</td></tr>
-      <tr><td>Bit-exact 検証</td><td class="r">19,072 語 / 2,048 f</td><td class="r"><b>19,072 語 / 2,048 f</b></td><td><code>KPACK=1</code> 同一 882,252 cycles</td></tr>
-      <tr><td>T8F49C2 <code>gemm_top</code> (NARROW)</td><td class="r">6,265 LE · 56.65 MHz</td><td class="r">6,280 LE · <b>57.11 MHz</b></td><td>+0.45 MHz · 21 RAM · 8 MULT</td></tr>
-      <tr><td>T8F49C2 <code>gemm_top_wide</code> (WIDE)</td><td class="r">6,232 LE · 52.87 MHz</td><td class="r">6,241 LE · <b>54.29 MHz</b></td><td>+1.42 MHz · 21 RAM · 8 MULT</td></tr>
-      <tr><td>RP2350 UF2（Gemma export）</td><td class="r">2,235,392 B</td><td class="r"><b>2,231,296 B</b></td><td>-4.1 KB、同一ワイヤプロトコル</td></tr>
-      <tr><td>実機検証（320/160 MHz）</td><td class="r">265 / 293 ms (WIDE)</td><td class="r"><b>321 / 348 ms (NARROW)</b></td><td><b>512/512一致</b> · MCU比8.86倍 · 16/16正常</td></tr>
-    </tbody>
-  </table>
-  <ul class="dots" style="margin-top:18px; font-size:16px;">
-    <li><b>行数の差の背景:</b> Opus 版は M6〜M16 の実機立ち上げを通じて段階的に発展したため、詳細な設計メモや検証用パラメータ（<code>DPIPE</code>, <code>APACK</code>）を含む。Neon 版は確定仕様・テストベンチに対してクリーンルームで一括生成した。</li>
-    <li><b>検証ステータス:</b> Opus 版は Config C WIDE で実機検証済み（265 ms encode / 293 ms frame）。Neon 版もフルデータ EmbeddingGemma 2 生徒で Config A NARROW 実機検証を完了（320 MHz sys / 160 MHz link で <b>512/512 float bit-exact 一致</b>、<b>321 ms encode / 348 ms frame</b>、16/16 正常フレーム、MCU 単体比 8.86 倍高速）。</li>
-  </ul>
-</section>
-
-<section class="slide">
-  <div class="h">ML ソフトウェアエンジニアへの持ち帰りポイント</div>
-  <div class="hsub">カスタムエッジ AI チップを作るのに、もはや 10 年のハードウェア経験は必須ではありません。</div>
-  <div class="cols c3" style="margin-top:42px;">
-    <div>
-      <div class="lbl" style="color:var(--blue-bright);">1. 50 ドル専用 LSI が 400 ドル機に勝つ</div>
-      <p>1.4M int4 学生を載せた <b>約 50 ドルの FPGA+MCU ボード</b>は 265〜321 ms/枚（約 3 fps）で動作。この用途では Raspberry Pi 5（1,761 ms）や Jetson Orin Nano（485 ms）を上回り、完全オフラインで動きます。</p>
+      <div class="lbl" style="color:var(--green);">2. 単なるオフロードではなく協調最適化</div>
+      <p>最初の FPGA オフロードは 1.6 倍止まり。<b>15 KB タイリング・DMA+CRC・デュアルコア並列・int4 転送・FPGA 内再量子化・並列タップ</b>の積み上げで 3,359 ms → <b>265〜321 ms</b>（RPi 5・Jetson 超え）を達成。</p>
     </div>
     <div>
-      <div class="lbl" style="color:var(--green);">2. int4 の劣化はホスト側 ML で直す</div>
-      <p>int4 PTQ や Modality Gap による劣化は、<b>4.2 MB のホスト側 Residual MLP</b> でハード無改造のまま未見 COCO MRR <b>+52%</b>・<code>short/home</code> AUC <b>+0.159</b> 改善。極低コントラストは <b>1 パス VLM 補正</b>で解決します。</p>
-    </div>
-    <div>
-      <div class="lbl" style="color:var(--red);">3. Agentic EDA が壁を下げる</div>
-      <p>シミュレーション＋bit-exact 検証ループがあれば、<b>Gemini 4 Neon</b> が Verilog RTL 5 ファイル（-47% LOC）と MCU FW（-23% LOC）をゼロからクリーンに生成できます。</p>
+      <div class="lbl" style="color:var(--red);">3. Agentic EDA が専用シリコンを身近にした</div>
+      <p>シミュレーション＋<b>512/512 bit-exact 検証</b>ループがあれば、<b>Gemini 4 Neon</b> がクリーンルーム Verilog RTL（-47% LOC）と MCU FW（-23% LOC）を自律生成でき、ML エンジニアでも専用 LSI を作れる時代になりました。</p>
     </div>
   </div>
-  <div class="vnote"><b>捉え方：</b>小型 FPGA を「蒸留モデルの専用空間アクセラレータ」として扱い、意味理解・空間写像・キャリブレーションはホスト ML＋クラウド VLM に任せる分業が鍵です。</div>
+  <div class="vnote"><b>実践の定石：</b>まず MCU 単体で黄金参照実装を作り、matmul ボトルネックを計測し、Agentic EDA ＋ bit-exact テストで 50 ドル専用チップへ昇華させる。</div>
 </section>
 
 <section class="slide">
@@ -1304,7 +1242,7 @@ uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
 
 </div><!-- /frame -->
 
-<div id="hud">1 / 28</div>
+<div id="hud">1 / 24</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> ページ送り &nbsp; <kbd>f</kbd> 全画面</div>
 
 <script>
