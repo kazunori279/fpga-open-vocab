@@ -47,8 +47,12 @@ jobs:
           mkdir -p _site/slides/assets _site/docs/img
           cp slides/index.html    _site/slides/
           cp slides/index.ja.html _site/slides/
+          cp slides/ml-engineers.html    _site/slides/
+          cp slides/ml-engineers.ja.html _site/slides/
           cp docs/img/wire.svg    _site/docs/img/
-          cp slides/assets/forgix-board.png slides/assets/arducam-mega-3mp.jpg _site/slides/assets/
+          cp slides/assets/forgix-board.png slides/assets/arducam-mega-3mp.jpg \
+             slides/assets/levorg.jpg slides/assets/digico.jpg \
+             slides/assets/f35.jpg slides/assets/ul3524.png _site/slides/assets/
           cat > _site/index.html <<'HTML'
           <!doctype html>
           <meta charset="utf-8">

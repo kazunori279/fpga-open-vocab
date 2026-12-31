@@ -23,6 +23,16 @@ on every push to `main`:
 - <https://kazunori279.github.io/fpga-open-vocab/slides/>
 - <https://kazunori279.github.io/fpga-open-vocab/slides/index.ja.html>
 
+A companion 28-slide deck tailored for **software engineers with basic ML
+expertise and no FPGA background** — framed around building a dedicated
+Multimodal Decision Chip with Gemini 4 Neon and EmbeddingGemma 2, reusing the
+FPGA 101 intro slides from `xls32-fpga-synth` and covering the host-side
+Residual MLP (`text_mapper.npz`) + 1-pass Gemini VLM calibration — is also
+published alongside the main deck:
+
+- [`ml-engineers.html`](ml-engineers.html) — <https://kazunori279.github.io/fpga-open-vocab/slides/ml-engineers.html>
+- [`ml-engineers.ja.html`](ml-engineers.ja.html) — <https://kazunori279.github.io/fpga-open-vocab/slides/ml-engineers.ja.html>
+
 The deck detects the browser’s primary language on entry: Japanese (`ja` or
 `ja-*`) opens the Japanese deck; other languages open the English deck. Both
 entry files apply the same rule and preserve the query string and slide number.

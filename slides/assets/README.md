@@ -8,6 +8,10 @@ The images remain unchanged and retain their original proportions.
 | --- | --- | --- |
 | `forgix-board.png` | [Forgix / Adiuvo](https://forgix.tech/) | [Forgix board with coin](https://forgix.tech/wp-content/uploads/2026/08/Forgix-board-coin-002.png) |
 | `arducam-mega-3mp.jpg` | [Arducam Mega 3MP SPI / Switch Science](https://www.switch-science.com/products/8941) | [B0400 product image](https://www.switch-science.com/cdn/shop/files/9ac4bcf2-b391-46cd-9605-8cb918c57626_700x700.jpg?v=1725605166) |
+| `levorg.jpg` | Tokumeigakarinoaoshima, Wikimedia Commons (CC BY-SA 4.0), reused from `xls32-fpga-synth` | Subaru Levorg (EyeSight ADAS) |
+| `digico.jpg` | The Blackbird Academy, Wikimedia Commons (CC BY-SA 2.0), reused from `xls32-fpga-synth` | DiGiCo SD5 digital mixing console |
+| `f35.jpg` | U.S. Air Force / SSgt. K. Slivinske (public domain), reused from `xls32-fpga-synth` | F-35 Lightning II variants in flight |
+| `ul3524.png` | © Advanced Micro Devices, Inc., amd.com, reused from `xls32-fpga-synth` | AMD Alveo UL3524 accelerator card |
 
 The product images belong to their respective owners and are not covered by
 this repository's Apache-2.0 license.
