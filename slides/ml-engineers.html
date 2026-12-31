@@ -331,13 +331,26 @@
   .column-concepts > div { flex-direction:column; text-align:center; gap:5px; font-size:14px; }
   .column-concepts .concept-icon { width:34px; height:34px; }
 
-  /* Visual polish additions for ML-engineer deck */
+  /* Visual polish & enlarged readable typography for ML-engineer deck */
   .svg-stage { background: #fff; border: 1px solid #e8eaed; border-radius: 12px; padding: 14px 18px; }
   .svg-stage svg { width: 100%; height: auto; display: block; }
   .cutout-stage { background: #fff; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .cutout-stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .num-tab { font-variant-numeric: tabular-nums; }
   video.demo-mp4 { width: 100%; max-height: 440px; border-radius: 12px; background: #0f172a; box-shadow: 0 8px 28px rgba(0,0,0,0.12); display: block; }
+  .hsub { font-size: 21.5px; line-height: 1.45; }
+  .body { font-size: 22px; line-height: 1.55; }
+  .split .body { font-size: 20.5px; line-height: 1.55; }
+  .cols p { font-size: 20px; line-height: 1.55; }
+  .cols p.small { font-size: 18px; }
+  .vnote { font-size: 19.5px; line-height: 1.5; }
+  .imgcap { font-size: 16.5px; line-height: 1.5; }
+  table.gt { font-size: 18.5px; }
+  table.gt.tight { font-size: 17.5px; }
+  .rows ul.dots li { font-size: 21px; }
+  .rows.tight ul.dots li { font-size: 19.5px; }
+  .codecard pre { font-size: 16.5px; line-height: 1.55; }
+  .divider .kick { font-size: 24px; }
 </style>
 </head>
 <body>
@@ -347,10 +360,9 @@
 <section class="slide title">
   <div style="display:grid; grid-template-columns: 1.12fr 0.88fr; gap:40px; align-items:center; height:100%;">
     <div>
-      <div class="eyebrow">Dedicated LSI Design for ML Software Engineers · No FPGA Background Needed</div>
-      <h1 style="font-size:48px; line-height:1.12;">Build your own Multimodal<br>Decision Chip with<br>Gemini 4 Neon &amp; EmbeddingGemma 2</h1>
-      <div class="sub" style="margin-top:20px; font-size:19px;">How a 740M multimodal model distills into a 1.4M int4 model, and how Agentic EDA turns a 3.4-second MCU baseline into a 265–321 ms custom FPGA chip on a ~$50 board.</div>
-      <div class="byline" style="margin-top:26px;">Kaz Sato · <a href="https://github.com/kazunori279/fpga-open-vocab" style="color:var(--blue-bright);text-decoration:none;">github.com/kazunori279/fpga-open-vocab</a> · Apache 2.0</div>
+      <h1 style="font-size:50px; line-height:1.12;">Build your own Multimodal<br>Decision Chip with<br>Gemini 4 Neon &amp; EmbeddingGemma 2</h1>
+      <div class="sub" style="margin-top:22px; font-size:21px;">How a 740M multimodal model distills into a 1.4M int4 model, and how Agentic EDA turns a 3.4-second MCU baseline into a 304 ms custom FPGA chip on a ~$50 board.</div>
+      <div class="byline" style="margin-top:28px;">Kaz Sato · <a href="https://github.com/kazunori279/fpga-open-vocab" style="color:var(--blue-bright);text-decoration:none;">github.com/kazunori279/fpga-open-vocab</a> · Apache 2.0</div>
     </div>
     <div class="cutout-stage" style="height:450px;">
       <img src="assets/hero-newyorker.jpg" alt="New Yorker-style editorial cartoon of an LSI microchip robot pointing at 'water glass' on an easel while looking at a glass of water">
@@ -359,32 +371,25 @@
 </section>
 
 <section class="slide">
-  <div class="h">About me</div>
-  <div class="me">
-    <img class="avatar" src="assets/me.jpg" alt="Kazunori Sato"
-         onerror="this.onerror=null;this.style.visibility='hidden';">
-    <div>
-      <div class="mname">Kazunori Sato</div>
-      <div class="mhandle"><a href="https://x.com/kazunori_279" target="_blank" rel="noopener">@kazunori_279</a>
-      &nbsp;·&nbsp; Tokyo, Japan</div>
-      <div class="mrole">Developer Advocate, Cloud AI — Google</div>
-      <ul class="dots">
-        <li>Talks, demos and sample code about AI development</li>
-        <li><b>fpga-open-vocab</b> is a personal project for image recognition on an MCU and FPGA, without cloud inference</li>
-        <li>FPGA audio synthesizer project: <code>github.com/kazunori279/xls32-fpga-synth</code></li>
-      </ul>
-      <div class="mdis">The opinions expressed here are my own, not those of my employer.</div>
-    </div>
-  </div></section>
+  <div class="agenda">
+    <div class="h-big">Agenda</div>
+    <ol>
+      <li><span class="num">01</span><span class="txt">Demo &amp; Overview — What is a Multimodal Decision Chip?</span><span class="min">5 min</span></li>
+      <li><span class="num">02</span><span class="txt">How the Model Works &amp; Distillation (740M → 780 KB)</span><span class="min">10 min</span></li>
+      <li><span class="num">03</span><span class="txt">Designing the Custom Chip — MCU, Bottleneck, FPGA &amp; Agentic EDA</span><span class="min">15 min</span></li>
+      <li><span class="num">04</span><span class="txt">Key Takeaways &amp; Open-Source Resources</span><span class="min">5 min</span></li>
+    </ol>
+  </div>
+</section>
 
 <section class="slide">
-  <div class="h">Live demo: 5 object pairs on a ~$50 board</div>
-  <div class="hsub">Real-time on-device vision (~3 fps, offline) — change text queries anytime with zero model retraining.</div>
+  <div class="h">Demo: Multimodal Decision Chip in Action</div>
+  <div class="hsub">Fully offline on a $50 FPGA board · Distilled from EmbeddingGemma 2 · LSI designed with Gemini 4 Neon.</div>
   <div style="margin-top:22px; display:grid; grid-template-columns: 780px 1fr; gap:36px; align-items:center;">
     <div>
       <video class="demo-mp4" controls playsinline muted preload="metadata" src="assets/forgix-neon-5pairs-demo.mp4"></video>
     </div>
-    <div class="body" style="margin-top:0; font-size:17.5px;">
+    <div class="body" style="margin-top:0; font-size:19.5px;">
       <p><b>Five live pairs in 60 seconds:</b></p>
       <ul class="dots" style="margin-top:10px;">
         <li><b>1. Book:</b> <code>"closed book"</code> vs <code>"opened book"</code></li>
@@ -399,227 +404,239 @@
 </section>
 
 <section class="slide">
-  <div class="h">System overview: the right model at each tier</div>
-  <div class="hsub">Cloud for Agentic EDA &amp; 1-pass calibration, laptop for text encoding, and a ~$50 dedicated LSI board for continuous offline vision.</div>
-  <div class="svg-stage" style="margin-top:22px;">
-  <svg viewBox="0 0 1120 264" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <rect x="14" y="18" width="320" height="218" rx="14" fill="#f8fafd" stroke="#1a73e8" stroke-width="2"/>
-    <rect x="14" y="18" width="320" height="44" rx="14" fill="#e8f0fe"/>
-    <rect x="14" y="46" width="320" height="16" fill="#e8f0fe"/>
-    <text x="34" y="46" font-size="17" font-weight="700" fill="#174ea6">Cloud · Gemini 4 Neon</text>
-    <text x="34" y="92" font-size="14" font-weight="600" fill="#1a73e8">Build time & 1-pass calibration</text>
-    <text x="34" y="124" font-size="14.5" fill="#3c4043">Agentic EDA (RTL + FW) · VLM scene diff</text>
-    <g transform="translate(34,150)" stroke="#1a73e8" stroke-width="1.8" fill="#fff">
-      <rect x="0" y="0" width="90" height="58" rx="8"/>
-      <text x="45" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6" stroke="none">RTL + C</text>
-      <text x="45" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">1,930 LOC</text>
-      <rect x="104" y="0" width="108" height="58" rx="8"/>
-      <text x="158" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6" stroke="none">VLM Diff</text>
-      <text x="158" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">Best frame</text>
-    </g>
-
-    <line x1="336" y1="126" x2="394" y2="126" stroke="#1a73e8" stroke-width="2.5"/>
-    <polygon points="394,120 406,126 394,132" fill="#1a73e8"/>
-    <text x="370" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">RTL + FW</text>
-
-    <rect x="408" y="18" width="320" height="218" rx="14" fill="#f8fafd" stroke="#5f6368" stroke-width="2"/>
-    <rect x="408" y="18" width="320" height="44" rx="14" fill="#f1f3f4"/>
-    <rect x="408" y="46" width="320" height="16" fill="#f1f3f4"/>
-    <text x="428" y="46" font-size="16.5" font-weight="700" fill="#202124">Laptop · EmbeddingGemma 2 + MLP</text>
-    <text x="428" y="92" font-size="14" font-weight="600" fill="#5f6368">Once per query change (<1 s)</text>
-    <text x="428" y="124" font-size="14.5" fill="#3c4043">740M text encoder + 4.2 MB Residual MLP</text>
-    <g transform="translate(428,150)" stroke="#5f6368" stroke-width="1.6" fill="#fff">
-      <rect x="0" y="0" width="128" height="58" rx="8"/>
-      <text x="64" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#202124" stroke="none">Text → 512-d</text>
-      <text x="64" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">MRL native</text>
-      <rect x="142" y="0" width="136" height="58" rx="8" stroke="#188038" fill="#e6f4ea"/>
-      <text x="210" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#137333" stroke="none">Residual MLP</text>
-      <text x="210" y="44" text-anchor="middle" font-size="11" fill="#137333" stroke="none">MRR +52%</text>
-    </g>
-
-    <line x1="730" y1="126" x2="788" y2="126" stroke="#188038" stroke-width="2.5"/>
-    <polygon points="788,120 800,126 788,132" fill="#188038"/>
-    <text x="764" y="110" text-anchor="middle" font-size="11.5" font-weight="600" fill="#188038">USB 512-d</text>
-
-    <rect x="802" y="18" width="304" height="218" rx="14" fill="#f3fbf5" stroke="#188038" stroke-width="2.4"/>
-    <rect x="802" y="18" width="304" height="44" rx="14" fill="#ceead6"/>
-    <rect x="802" y="46" width="304" height="16" fill="#ceead6"/>
-    <text x="820" y="46" font-size="16" font-weight="700" fill="#137333">$50 Edge LSI · RP2354A + Trion T8</text>
-    <text x="820" y="92" font-size="14" font-weight="600" fill="#188038">Every frame (~3 fps, offline)</text>
-    <text x="820" y="124" font-size="14" fill="#3c4043">1.4M int4 CNN (780 KB) · 16 MACs/clk → LED</text>
-    <g transform="translate(820,150)" stroke="#188038" stroke-width="1.6" fill="#fff">
-      <rect x="0" y="0" width="124" height="58" rx="8"/>
-      <text x="62" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#137333" stroke="none">Trion T8 FPGA</text>
-      <text x="62" y="44" text-anchor="middle" font-size="11" fill="#5f6368" stroke="none">265–321 ms</text>
-      <rect x="138" y="0" width="128" height="58" rx="8" fill="#188038"/>
-      <text x="202" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" stroke="none">RGB LED</text>
-      <text x="202" y="44" text-anchor="middle" font-size="11" fill="#e6f4ea" stroke="none">Offline · $50</text>
-    </g>
-  </svg>
-</div>
-  <div class="body" style="margin-top:24px; max-width:1120px; font-size:18.5px;">
-    <p><b>What the chip answers ~3.5×/sec:</b> <i>"Which of these text descriptions matches what the camera sees right now—or is nothing there?"</i></p>
+  <div class="h">What is Multimodal Decision Chip?</div>
+  <div class="hsub">Combine frontier open-vocabulary intelligence with the cost, 304 ms latency, and simplicity of dedicated FPGA silicon.</div>
+  <div class="cols c3" style="margin-top:20px; gap:24px;">
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:12px; padding:14px 18px;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#e8f0fe"/>
+          <path d="M9 11h18l-6 8v6l-6 2v-8L9 11z" stroke="#1a73e8" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="18" cy="8.5" r="1.5" fill="#1a73e8"/>
+        </svg>
+        <div class="lbl" style="color:var(--blue-bright); margin:0; font-size:16.5px; line-height:1.25;">Multimodal Decision model distilled from EmbeddingGemma 2</div>
+      </div>
+      <p style="font-size:16.5px; line-height:1.45; margin:0;">740M model distilled into a <b>1.4M int4 model (780 KB)</b>. Define visual states in plain text with zero retraining.</p>
+    </div>
+    <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:12px; padding:14px 18px;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#ceead6"/>
+          <circle cx="18" cy="19" r="9" stroke="#188038" stroke-width="2"/>
+          <path d="M18 19l4-4M15 8h6M18 10v2" stroke="#188038" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="lbl" style="color:var(--green); margin:0; font-size:16.5px; line-height:1.25;">$50 offline edge · 304 ms short latency</div>
+      </div>
+      <p style="font-size:16.5px; line-height:1.45; margin:0;">Runs locally on a coin-sized board at <b>304 ms/frame (~3.3 fps)</b>: <b>no internet connection required</b>, zero cloud API fees, no $400 GPU kit or Linux.</p>
+    </div>
+    <div style="background:#fef7f6; border:1px solid #fad2cf; border-radius:12px; padding:14px 18px;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#fce8e6"/>
+          <rect x="12" y="12" width="12" height="12" rx="2" stroke="#d93025" stroke-width="2"/>
+          <path d="M15 8v4M21 8v4M15 24v4M21 24v4M8 15h4M8 21h4M24 15h4M24 21h4" stroke="#d93025" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="lbl" style="color:var(--red); margin:0; font-size:16.5px; line-height:1.25;">Agentic EDA with Gemini 4 Neon: AI-coded FPGA &amp; FW</div>
+      </div>
+      <p style="font-size:16.5px; line-height:1.45; margin:0;"><b>Agentic EDA</b> (Gemini 4 Neon) writes the custom <b>FPGA Verilog RTL</b> and MCU firmware—turning months into rapid iteration.</p>
+    </div>
+  </div>
+  <div style="margin-top:18px; border-top:1px solid #e8eaed; padding-top:14px;">
+    <div style="font-size:18px; font-weight:700; color:#202124; margin-bottom:10px;">Not object detection with fixed labels; it’s LLM-level text semantic decision</div>
+    <div class="cols c3" style="margin-top:0; gap:24px;">
+      <div style="text-align:center;">
+        <img src="assets/usecase-tidy.jpg" alt="Tidy vs messy table illustration" style="width:100%; height:128px; object-fit:contain; display:block; margin:0 auto 6px;">
+        <div style="font-weight:700; font-size:17px; color:#202124;">Tidy vs. Messy Context</div>
+        <div style="font-size:15.5px; color:#5f6368; line-height:1.4; margin-top:3px;"><i>"Is the room or desk neat, or left crumpled and messy?"</i> — holistic scene judgment.</div>
+      </div>
+      <div style="text-align:center;">
+        <img src="assets/usecase-liquid.jpg" alt="Clear water glass and lab flask illustration" style="width:100%; height:128px; object-fit:contain; display:block; margin:0 auto 6px;">
+        <div style="font-weight:700; font-size:17px; color:#202124;">Subtle Physical States</div>
+        <div style="font-size:15.5px; color:#5f6368; line-height:1.4; margin-top:3px;"><i>"Is the clear glass filled with water or empty?"</i> — catches subtle liquid, open/closed cues.</div>
+      </div>
+      <div style="text-align:center;">
+        <img src="assets/usecase-intent.jpg" alt="Human stop hand gesture in front of microchip illustration" style="width:100%; height:128px; object-fit:contain; display:block; margin:0 auto 6px;">
+        <div style="font-weight:700; font-size:17px; color:#202124;">Human Gesture &amp; Intent</div>
+        <div style="font-size:15.5px; color:#5f6368; line-height:1.4; margin-top:3px;"><i>"Is someone signaling stop, or showing the right gesture?"</i> — intent defined in plain words.</div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="slide">
-  <div class="h">Business benefits: why build a $50 Multimodal Decision Chip?</div>
-  <div class="hsub">Combine frontier open-vocabulary flexibility with the cost, privacy, and latency of dedicated silicon.</div>
-  <div class="cols c3" style="margin-top:36px;">
-    <div>
-      <div class="lbl" style="color:var(--blue-bright);">Zero-retraining adaptability</div>
-      <p>Describe new visual states in plain text—<i>"an empty glass"</i> vs <i>"a glass filled with water"</i>—and deploy in seconds without collecting datasets or retraining a detector.</p>
-    </div>
-    <div>
-      <div class="lbl" style="color:var(--green);">$50 offline &amp; private edge</div>
-      <p>Continuous vision runs locally on a coin-sized board: <b>zero cloud API fees</b>, <b>zero video leaving the room</b>, and no $400 GPU dev kit or Linux driver stack to maintain.</p>
-    </div>
-    <div>
-      <div class="lbl" style="color:var(--red);">AI-coded from model to circuit</div>
-      <p><b>Agentic EDA</b> (Gemini 4 Neon) writes the Verilog RTL and MCU firmware, shrinking custom accelerator development from months of specialist work to rapid software-style iteration.</p>
-    </div>
-  </div>
-  <div class="vnote"><b>Sweet spot:</b> Continuous physical-world status checks (manufacturing trays, retail shelves, lab instruments, smart-home states) where cloud VLMs are too costly or slow and fixed-class CNNs are too rigid.</div>
-</section>
-
-<section class="slide">
-  <div class="h">Hardware &amp; edge board comparison</div>
-  <div class="hsub">For this 1.4M vision encoder, a ~$50 MCU + tiny FPGA board beats $385–$399 edge computers on latency.</div>
-  <div class="split" style="grid-template-columns: 470px 1fr; gap:40px; margin-top:24px;">
-    <div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
-        <div class="imgcard" style="height:195px; padding:10px;"><img src="assets/forgix-board.png" alt="Forgix board" style="width:100%; height:100%; object-fit:contain;"></div>
-        <div class="imgcard" style="height:195px; padding:10px;"><img src="assets/arducam-mega-3mp.jpg" alt="Arducam Mega 3MP SPI" style="width:100%; height:100%; object-fit:contain;"></div>
+  <div class="h">How fast and cheap is it? Compared with RasPi and Jetson Orin Nano boards</div>
+  <div class="hsub">Per-image latency (lower is faster) and board cost for on-device multimodal vision.</div>
+  <div style="margin-top:24px; display:flex; flex-direction:column; gap:16px;">
+    <!-- Row 1: Raspberry Pi 5 -->
+    <div style="display:grid; grid-template-columns: 150px 230px 1fr; gap:20px; align-items:center; background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:12px 18px;">
+      <img src="assets/raspi5.jpg" alt="Raspberry Pi 5" style="width:140px; height:92px; object-fit:contain; display:block; margin:0 auto;">
+      <div>
+        <div style="font-size:19px; font-weight:700; color:#202124;">Raspberry Pi 5</div>
+        <div style="font-size:15.5px; color:#5f6368; margin-top:3px;">16 GB · Arm CPU · Linux</div>
       </div>
-      <div class="imgcap" style="text-align:left; margin-top:14px; line-height:1.55;"><b>Forgix (~US$50):</b> RP2354A dual-core MCU + Efinix Trion T8 FPGA + RGB LED + Arducam Mega 3MP SPI camera. Boots instantly from a 2.2 MB UF2 + 173 KB bitstream.</div>
+      <div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="height:30px; width:440px; background:#dadce0; border-radius:6px; flex-shrink:0;"></div>
+          <div style="font-size:18px; font-weight:700; color:#3c4043; white-space:nowrap;">1,761 ms · $385</div>
+        </div>
+      </div>
     </div>
-    <div>
-      <div class="svg-stage" style="margin-top:0;">
-  <svg viewBox="0 0 600 265" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="4" y="22" font-size="14" font-weight="700" fill="#202124">Per-image latency (ms, lower is faster) & board cost</text>
-    <text x="4" y="64" font-size="13.5" fill="#3c4043">Raspberry Pi 5 (16 GB · CPU)</text>
-    <rect x="4" y="74" width="440" height="28" rx="5" fill="#dadce0"/>
-    <text x="454" y="93" font-size="14" font-weight="700" fill="#3c4043">1,761 ms · $385</text>
-    <text x="4" y="138" font-size="13.5" fill="#3c4043">Jetson Orin Nano Super (GPU)</text>
-    <rect x="4" y="148" width="121" height="28" rx="5" fill="#aecbfa"/>
-    <text x="135" y="167" font-size="14" font-weight="700" fill="#174ea6">485 ms · $399</text>
-    <text x="4" y="212" font-size="14" font-weight="700" fill="#137333">Forgix FPGA+MCU (this demo)</text>
-    <rect x="4" y="222" width="80" height="28" rx="5" fill="#188038"/>
-    <rect x="4" y="222" width="66" height="28" rx="5" fill="#34a853"/>
-    <text x="94" y="241" font-size="14.5" font-weight="700" fill="#137333">265–321 ms · ~$50  (5.5–6.6× faster, 8× cheaper)</text>
-  </svg>
-</div>
-      <div class="body" style="margin-top:16px; font-size:17.5px;">
-        <p><b>265 ms</b> (3-line link) / <b>321 ms</b> (Neon 1-line link) — <b>5.5–6.6× faster</b> than Raspberry Pi 5 and <b>~8× cheaper</b> than Jetson Orin Nano.</p>
+    <!-- Row 2: Jetson Orin Nano Super -->
+    <div style="display:grid; grid-template-columns: 150px 230px 1fr; gap:20px; align-items:center; background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:12px 18px;">
+      <img src="assets/jetson-orin-nano-super.jpg" alt="NVIDIA Jetson Orin Nano Super Developer Kit" style="width:140px; height:92px; object-fit:cover; border-radius:8px; display:block; margin:0 auto;">
+      <div>
+        <div style="font-size:19px; font-weight:700; color:#174ea6;">Jetson Orin Nano Super</div>
+        <div style="font-size:15.5px; color:#5f6368; margin-top:3px;">Ampere GPU · JetPack Linux</div>
+      </div>
+      <div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="height:30px; width:121px; background:#aecbfa; border-radius:6px; flex-shrink:0;"></div>
+          <div style="font-size:18px; font-weight:700; color:#174ea6; white-space:nowrap;">485 ms · $399</div>
+        </div>
+      </div>
+    </div>
+    <!-- Row 3: Forgix FPGA + MCU -->
+    <div style="display:grid; grid-template-columns: 150px 230px 1fr; gap:20px; align-items:center; background:#f3fbf5; border:2px solid #188038; border-radius:12px; padding:12px 18px;">
+      <img src="assets/forgix-board.png" alt="Forgix FPGA + MCU board" style="width:140px; height:92px; object-fit:contain; display:block; margin:0 auto;">
+      <div>
+        <div style="font-size:19.5px; font-weight:700; color:#137333;">Forgix FPGA + MCU</div>
+        <div style="font-size:15.5px; color:#3c4043; margin-top:3px;">RP2354A + Trion T8 · Instant boot</div>
+      </div>
+      <div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="height:30px; width:76px; background:#188038; border-radius:6px; flex-shrink:0;"></div>
+          <div style="font-size:18.5px; font-weight:700; color:#137333;">304 ms · ~$50 <span style="font-weight:600; font-size:16.5px; color:#188038;">(5.8× faster than RPi 5 · ~8× cheaper)</span></div>
+        </div>
       </div>
     </div>
   </div>
+  <div class="vnote" style="margin-top:18px;"><b>Comparison note:</b> Raspberry Pi 5 and Jetson Orin Nano Super run full EmbeddingGemma 2 via LiteRT (<a href="https://huggingface.co/litert-community/embeddinggemma-2-740m-litert-lm" target="_blank" rel="noopener">LiteRT model card ↗</a> · <a href="https://developers.googleblog.com/google-ai-edge-with-embeddinggemma-2/" target="_blank" rel="noopener">Google Developers Blog ↗</a>); Forgix runs our distilled 1.4M int4 model on custom FPGA silicon (<b>304 ms</b>, Neon 3-line WIDE) with instant boot and no Linux stack.</div>
 </section>
 
 <section class="slide divider">
   <div class="num">01</div>
   <div class="name">How the Model Works &amp; Distillation</div>
-  <div class="kick">First, pure ML—no FPGA yet: how open-vocabulary matching works, how we compress 740M down to 780 KB, and how we make it reliable in real rooms.</div>
+  <div class="kick">First, pure ML—no FPGA yet: the rise of System One decision models, how open-vocabulary matching works, and how we compress 740M down to 780 KB.</div>
 </section>
 
 <section class="slide">
-  <div class="h">How open-vocabulary vision works: one shared space</div>
-  <div class="hsub">EmbeddingGemma 2 maps both images and free-form text into the same 512-d Matryoshka (MRL) vector space.</div>
-  <div class="svg-stage" style="margin-top:20px;">
-  <svg viewBox="0 0 1100 290" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <!-- Image path -->
-    <rect x="16" y="26" width="248" height="74" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8"/>
-    <text x="140" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="#174ea6">Camera Image (128×128)</text>
-    <text x="140" y="81" text-anchor="middle" font-size="12.5" fill="#5f6368">Runs every frame (~3 fps, offline)</text>
-    <line x1="266" y1="63" x2="318" y2="63" stroke="#1a73e8" stroke-width="2.2"/>
-    <polygon points="318,57 330,63 318,69" fill="#1a73e8"/>
-    <rect x="332" y="26" width="236" height="74" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
-    <text x="450" y="58" text-anchor="middle" font-size="15.5" font-weight="700" fill="#174ea6">Image Encoder</text>
-    <text x="450" y="80" text-anchor="middle" font-size="12.5" fill="#3c4043">v_img ∈ ℝ⁵¹² (‖v‖ = 1)</text>
+  <div class="h">What are Decision Models?</div>
+  <div class="hsub">Skip slow token-by-token text generation—signal a typed decision in one fast pass with calibrated confidence.</div>
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; margin-top:14px;">
+    <div style="background:#fff; border:1px solid #dadce0; border-radius:14px; padding:12px 16px 10px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+        <span style="font-size:16.5px; font-weight:700; color:#5f6368;">System 2 · Generative LLMs</span>
+        <span style="font-size:13.5px; color:#5f6368;">Slow · token-by-token text</span>
+      </div>
+      <img src="assets/sys2-tape.jpg" alt="Vintage mainframe looking at a water glass and slowly spitting punched tape reading It's a glass of ..." style="width:100%; height:228px; object-fit:contain; display:block;">
+    </div>
+    <div style="background:#fff; border:2px solid #1a73e8; border-radius:14px; padding:12px 16px 10px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+        <span style="font-size:16.5px; font-weight:700; color:#174ea6;">System 1 · Decision Models</span>
+        <span style="font-size:13.5px; font-weight:700; color:#188038;">Instant · zero output tokens</span>
+      </div>
+      <img src="assets/sys1-flag.jpg" alt="Nimble microchip robot looking at a water glass and instantly raising a red flag reading water glass" style="width:100%; height:228px; object-fit:contain; display:block;">
+    </div>
+  </div>
+  <div class="cols c3" style="margin-top:16px; gap:18px;">
+    <div style="background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:12px 15px;">
+      <div style="display:flex; align-items:center; gap:9px; margin-bottom:6px;">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#fce8e6"/>
+          <path d="M10 24l6-6 4 4 7-9" stroke="#d93025" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="13" r="2.2" fill="#d93025"/>
+        </svg>
+        <div class="lbl" style="color:var(--red); margin:0; font-size:15.5px; line-height:1.2;">TypeSafe AI · Jev (Sept 2026)</div>
+      </div>
+      <p style="font-size:14.5px; line-height:1.42; margin:0;">Category pioneer. Single-pass <code>Choice / Score / Yes-No</code> trained with <b>RLCD</b> for calibrated guardrails &amp; triage.</p>
+    </div>
+    <div style="background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:12px 15px;">
+      <div style="display:flex; align-items:center; gap:9px; margin-bottom:6px;">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#e8f0fe"/>
+          <circle cx="11" cy="18" r="2.5" fill="#1a73e8"/>
+          <circle cx="25" cy="11" r="2.5" fill="#1a73e8"/>
+          <circle cx="25" cy="18" r="2.5" fill="#1a73e8"/>
+          <circle cx="25" cy="25" r="2.5" fill="#1a73e8"/>
+          <path d="M13.5 17l9-5M13.5 18h9M13.5 19l9 5" stroke="#1a73e8" stroke-width="1.8"/>
+        </svg>
+        <div class="lbl" style="color:#174ea6; margin:0; font-size:15.5px; line-height:1.2;">2026 Industry Momentum</div>
+      </div>
+      <p style="font-size:14.5px; line-height:1.42; margin:0;"><b>OpenAI Decisions API</b>, <b>Liquid AI d1</b>, <b>Cloudflare Clef</b> &amp; <b>Microsoft-Decision-1</b> bring 70–500 ms structured decisions.</p>
+    </div>
+    <div style="background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:12px 15px;">
+      <div style="display:flex; align-items:center; gap:9px; margin-bottom:6px;">
+        <svg width="28" height="28" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#ceead6"/>
+          <rect x="9" y="9" width="7" height="7" rx="1.8" stroke="#188038" stroke-width="2"/>
+          <rect x="20" y="9" width="7" height="7" rx="1.8" stroke="#188038" stroke-width="2"/>
+          <rect x="9" y="20" width="7" height="7" rx="1.8" stroke="#188038" stroke-width="2"/>
+          <rect x="20" y="20" width="7" height="7" rx="1.8" fill="#188038"/>
+        </svg>
+        <div class="lbl" style="color:var(--green); margin:0; font-size:15.5px; line-height:1.2;">Google · Gemini Decision 1 &amp; 2</div>
+      </div>
+      <p style="font-size:14.5px; line-height:1.42; margin:0;">Nov &amp; Dec 2026: <b>120–170 ms</b>, <b>$0 output tokens</b>, 256K multimodal context, up to 1,000 parallel questions (Decision Index 79).</p>
+    </div>
+  </div>
+</section>
 
-    <!-- Text path -->
-    <rect x="16" y="180" width="248" height="74" rx="10" fill="#f3fbf5" stroke="#188038" stroke-width="1.8"/>
-    <text x="140" y="211" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">Text Queries: "water glass", "empty glass"</text>
-    <text x="140" y="235" text-anchor="middle" font-size="12.5" fill="#5f6368">Runs once when query changes (<1 s)</text>
-    <line x1="266" y1="217" x2="318" y2="217" stroke="#188038" stroke-width="2.2"/>
-    <polygon points="318,211 330,217 318,223" fill="#188038"/>
-    <rect x="332" y="180" width="236" height="74" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
-    <text x="450" y="212" text-anchor="middle" font-size="14.5" font-weight="700" fill="#137333">Text Encoder (EmbeddingGemma 2)</text>
-    <text x="450" y="234" text-anchor="middle" font-size="12.5" fill="#3c4043">v_txt ∈ ℝ⁵¹² (‖v‖ = 1)</text>
-
-    <!-- Arrows to shared space -->
-    <path d="M 570 63 C 625 63, 625 112, 668 118" stroke="#1a73e8" stroke-width="2.2"/>
-    <polygon points="666,112 678,120 665,124" fill="#1a73e8"/>
-    <path d="M 570 217 C 625 217, 625 168, 668 162" stroke="#188038" stroke-width="2.2"/>
-    <polygon points="665,156 678,160 666,168" fill="#188038"/>
-
-    <!-- Shared Space -->
-    <rect x="682" y="26" width="402" height="228" rx="14" fill="#f8fafd" stroke="#202124" stroke-width="2"/>
-    <text x="883" y="56" text-anchor="middle" font-size="15.5" font-weight="700" fill="#202124">Shared 512-d Meaning Space (MRL)</text>
-    <!-- Unit circle / vectors -->
-    <circle cx="840" cy="146" r="62" stroke="#dadce0" stroke-width="1.6" stroke-dasharray="4 4"/>
-    <line x1="840" y1="146" x2="886" y2="104" stroke="#1a73e8" stroke-width="3"/>
-    <circle cx="888" cy="102" r="5" fill="#1a73e8"/>
-    <text x="898" y="102" font-size="12.5" font-weight="700" fill="#174ea6">v_img</text>
-    <line x1="840" y1="146" x2="896" y2="122" stroke="#188038" stroke-width="3"/>
-    <circle cx="898" cy="121" r="5" fill="#188038"/>
-    <text x="908" y="128" font-size="12.5" font-weight="700" fill="#137333">"water glass"</text>
-    <line x1="840" y1="146" x2="788" y2="178" stroke="#d93025" stroke-width="2.5"/>
-    <circle cx="786" cy="179" r="5" fill="#d93025"/>
-    <text x="778" y="198" text-anchor="middle" font-size="12" font-weight="600" fill="#c5221f">"empty glass"</text>
-    <text x="883" y="238" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">dot(v_img, v_txt) = cos θ → pick highest</text>
-  </svg>
-</div>
-  <div class="body" style="margin-top:20px; max-width:1120px; font-size:18px;">
-    <p><b>Key asymmetry:</b> the <b>740M text encoder</b> only runs once on your laptop whenever you type new phrases. Only the <b>image encoder</b> has to run continuously on the small board—and classification is just two 512-d dot products.</p>
+<section class="slide">
+  <div class="h">Using EmbeddingGemma 2 as a Decision Model</div>
+  <div class="hsub">Multimodal embeddings turn images and text into coordinates on one shared “meaning map”—making classification a single dot product.</div>
+  <div class="split" style="grid-template-columns: 1fr 560px; gap:36px; margin-top:22px; align-items:center;">
+    <div class="body" style="margin-top:0; font-size:19px;">
+      <p><b>1. What is a multimodal embedding?</b><br>A neural encoder converts both an <b>image</b> and a <b>text phrase</b> into numeric vectors in the same space—similar meanings land close together.</p>
+      <p><b>2. What is EmbeddingGemma 2?</b><br>Google’s open-weight (<b>Apache 2.0, 740M</b>) multimodal embedding model. With <b>Matryoshka (MRL)</b>, we take the first <b>512 dims</b> directly with no extra projection.</p>
+      <p><b>3. Turning it into a Decision Model:</b><br>Encode candidate labels <i>once</i> (<code>"water glass"</code>, <code>"empty glass"</code>). For each camera frame, compute its image vector and pick the highest cosine similarity (<code>dot(v_img, v_txt)</code>)—instant, zero text generation.</p>
+    </div>
+    <div>
+      <div class="imgcard" style="padding:8px; background:#fff;">
+        <img src="https://storage.googleapis.com/gweb-cloudblog-publish/original_images/5._Multimodal_Search.gif" alt="Animation showing how multimodal embeddings map images and text into a shared meaning space" style="width:100%; height:auto; border-radius:8px; display:block;">
+      </div>
+      <div class="imgcap" style="margin-top:10px;">Images &amp; text share one vector space — nearest text label = instant decision (Google Cloud Blog).</div>
+    </div>
   </div>
 </section>
 
 <section class="slide">
   <div class="h">Distillation: compressing 740M to fit a 2 MB board</div>
-  <div class="hsub">A 740M vision encoder (~1.5 GB) cannot fit in 2 MB of flash—so we distill it into a 1.40M CNN that imitates the teacher’s 512-d vectors.</div>
-  <div class="split" style="grid-template-columns: 1fr 560px; gap:44px; margin-top:24px; align-items:center;">
-    <div class="body" style="margin-top:0; font-size:18.5px;">
-      <p><b>Native 512-d via Matryoshka (MRL):</b> EmbeddingGemma 2’s first 512 dims stand alone without extra projection layers.</p>
-      <p><b>Label-free distillation:</b> train a 9-layer 1.40M-param CNN on <b>118,287 COCO <code>train2017</code></b> images (40 epochs) to maximize cosine similarity with the teacher’s image embeddings.</p>
-      <p><b>Post-training int4 quantization:</b> shrinks weights from 5.6 MB (fp32) to <b>780 KB</b>—fitting comfortably inside the board’s 2 MB on-chip flash with room for code.</p>
+  <div class="hsub">EmbeddingGemma 2 (~1.5 GB) is 750× too big for a $50 board—so we distill its visual knowledge into a 780 KB int4 model.</div>
+  <div class="split" style="grid-template-columns: 360px 1fr; gap:36px; margin-top:20px; align-items:center;">
+    <div>
+      <img src="assets/distill-newyorker.jpg" alt="Glass alembic distilling books and cameras into a single drop for a tiny microchip" style="width:100%; height:340px; object-fit:contain; display:block;">
     </div>
-    <div><div class="svg-stage" style="margin-top:0;">
-  <svg viewBox="0 0 540 330" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <rect x="20" y="16" width="500" height="68" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
-    <text x="270" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">EmbeddingGemma 2 Teacher</text>
-    <text x="270" y="68" text-anchor="middle" font-size="13.5" fill="#3c4043">~740M params · ~1.5 GB</text>
-    <path d="M 270 86 V 114" stroke="#5f6368" stroke-width="2.2"/>
-    <polygon points="264,112 270,122 276,112" fill="#5f6368"/>
-    <text x="286" y="108" font-size="12" font-weight="600" fill="#1a73e8">Distill (118,287 COCO imgs, 40 ep)</text>
-    <rect x="95" y="124" width="350" height="64" rx="10" fill="#f1f3f4" stroke="#5f6368" stroke-width="1.8"/>
-    <text x="270" y="151" text-anchor="middle" font-size="15.5" font-weight="700" fill="#202124">1.4M Student CNN (fp32)</text>
-    <text x="270" y="174" text-anchor="middle" font-size="13.5" fill="#5f6368">1.40M params · 5.6 MB</text>
-    <path d="M 270 190 V 218" stroke="#188038" stroke-width="2.2"/>
-    <polygon points="264,216 270,226 276,216" fill="#188038"/>
-    <text x="286" y="212" font-size="12" font-weight="600" fill="#188038">int4 PTQ (7.2× smaller)</text>
-    <rect x="155" y="228" width="230" height="66" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2.4"/>
-    <text x="270" y="256" text-anchor="middle" font-size="15.5" font-weight="700" fill="#137333">Compact int4 Student</text>
-    <text x="270" y="279" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">1.40M params · 780 KB</text>
-    <text x="270" y="318" text-anchor="middle" font-size="12.5" fill="#5f6368">512-d Matryoshka (MRL) shared space · fits inside 2 MB on-chip flash</text>
-  </svg>
-</div></div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:12px; padding:14px 18px;">
+        <div style="font-size:16.5px; font-weight:700; color:#174ea6;">1. Keep the big model’s 512-d map (MRL)</div>
+        <div style="font-size:16.5px; color:#3c4043; line-height:1.45; margin-top:4px;">EmbeddingGemma 2’s first 512 dimensions stand alone—text queries still run on the 740M model on your laptop (once per query change).</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:14px 18px;">
+        <div style="font-size:16.5px; font-weight:700; color:#202124;">2. Imitate image vectors, no labels needed</div>
+        <div style="font-size:16.5px; color:#3c4043; line-height:1.45; margin-top:4px;">Train a tiny 9-layer <b>1.40M-param CNN</b> on <b>118,287 COCO images</b> (40 epochs) to maximize cosine similarity with EmbeddingGemma 2’s image vectors.</div>
+      </div>
+      <div style="background:#f3fbf5; border:2px solid #188038; border-radius:12px; padding:14px 18px;">
+        <div style="font-size:16.5px; font-weight:700; color:#137333;">3. Quantize to int4 → 780 KB (7.2× smaller)</div>
+        <div style="font-size:16.5px; color:#202124; line-height:1.45; margin-top:4px;">Shrinks weights from 5.6 MB (fp32) down to <b>780 KB</b>—fitting comfortably inside the board’s 2 MB on-chip flash with room for firmware.</div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="slide">
-  <div class="h">Fixing int4 &amp; modality gap on the host (<code>text_mapper.npz</code>)</div>
-  <div class="hsub">Compressing 500× + int4 quantization shifts the student’s vector space—a 4.2 MB host-side Residual MLP aligns text queries to the student with zero on-board cost.</div>
-  <div class="split" style="grid-template-columns: 510px 1fr; gap:40px; margin-top:24px; align-items:start;">
-    <div>
+  <div class="h">Recovering int4 accuracy on the host (<code>text_mapper.npz</code>)</div>
+  <div class="hsub">500× compression + int4 quantization shifts the tiny model’s vector space—a 4.2 MB host-side Residual MLP re-aligns text queries with zero hardware cost.</div>
+  <div class="split" style="grid-template-columns: 500px 1fr; gap:36px; margin-top:20px; align-items:center;">
+    <div style="display:flex; flex-direction:column; gap:14px;">
       <div class="codecard" style="margin-top:0;">
-<pre><span class="cm">// Zero-init Residual MLP (512-&gt;1024-&gt;512, 4.21 MB)</span>
+<pre><span class="cm">// Zero-init Residual MLP (512→1024→512, 4.2 MB)</span>
 <span class="fn">t_map</span> = normalize(t + FC2(GELU(FC1(LN(t)))))</pre>
       </div>
-      <div class="body" style="margin-top:18px; font-size:17.5px;">
-        <p><b>Training:</b> 118,287 COCO <code>(caption, int4_student_img)</code> pairs, InfoNCE + cosine loss, early-stopped on 5,000 <code>val2017</code> pairs.</p>
-        <p><b>Zero device overhead:</b> runs on the laptop in &lt;1 ms when you enter text queries (pure NumPy, max diff vs PyTorch <code>5.96e-8</code>).</p>
-        <p class="mut">Beats int4 QAT (which overfit COCO and dropped <code>home</code> AUC to 0.441) while lifting unseen retrieval and state contrasts together.</p>
+      <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:12px; padding:14px 18px;">
+        <div style="font-size:16px; font-weight:700; color:#137333;">Why fix it on the host, not the chip?</div>
+        <div style="font-size:16px; color:#3c4043; line-height:1.48; margin-top:4px;">Trained on 118,287 COCO <code>(caption, int4_img)</code> pairs. Runs in <b>&lt;1 ms on the laptop</b> when you type queries—zero extra bytes on the $50 board.</div>
+      </div>
+      <div style="background:#f8f9fa; border:1px solid #e8eaed; border-radius:12px; padding:12px 16px; font-size:15.5px; color:#5f6368; line-height:1.45;">
+        <b>Lesson:</b> int4 QAT overfit COCO and hurt real rooms (<code>home</code> AUC 0.441); host-side alignment lifts both unseen retrieval (+52% MRR) and state contrasts (+0.159 AUC).
       </div>
     </div>
     <div><div class="svg-stage" style="margin-top:0;">
@@ -667,15 +684,15 @@
 <section class="slide">
   <div class="h">Making decisions reliable in real rooms (<code>--calibrate</code>)</div>
   <div class="hsub">Show State A, State B, and the empty scene once—Gemini VLM + orthogonal projection erase walls, hands, and shadows automatically.</div>
-  <div class="split" style="grid-template-columns: 1fr 540px; gap:40px; margin-top:22px; align-items:start;">
+  <div class="split" style="grid-template-columns: 1fr 540px; gap:36px; margin-top:20px; align-items:start;">
     <div>
-      <div class="body" style="margin-top:0; font-size:17.5px;">
-        <p><b>1. 1-pass capture:</b> grab 3 frames + embeddings per state plus the empty scene.</p>
-        <p><b>2. Gemini VLM diff:</b> picks the clearest frame per class and lists foreground cues vs shared nuisances (hands, wall, shadows).</p>
-        <p><b>3. Orthogonal projection:</b> erases nuisances + <code>[ve_bar, mid_shift]</code> so empty scores zero and the A/B boundary sits dead-center.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:10px; padding:10px 14px; font-size:16px;"><b>1. Capture once:</b> grab 3 frames + embeddings for A, B, and empty room.</div>
+        <div style="background:#fff; border:1px solid #e8eaed; border-radius:10px; padding:10px 14px; font-size:16px;"><b>2. Gemini VLM diff:</b> picks clearest frame and lists foreground cues vs nuisances (hands, wall, shadows).</div>
+        <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:10px; padding:10px 14px; font-size:16px;"><b>3. Orthogonal projection:</b> erases nuisances + room background so empty = 0 and A/B boundary sits dead-center.</div>
       </div>
-      <table class="gt tight" style="margin-top:16px;">
-        <thead><tr><th>Live Forgix pair (2026-12-31)</th><th>Median margin</th><th>LED (obj / empty)</th></tr></thead>
+      <table class="gt tight" style="margin-top:14px;">
+        <thead><tr><th>Live Forgix pair</th><th>Median margin</th><th>LED (obj / empty)</th></tr></thead>
         <tbody>
           <tr class="hl"><td>Opened / closed white notebook</td><td class="ok">12.60 / 11.86</td><td>b1.00 / dark</td></tr>
           <tr class="hl"><td>Water / empty clear glass (791 fr)</td><td class="ok">4.53 / 4.95</td><td>b1.00 / b0.00</td></tr>
@@ -709,63 +726,78 @@
 </section>
 
 <section class="slide">
-  <div class="h">Demo workflow</div>
-  <div class="split" style="grid-template-columns: 600px 1fr; margin-top: 42px;">
-    <div>
-      <div class="dgbox">
-        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="30" height="23" rx="2"/><path d="M2 34h36l-3-5H5zM12 13h16M12 19h10"/></svg>Laptop <small>host/demo.py &amp; host/spot.py</small></div>
-        <div class="dgd">Encodes text queries with the <b>teacher text encoder + host-side Residual MLP</b> (<code>text_mapper.npz</code>) into the int4 student’s 512-d space. Optional 1-pass <code>--calibrate</code> uses Gemini VLM to build <code>Q_GATE</code> + <code>Q_CLASS</code> vectors.</div>
+  <div class="h">How you use it: 3-step workflow</div>
+  <div class="hsub">From typing plain English phrases to continuous offline LED decisions in under a minute.</div>
+  <div class="cols c3" style="margin-top:28px; gap:26px;">
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:14px; padding:22px 22px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="10" fill="#e8f0fe"/>
+          <path d="M9 13h18M9 18h14M9 23h10" stroke="#1a73e8" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <div class="lbl" style="color:var(--blue-bright); margin:0; font-size:18px;">1. Type two phrases</div>
       </div>
-      <div class="dgarr">
-        <span class="dn">▼ aligned 512-d vectors</span><span class="md">USB serial</span><span class="up">score · verdict · 'P'/'V' ▲</span>
-      </div>
-      <div class="dgbox">
-        <div class="dgt"><svg class="concept-icon" width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#1a73e8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3"/><path d="M15 2v7m10-7v7M15 31v7m10-7v7M2 15h7m-7 10h7m22-10h7m-7 10h7"/><rect x="15" y="15" width="10" height="10"/></svg>Forgix board <small>RP2354A + Trion T8</small></div>
-        <div class="dgd">The camera provides 128×128 frames. The MCU and FPGA compute the 512-d int4 embedding, score it against the query vectors (~3 fps), and drive the RGB LED.</div>
-      </div>
-      <div class="codecard" style="margin-top:22px; padding:18px 22px;">
-<pre><span class="cm"># zero-shot with host-side Residual MLP (auto-loaded)</span>
-uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
-
-<span class="cm"># 1-pass Gemini VLM + MLP calibration (zero fw change)</span>
-./artifacts/demo-gemma-neon/run.sh --calibrate --no-smooth \
-    <span class="fn">"opened book" "closed book"</span></pre>
-      </div>
+      <p style="font-size:17px; line-height:1.5; margin:0;">Run one command with plain text—e.g. <code>"an empty glass"</code> and <code>"a glass filled with water"</code>. EmbeddingGemma 2 + Residual MLP encode them on your laptop in &lt;1 s.</p>
     </div>
-    <div class="body" style="margin-top:4px;">
-      <p><b>LED:</b> the meaning of colour and brightness depends on the mode. Registered scenes use reference-based decisions. Later slides explain the unregistered mode.</p>
-      <p><b>Console:</b> each frame reports cosine similarity, the room-normalized score (z-score), the selected query and processing time.</p>
-      <p class="mut"><b>Changing queries:</b> send new text vectors without reflashing the model. Start with an empty scene because the background calibration resets.</p>
-      <p class="mut"><b>Evaluation:</b> use a scripted test with known scene labels to measure accuracy. A changing LED alone does not establish accuracy.</p>
+    <div style="background:#fff; border:1px solid #e8eaed; border-radius:14px; padding:22px 22px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="10" fill="#fef7e0"/>
+          <circle cx="18" cy="18" r="7" stroke="#e37400" stroke-width="2.2"/>
+          <circle cx="18" cy="18" r="2.5" fill="#e37400"/>
+        </svg>
+        <div class="lbl" style="color:#b06000; margin:0; font-size:18px;">2. 1-pass calibration</div>
+      </div>
+      <p style="font-size:17px; line-height:1.5; margin:0;">Show State A, State B, and the empty scene once. Gemini VLM removes room background &amp; shadows and sends three aligned 512-d vectors to the board over USB.</p>
     </div>
-  </div></section>
+    <div style="background:#f3fbf5; border:2px solid #188038; border-radius:14px; padding:22px 22px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <svg width="38" height="38" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="10" fill="#ceead6"/>
+          <circle cx="18" cy="18" r="8" fill="#188038"/>
+          <path d="M14.5 18l2.5 2.5 5-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="lbl" style="color:var(--green); margin:0; font-size:18px;">3. Run offline forever</div>
+      </div>
+      <p style="font-size:17px; line-height:1.5; margin:0;">The $50 board runs continuously at <b>304 ms/frame (~3.3 fps)</b> with zero cloud or laptop needed: <b>GREEN</b> for A, <b>RED</b> for B, <b>OFF</b> when empty.</p>
+    </div>
+  </div>
+  <div class="codecard" style="margin-top:26px;">
+<pre><span class="cm"># One command to calibrate and deploy any new visual decision pair</span>
+uv run host/spot.py --calibrate <span class="fn">"an empty glass"</span> <span class="fn">"a glass filled with water"</span></pre>
+  </div>
+</section>
 
 <section class="slide divider">
   <div class="num">02</div>
   <div class="name">Designing the Custom Chip</div>
-  <div class="kick">From an MCU-only baseline (3.4 s/frame) to a custom FPGA accelerator (265–321 ms/frame): bottleneck, FPGA 101, Agentic EDA, architecture, quantization, and milestones.</div>
+  <div class="kick">From an MCU-only baseline (3.4 s/frame) to a custom FPGA accelerator (304 ms/frame): bottleneck, FPGA 101, Agentic EDA, architecture, quantization, and milestones.</div>
 </section>
 
 <section class="slide">
   <div class="h">Step 1: Start with the MCU-only version</div>
-  <div class="hsub">Before touching any hardware design, we built and verified the exact 1.40M int4 student in plain C on the RP2354A MCU.</div>
-  <div class="cols c2" style="margin-top:34px; gap:44px;">
+  <div class="hsub">Before designing any custom silicon, we ran the exact 1.40M int4 model in plain C on the board’s RP2354A microcontroller.</div>
+  <div class="split" style="grid-template-columns: 370px 1fr; gap:36px; margin-top:20px; align-items:center;">
     <div>
-      <div class="lbl" style="color:var(--green);">What already works on MCU alone</div>
-      <ul class="dots" style="margin-top:12px;">
-        <li><b>Fits in 2 MB flash:</b> 780 KB int4 weights + C firmware leave plenty of headroom.</li>
-        <li><b>Bit-exact golden reference:</b> every layer’s int8/int32 math is deterministic and verified against Python.</li>
-        <li><b>Zero custom RTL needed to prove the ML:</b> camera capture, RGB LED, and USB protocol all work end-to-end.</li>
-      </ul>
+      <img src="assets/mcu-slow-newyorker.jpg" alt="Sweating tiny MCU robot sliding an abacus next to an hourglass and a towering pile of matrix sheets" style="width:100%; height:330px; object-fit:contain; display:block;">
     </div>
-    <div>
-      <div class="lbl" style="color:var(--red);">Why MCU-only isn’t fast enough</div>
-      <div class="codecard" style="margin-top:12px;">
-<pre><span class="cm">// Measured on RP2354A Cortex-M33 (MCU only)</span>
-@ 150 MHz default clock :  <span class="fn">3,359 ms / frame</span>  (0.30 fps)
-@ 320 MHz overclocked   :  <span class="fn">1,583–2,843 ms</span>   (0.35–0.63 fps)</pre>
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:12px; padding:16px 20px;">
+        <div style="font-size:17px; font-weight:700; color:#137333; margin-bottom:6px;">What already works on the MCU alone</div>
+        <ul class="dots" style="margin:0; font-size:16.5px;">
+          <li><b>Fits in 2 MB flash:</b> 780 KB int4 weights + C firmware fit easily.</li>
+          <li><b>Golden reference:</b> deterministic int8/int32 math matching Python bit-for-bit.</li>
+          <li><b>Full end-to-end proof:</b> camera, RGB LED, and USB already work.</li>
+        </ul>
       </div>
-      <p style="margin-top:16px; font-size:18px;">Waiting <b>2–3+ seconds per frame</b> feels sluggish in real-time demos—and it’s slower than a Raspberry Pi 5. To reach ~3–4 fps on a $50 board, we have to attack the bottleneck.</p>
+      <div style="background:#fef7f6; border:2px solid #d93025; border-radius:12px; padding:16px 20px;">
+        <div style="font-size:17px; font-weight:700; color:#c5221f; margin-bottom:6px;">The problem: way too slow for live vision</div>
+        <div style="font-family:var(--mono); font-size:16px; color:#202124; background:#fff; border:1px solid #fad2cf; border-radius:8px; padding:10px 14px; line-height:1.55;">
+          @ 150 MHz default : <b>3,359 ms / frame</b> (0.30 fps)<br>
+          @ 320 MHz boosted : <b>2,843 ms / frame</b> (0.35 fps)
+        </div>
+        <div style="font-size:16px; color:#3c4043; margin-top:8px;">Waiting ~3 seconds per frame feels sluggish—to hit ~3.3 fps on a $50 board, we must accelerate the bottleneck.</div>
+      </div>
     </div>
   </div>
 </section>
@@ -791,12 +823,10 @@ uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
     <rect x="556" y="132" width="528" height="110" rx="12" fill="#e6f4ea" stroke="#188038" stroke-width="2.2"/>
     <text x="576" y="164" font-size="16" font-weight="700" fill="#137333">Custom FPGA Spatial Circuit (Trion T8)</text>
     <text x="576" y="194" font-size="14.5" fill="#3c4043">Zero instruction fetch → 16 int8×int4 MACs EVERY clock</text>
-    <text x="576" y="224" font-size="13.5" font-weight="700" fill="#137333">16 MACs / clock wired in silicon  →  265–321 ms (~3.5 fps)</text>
+    <text x="576" y="224" font-size="13.5" font-weight="700" fill="#137333">16 MACs / clock wired in silicon  →  304 ms (~3.3 fps)</text>
   </svg>
 </div>
-  <div class="body" style="margin-top:22px; max-width:1120px; font-size:18.5px;">
-    <p><b>Root cause:</b> A Cortex-M33 is a general-purpose scalar CPU—it spends most cycles fetching instructions, indexing loops, and unpacking int4 nibbles. What this workload actually needs is a <b>parallel int8×int4 matrix/conv engine</b>.</p>
-  </div>
+  <div class="vnote" style="margin-top:20px;"><b>Root cause:</b> A Cortex-M33 is a general-purpose scalar CPU—it spends most cycles fetching instructions, indexing loops, and unpacking int4 nibbles. What this model needs is a <b>parallel int8×int4 matrix engine</b>.</div>
 </section>
 
 <section class="slide">
@@ -1072,35 +1102,42 @@ uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
   </div></section>
 
 <section class="slide">
-  <div class="h">Clean-room FPGA RTL &amp; MCU firmware by Gemini 4 Neon</div>
-  <div class="hsub">Generated under <code>rtl/neon/</code> and <code>firmware/neon/</code> without modifying the existing SigLIP RTL or <code>forgix_m9</code> target.</div>
-  <table class="gt tight" style="margin-top:20px; font-size:17px;">
-    <thead>
-      <tr>
-        <th style="width:270px;">Efinity 2026.1 PnR (T8F49C2)</th>
-        <th class="r">LEs (/ 7,384)</th>
-        <th class="r">FFs (/ 5,280)</th>
-        <th class="r">RAM_5K (/ 24)</th>
-        <th class="r">MULT (/ 8)</th>
-        <th class="r"><code>link_clk</code> Fmax</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td><code>rtl/neon/gemm_top</code> (NARROW, RQ=1, KPACK=1)</td><td class="r">6,280 (85.1%)</td><td class="r">3,261 (61.8%)</td><td class="r">21 (87.5%)</td><td class="r">8 (100%)</td><td class="r"><b>57.11 MHz</b></td></tr>
-      <tr><td><code>rtl/neon/gemm_top_wide</code> (WIDE, RQ=1, KPACK=1)</td><td class="r">6,241 (84.5%)</td><td class="r">3,255 (61.7%)</td><td class="r">21 (87.5%)</td><td class="r">8 (100%)</td><td class="r"><b>54.29 MHz</b></td></tr>
-    </tbody>
-  </table>
-  <ul class="dots" style="margin-top:22px; font-size:18px;">
-    <li><b>FPGA RTL (<code>rtl/neon/</code>):</b> 5 clean-room Verilog-2005 modules (<code>im2col_feed</code>, <code>gemm_tile</code>, <code>gemm_link</code>, <code>gemm_top</code>, <code>gemm_top_wide</code>). Zero warnings; <b>19,072 / 19,072</b> words bit-exact across 1-lane and 3-lane testbenches on both SigLIP and Gemma exports; <code>KPACK=1</code> cuts busy cycles <b>1,241,964 → 882,252 (1.408×)</b>.</li>
-    <li><b>MCU firmware (<code>firmware/neon/</code>):</b> 5 clean-room C modules (<code>encoder</code>, <code>encoder_fast</code> with Cortex-M33 DSP, <code>gemm_wire</code>, <code>gemm_block</code>, <code>gemm_plan</code>) compiled with <code>-Wall -Wextra -Werror</code>. <b>2,048 / 2,048</b> floats bit-exact; RP2350 target <code>forgix_neon_m9.uf2</code> (2.1 MiB) builds cleanly.</li>
-    <li><b>Automated packaging:</b> <code>tools/run_gemma_full_pipeline.py</code> chains training, evaluation, Neon RTL/MCU verification, UF2 build, and checksummed output to <code>artifacts/demo-gemma-neon/</code>.</li>
-  </ul>
+  <div class="h">Agentic EDA in action: Gemini 4 Neon builds the chip</div>
+  <div class="hsub">Given a behavioral spec and bit-exact tests, Gemini 4 Neon writes the Verilog RTL, runs simulation &amp; place-and-route, and writes the MCU firmware.</div>
+  <div class="split" style="grid-template-columns: 370px 1fr; gap:36px; margin-top:20px; align-items:center;">
+    <div>
+      <img src="assets/agentic-eda-newyorker.jpg" alt="Friendly AI robot engineer sketching circuit gates on a blueprint and wiring a glowing FPGA chip" style="width:100%; height:330px; object-fit:contain; display:block;">
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+        <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:12px; padding:14px 16px;">
+          <div style="font-size:14.5px; font-weight:700; color:#174ea6;">Clean-Room Verilog RTL</div>
+          <div style="font-size:28px; font-weight:700; color:#202124; margin-top:4px;">5 files · 1,930 LOC</div>
+          <div style="font-size:15px; color:#188038; font-weight:600; margin-top:2px;">-47% smaller than reference RTL</div>
+        </div>
+        <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:12px; padding:14px 16px;">
+          <div style="font-size:14.5px; font-weight:700; color:#174ea6;">Clean-Room MCU Firmware</div>
+          <div style="font-size:28px; font-weight:700; color:#202124; margin-top:4px;">5 files · 1,180 LOC</div>
+          <div style="font-size:15px; color:#188038; font-weight:600; margin-top:2px;">-23% smaller than reference FW</div>
+        </div>
+      </div>
+      <div style="background:#f3fbf5; border:2px solid #188038; border-radius:12px; padding:16px 18px;">
+        <div style="font-size:17px; font-weight:700; color:#137333; margin-bottom:6px;">Verified live on Forgix hardware (3-line WIDE)</div>
+        <div style="font-size:16.5px; color:#202124; line-height:1.5;">
+          <b>512/512 floats bit-exact</b> vs C golden reference · <b>304 ms encode</b> (<b>9.35×</b> faster than 320 MHz MCU) · 41/41 live frames with <b>0 link errors &amp; 0 CRC errors</b>.
+        </div>
+      </div>
+      <div style="font-size:15.5px; color:#5f6368; line-height:1.45;">
+        <b>Closed verification loop:</b> every RTL edit is automatically checked by Verilog testbenches, Efinity PnR timing, and on-board CRC + bit-exact parity.
+      </div>
+    </div>
+  </div>
 </section>
 
 <section class="slide">
   <div class="h">Step 5: Designing our FPGA accelerator (15 KB SRAM tiling)</div>
   <div class="hsub">Just like FlashAttention tiles matmuls into GPU shared memory, the MCU streams conv tiles into the FPGA’s 15 KB Block RAM for 16 parallel MACs/clock.</div>
-  <div class="split" style="grid-template-columns: 560px 1fr; gap:42px; margin-top:20px; align-items:center;">
+  <div class="split" style="grid-template-columns: 540px 1fr; gap:38px; margin-top:20px; align-items:center;">
     <div>
       <div class="cutout-stage" style="height:290px;">
         <img src="assets/tiling-sram-cutaway.jpg" alt="Isometric diagram of CNN tiling from MCU flash into 15 KB FPGA SRAM and 16 parallel MACs">
@@ -1109,16 +1146,16 @@ uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
     </div>
     <div>
       <table class="gt tight" style="margin-top:0;">
-        <thead><tr><th>Trion T8 resource</th><th>Used</th><th>Available</th><th>Utilization</th></tr></thead>
+        <thead><tr><th>Trion T8 resource (Neon WIDE)</th><th>Used</th><th>Available</th><th>Utilization</th></tr></thead>
         <tbody>
-          <tr><td>Logic Elements (LE)</td><td>6,280</td><td>7,384</td><td><b>85.0%</b></td></tr>
-          <tr><td>Hard Multipliers</td><td>8</td><td>8</td><td><b>100%</b> (+8 LUT MACs)</td></tr>
+          <tr><td>Logic Elements (LE)</td><td>6,241</td><td>7,384</td><td><b>84.5%</b></td></tr>
+          <tr><td>Hard Multipliers (DSP)</td><td>8</td><td>8</td><td><b>100%</b> (+8 LUT MACs)</td></tr>
           <tr><td>Block RAM (5 Kb)</td><td>21</td><td>24</td><td><b>87.5%</b></td></tr>
-          <tr class="hl"><td>Clock (Neon PnR Fmax)</td><td colspan="3" class="ok"><b>57.11 MHz</b> (1-line) / 54.29 MHz (3-line)</td></tr>
+          <tr class="hl"><td>Clock (Efinity PnR Fmax)</td><td colspan="3" class="ok"><b>54.29 MHz</b> (3-line WIDE)</td></tr>
         </tbody>
       </table>
-      <div class="body" style="margin-top:16px; font-size:17.5px;">
-        <p><b>Dual-core overlap:</b> MCU Core 1 packs the next tile while Core 0 streams the current tile over PIO/DMA—verified <b>512/512 floats bit-exact</b> against the C baseline on every boot.</p>
+      <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:12px; padding:14px 16px; margin-top:16px; font-size:16.5px; color:#202124; line-height:1.48;">
+        <b>Dual-core overlap:</b> MCU Core 1 packs the next tile while Core 0 streams the current tile over 3-line PIO/DMA—verified <b>512/512 floats bit-exact</b> on every boot.
       </div>
     </div>
   </div>
@@ -1161,11 +1198,11 @@ uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
 </section>
 
 <section class="slide">
-  <div class="h">Step 7: Milestones — from 3,359 ms down to 265 ms (12.76×)</div>
-  <div class="hsub">Offloading conv to FPGA alone only gave 1.6×—reaching ~3.5 fps required systematic hardware/software co-design, including int4 link packing and on-chip requantization.</div>
+  <div class="h">Step 7: Milestones — from 3,359 ms down to 304 ms (11.0×)</div>
+  <div class="hsub">Offloading conv to FPGA alone only gave 1.6×—reaching ~3.3 fps required hardware/software co-design, including int4 link packing and on-chip requantization.</div>
   <div class="svg-stage" style="margin-top:14px;">
   <svg viewBox="0 0 1120 395" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="10" y="22" font-size="14.5" font-weight="700" fill="#202124">Latency milestones: MCU-only 3,359 ms → 265 ms (12.76×) · all 512/512 floats bit-exact</text>
+    <text x="10" y="22" font-size="14.5" font-weight="700" fill="#202124">Latency milestones: MCU-only 3,359 ms → 304 ms (11.0×) · all 512/512 floats bit-exact</text>
     <text x="10" y="59" font-size="13.5" font-weight="500" fill="#202124">MCU baseline (150 MHz)</text>
     <rect x="330" y="44" width="560" height="22" rx="4" fill="#bdc1c6"/>
     <text x="900" y="60" font-size="13.5" font-weight="700" fill="#3c4043">3,359 ms (1.0×)</text>
@@ -1193,9 +1230,9 @@ uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
     <text x="10" y="339" font-size="13.5" font-weight="700" fill="#202124">Neon 1-line (320 MHz, clean-room)</text>
     <rect x="330" y="324" width="54" height="22" rx="4" fill="#188038"/>
     <text x="394" y="340" font-size="13.5" font-weight="700" fill="#137333">321 ms (8.86× vs 320 MHz MCU)</text>
-    <text x="10" y="374" font-size="13.5" font-weight="700" fill="#202124">Final 3-line (320 MHz / 160 MHz)</text>
-    <rect x="330" y="359" width="44" height="22" rx="4" fill="#137333"/>
-    <text x="384" y="375" font-size="13.5" font-weight="700" fill="#137333">265 ms (12.76× vs 150 MHz MCU)</text>
+    <text x="10" y="374" font-size="13.5" font-weight="700" fill="#202124">Neon 3-line WIDE (320 MHz / 160 MHz)</text>
+    <rect x="330" y="359" width="51" height="22" rx="4" fill="#137333"/>
+    <text x="391" y="375" font-size="13.5" font-weight="700" fill="#137333">304 ms (9.35× vs 320 MHz / 11.0× vs 150 MHz)</text>
   </svg>
 </div>
 </section>
@@ -1203,21 +1240,41 @@ uv run host/demo.py <span class="fn">"cup" "person" "book" "laptop"</span>
 <section class="slide">
   <div class="h">Key takeaways</div>
   <div class="hsub">What ML software engineers can take away from building a $50 Multimodal Decision Chip.</div>
-  <div class="cols c3" style="margin-top:40px;">
-    <div>
-      <div class="lbl" style="color:var(--blue-bright);">1. Distill + align on the host</div>
-      <p>Compress a 740M multimodal model to a <b>780 KB int4 student</b> for continuous offline vision, then recover accuracy on the host with a <b>4.2 MB Residual MLP (+52% MRR)</b> and <b>1-pass VLM calibration</b>—zero hardware changes.</p>
+  <div class="cols c3" style="margin-top:28px; gap:24px;">
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:14px; padding:20px 22px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#e8f0fe"/>
+          <path d="M9 11h18l-6 8v6l-6 2v-8L9 11z" stroke="#1a73e8" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div class="lbl" style="color:var(--blue-bright); margin:0; font-size:17.5px; line-height:1.25;">1. Distill + align on the host</div>
+      </div>
+      <p style="font-size:16.5px; line-height:1.5; margin:0;">Compress a 740M multimodal model to a <b>780 KB int4 model</b> for offline vision, then recover accuracy on the host with a <b>4.2 MB Residual MLP (+52% MRR)</b> and <b>1-pass VLM calibration</b>—zero hardware changes.</p>
     </div>
-    <div>
-      <div class="lbl" style="color:var(--green);">2. Co-design beats raw offload</div>
-      <p>First FPGA offload was only 1.6× faster. Combining <b>15 KB SRAM tiling, DMA+CRC, dual-core overlap, int4 packing, on-chip requantization, and parallel taps</b> took latency from 3,359 ms to <b>265–321 ms</b> (~3.5 fps, faster than RPi 5 &amp; Jetson).</p>
+    <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:14px; padding:20px 22px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#ceead6"/>
+          <circle cx="18" cy="19" r="9" stroke="#188038" stroke-width="2"/>
+          <path d="M18 19l4-4M15 8h6M18 10v2" stroke="#188038" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="lbl" style="color:var(--green); margin:0; font-size:17.5px; line-height:1.25;">2. Co-design beats raw offload</div>
+      </div>
+      <p style="font-size:16.5px; line-height:1.5; margin:0;">First FPGA offload was only 1.6× faster. Combining <b>15 KB SRAM tiling, DMA+CRC, dual-core overlap, int4 packing, and on-chip requantization</b> cut latency from 3,359 ms to <b>304 ms</b> (faster than RPi 5 &amp; Jetson).</p>
     </div>
-    <div>
-      <div class="lbl" style="color:var(--red);">3. Agentic EDA opens silicon to ML devs</div>
-      <p>With a tight simulation + <b>512/512 bit-exact verification</b> loop, <b>Gemini 4 Neon</b> wrote clean-room Verilog RTL (-47% LOC) and MCU firmware (-23% LOC)—making custom edge LSI accessible to software engineers.</p>
+    <div style="background:#fef7f6; border:1px solid #fad2cf; border-radius:14px; padding:20px 22px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+          <rect width="36" height="36" rx="9" fill="#fce8e6"/>
+          <rect x="12" y="12" width="12" height="12" rx="2" stroke="#d93025" stroke-width="2"/>
+          <path d="M15 8v4M21 8v4M15 24v4M21 24v4M8 15h4M8 21h4M24 15h4M24 21h4" stroke="#d93025" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="lbl" style="color:var(--red); margin:0; font-size:17.5px; line-height:1.25;">3. Agentic EDA opens silicon</div>
+      </div>
+      <p style="font-size:16.5px; line-height:1.5; margin:0;">With a tight simulation + <b>512/512 bit-exact verification</b> loop, <b>Gemini 4 Neon</b> wrote clean-room Verilog RTL (-47% LOC) and MCU firmware (-23% LOC)—putting custom edge LSI in reach of ML engineers.</p>
     </div>
   </div>
-  <div class="vnote"><b>Bottom line:</b> Start with a working MCU baseline, measure the matmul bottleneck, and let Agentic EDA + bit-exact tests turn your distilled model into a $50 dedicated chip.</div>
+  <div class="vnote" style="margin-top:26px;"><b>Bottom line:</b> Start with a working MCU baseline, measure the matmul bottleneck, and let Agentic EDA + bit-exact tests turn your distilled model into a $50 dedicated chip.</div>
 </section>
 
 <section class="slide">

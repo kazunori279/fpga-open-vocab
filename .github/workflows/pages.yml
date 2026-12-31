@@ -51,9 +51,13 @@ jobs:
           cp slides/ml-engineers.ja.html _site/slides/
           cp docs/img/wire.svg    _site/docs/img/
           cp slides/assets/forgix-board.png slides/assets/arducam-mega-3mp.jpg \
+             slides/assets/raspi5.jpg slides/assets/jetson-orin-nano-super.jpg \
              slides/assets/levorg.jpg slides/assets/digico.jpg \
              slides/assets/f35.jpg slides/assets/ul3524.png \
              slides/assets/hero-newyorker.jpg slides/assets/tiling-sram-cutaway.jpg \
+             slides/assets/usecase-tidy.jpg slides/assets/usecase-liquid.jpg slides/assets/usecase-intent.jpg \
+             slides/assets/sys2-tape.jpg slides/assets/sys1-flag.jpg \
+             slides/assets/distill-newyorker.jpg slides/assets/mcu-slow-newyorker.jpg slides/assets/agentic-eda-newyorker.jpg \
              slides/assets/forgix-neon-5pairs-demo.mp4 \
              _site/slides/assets/
           cat > _site/index.html <<'HTML'

@@ -25,3 +25,9 @@ pipeline. Its product image was retrieved on 2026-11-15.
 The Pages workflow copies both product images to `slides/assets/` in the published
 site. The optional speaker photo `me.jpg` is separate and not published by this
 workflow.
+
+- `raspi5.jpg` — Raspberry Pi 5 single-board computer photo from Wikimedia Commons (`File:Raspberry_Pi_5.jpg`). Used on the edge board comparison slide in `slides/ml-engineers*.html`.
+- `jetson-orin-nano-super.jpg` — NVIDIA Jetson Orin Nano Super Developer Kit product photo from NVIDIA (`nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/`). Used on the edge board comparison slide in `slides/ml-engineers*.html`.
+- `usecase-tidy.jpg`, `usecase-liquid.jpg`, `usecase-intent.jpg` — *New Yorker*-style editorial spot illustrations generated via Vertex AI (`gemini-2.5-flash-image`) for the semantic use cases on Slide 4 of `slides/ml-engineers*.html`.
+- `sys2-tape.jpg`, `sys1-flag.jpg` — *New Yorker*-style editorial spot illustrations generated via Vertex AI (`gemini-2.5-flash-image`) contrasting System 2 (slow punched-tape mainframe) vs System 1 (instant red/white flag-raising chip) on Slide 7 of `slides/ml-engineers*.html`.
+- `distill-newyorker.jpg`, `mcu-slow-newyorker.jpg`, `agentic-eda-newyorker.jpg` — *New Yorker*-style editorial spot illustrations generated via Vertex AI (`gemini-2.5-flash-image`) for Slides 9 (Distillation), 14 (MCU-only baseline), and 19 (Agentic EDA with Gemini 4 Neon) of `slides/ml-engineers*.html`.
