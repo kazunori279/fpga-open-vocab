@@ -599,25 +599,39 @@
 </section>
 
 <section class="slide">
-  <div class="h">Distillation: compressing 740M to fit a 2 MB board</div>
-  <div class="hsub">EmbeddingGemma 2 (~1.5 GB) is 750× too big for a $50 board—so we distill its visual knowledge into a 780 KB int4 model.</div>
-  <div class="split" style="grid-template-columns: 360px 1fr; gap:36px; margin-top:20px; align-items:center;">
-    <div>
-      <img src="assets/distill-newyorker.jpg" alt="Glass alembic distilling books and cameras into a single drop for a tiny microchip" style="width:100%; height:340px; object-fit:contain; display:block;">
+  <div class="h">Distillation &amp; quantization: 740M → 780 KB for a 2 MB board</div>
+  <div class="hsub">EmbeddingGemma 2 (~1.5 GB) is 750× too big for a $50 board—so we distill its visual knowledge and quantize it to int4.</div>
+  <div style="margin-top:10px; text-align:center;">
+    <img src="assets/distill-newyorker.jpg" alt="4-stage pipeline: 1. Open COCO photo album (water glass, scissors), 2. Librarian dumping albums into EmbeddingGemma 2, 3. Distilling into 1.4M CNN, 4. Quantizing into int4 cubes piled on the chip" style="width:100%; max-height:365px; object-fit:contain; display:block; margin:0 auto;">
+  </div>
+  <div style="display:grid; grid-template-columns: 0.95fr 1.35fr 1.05fr 0.90fr; gap:14px; margin-top:26px;">
+    <div style="background:#fef7e0; border:1px solid #fbbc04; border-radius:12px; padding:11px 13px;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#d97706; color:#fff; font-size:13px; font-weight:700; flex-shrink:0;">1</span>
+        <div style="font-size:15px; font-weight:700; color:#b06000;">Prepare COCO</div>
+      </div>
+      <div style="font-size:14px; color:#3c4043; line-height:1.4; margin-top:6px;"><b>118,287 captioned photos</b> (objects, scenes, gestures) from <code>train2017</code>.</div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:14px;">
-      <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:12px; padding:14px 18px;">
-        <div style="font-size:16.5px; font-weight:700; color:#174ea6;">1. Keep the big model’s 512-d map (MRL)</div>
-        <div style="font-size:16.5px; color:#3c4043; line-height:1.45; margin-top:4px;">EmbeddingGemma 2’s first 512 dimensions stand alone—text queries still run on the 740M model on your laptop (once per query change).</div>
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:12px; padding:11px 13px;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#1a73e8; color:#fff; font-size:13px; font-weight:700; flex-shrink:0;">2</span>
+        <div style="font-size:15px; font-weight:700; color:#174ea6;">Embed with EmbeddingGemma 2</div>
       </div>
-      <div style="background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:14px 18px;">
-        <div style="font-size:16.5px; font-weight:700; color:#202124;">2. Imitate image vectors, no labels needed</div>
-        <div style="font-size:16.5px; color:#3c4043; line-height:1.45; margin-top:4px;">Train a tiny 9-layer <b>1.40M-param CNN</b> on <b>118,287 COCO images</b> (40 epochs) to maximize cosine similarity with EmbeddingGemma 2’s image vectors.</div>
+      <div style="font-size:14px; color:#3c4043; line-height:1.4; margin-top:6px;">Encode all 118k photos into the 740M model’s <b>512-d MRL</b> meaning space as target vectors.</div>
+    </div>
+    <div style="background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:11px 13px;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#202124; color:#fff; font-size:13px; font-weight:700; flex-shrink:0;">3</span>
+        <div style="font-size:15px; font-weight:700; color:#202124;">Distill to 1.4M CNN</div>
       </div>
-      <div style="background:#f3fbf5; border:2px solid #188038; border-radius:12px; padding:14px 18px;">
-        <div style="font-size:16.5px; font-weight:700; color:#137333;">3. Quantize to int4 → 780 KB (7.2× smaller)</div>
-        <div style="font-size:16.5px; color:#202124; line-height:1.45; margin-top:4px;">Shrinks weights from 5.6 MB (fp32) down to <b>780 KB</b>—fitting comfortably inside the board’s 2 MB on-chip flash with room for firmware.</div>
+      <div style="font-size:14px; color:#3c4043; line-height:1.4; margin-top:6px;">Train a tiny 9-layer CNN (500× smaller) to imitate those 512-d vectors.</div>
+    </div>
+    <div style="background:#f3fbf5; border:2px solid #188038; border-radius:12px; padding:11px 13px;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#188038; color:#fff; font-size:13px; font-weight:700; flex-shrink:0;">4</span>
+        <div style="font-size:15px; font-weight:700; color:#137333;">Quantize int4</div>
       </div>
+      <div style="font-size:14px; color:#202124; line-height:1.4; margin-top:6px;">Quantize fp32 weights to <b>int4 (780 KB)</b>—fits cleanly in 2 MB flash.</div>
     </div>
   </div>
 </section>

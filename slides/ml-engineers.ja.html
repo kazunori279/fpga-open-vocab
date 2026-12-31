@@ -607,25 +607,39 @@
 </section>
 
 <section class="slide">
-  <div class="h">蒸留：740M モデルを 2 MB ボードに収める</div>
-  <div class="hsub">EmbeddingGemma 2（約 1.5 GB）は 50 ドル基板の 750 倍大きいため、視覚知識だけを 780 KB の int4 モデルへ蒸留します。</div>
-  <div class="split" style="grid-template-columns: 360px 1fr; gap:36px; margin-top:20px; align-items:center;">
-    <div>
-      <img src="assets/distill-newyorker.jpg" alt="本やカメラの知識を蒸留して小さなチップへ一滴落とすガラス蒸留器のイラスト" style="width:100%; height:340px; object-fit:contain; display:block;">
+  <div class="h">蒸留と量子化：740M モデルを 780 KB にして 2 MB ボードへ収める</div>
+  <div class="hsub">EmbeddingGemma 2（約 1.5 GB）は 50 ドル基板の 750 倍大きいため、視覚知識を蒸留し int4 へ量子化します。</div>
+  <div style="margin-top:10px; text-align:center;">
+    <img src="assets/distill-newyorker.jpg" alt="4段階パイプライン：1. COCO写真アルバム例、2. EmbeddingGemma 2 への投入、3. 1.4M CNNへの蒸留、4. チップ上の int4 へ量子化" style="width:100%; max-height:365px; object-fit:contain; display:block; margin:0 auto;">
+  </div>
+  <div style="display:grid; grid-template-columns: 0.95fr 1.35fr 1.05fr 0.90fr; gap:14px; margin-top:26px;">
+    <div style="background:#fef7e0; border:1px solid #fbbc04; border-radius:12px; padding:11px 13px;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#d97706; color:#fff; font-size:13px; font-weight:700; flex-shrink:0;">1</span>
+        <div style="font-size:14.5px; font-weight:700; color:#b06000;">COCO データ準備</div>
+      </div>
+      <div style="font-size:13.5px; color:#3c4043; line-height:1.42; margin-top:6px;">キャプション付き写真 <b>118,287 枚</b>（<code>train2017</code>）を用意。</div>
     </div>
-    <div style="display:flex; flex-direction:column; gap:14px;">
-      <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:12px; padding:14px 18px;">
-        <div style="font-size:16px; font-weight:700; color:#174ea6;">1. 元の 512 次元空間（MRL）をそのまま使う</div>
-        <div style="font-size:16px; color:#3c4043; line-height:1.5; margin-top:4px;">EmbeddingGemma 2 の先頭 512 次元は単独で完結。テキスト符号化はクエリ変更時だけノート PC で 740M モデルを実行します。</div>
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:12px; padding:11px 13px;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#1a73e8; color:#fff; font-size:13px; font-weight:700; flex-shrink:0;">2</span>
+        <div style="font-size:14.5px; font-weight:700; color:#174ea6;">EmbeddingGemma 2 で抽出</div>
       </div>
-      <div style="background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:14px 18px;">
-        <div style="font-size:16px; font-weight:700; color:#202124;">2. ラベル不要で画像ベクトルを模倣学習</div>
-        <div style="font-size:16px; color:#3c4043; line-height:1.5; margin-top:4px;">9 層・<b>1.40M パラメータの小型 CNN</b> を <b>COCO 画像 118,287 枚</b>（40 epoch）で学習し、元モデルの画像ベクトルとの類似度を最大化。</div>
+      <div style="font-size:13.5px; color:#3c4043; line-height:1.42; margin-top:6px;">全写真を 740M モデルの <b>512-d MRL 空間</b>の目標ベクトルへ変換。</div>
+    </div>
+    <div style="background:#fff; border:1px solid #e8eaed; border-radius:12px; padding:11px 13px;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#202124; color:#fff; font-size:13px; font-weight:700; flex-shrink:0;">3</span>
+        <div style="font-size:14.5px; font-weight:700; color:#202124;">1.4M CNN へ蒸留</div>
       </div>
-      <div style="background:#f3fbf5; border:2px solid #188038; border-radius:12px; padding:14px 18px;">
-        <div style="font-size:16px; font-weight:700; color:#137333;">3. int4 量子化で 780 KB へ（7.2 倍圧縮）</div>
-        <div style="font-size:16px; color:#202124; line-height:1.5; margin-top:4px;">重みを 5.6 MB（fp32）→ <b>780 KB</b> まで縮小し、ボード内蔵 2 MB フラッシュにファームウェア込みで余裕収納。</div>
+      <div style="font-size:13.5px; color:#3c4043; line-height:1.42; margin-top:6px;">500 分の 1 の 9 層小型 CNN で 512-d 画像ベクトルを直接模倣学習。</div>
+    </div>
+    <div style="background:#f3fbf5; border:2px solid #188038; border-radius:12px; padding:11px 13px;">
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#188038; color:#fff; font-size:13px; font-weight:700; flex-shrink:0;">4</span>
+        <div style="font-size:14.5px; font-weight:700; color:#137333;">int4 量子化</div>
       </div>
+      <div style="font-size:13.5px; color:#202124; line-height:1.42; margin-top:6px;">fp32 重みを <b>int4 へ量子化（780 KB）</b>し、2 MB フラッシュへ収納。</div>
     </div>
   </div>
 </section>
