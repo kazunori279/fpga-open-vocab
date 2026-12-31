@@ -461,12 +461,16 @@ def run_calibrate_phase(b: Board, names: list[str], args) -> bool:
         return False
 
     empty_embs: list[list[float]] = []
+    img_path_empty: Path | None = None
     if args.empty:
-        cap_0 = capture_scene(b, EMPTY_NAME, need_image=False, n_samples=3,
+        cap_0 = capture_scene(b, EMPTY_NAME, need_image=True, n_samples=3,
                               speak=args.speak, auto_delay=args.auto_delay)
         if cap_0 is None:
             return False
         empty_embs = cap_0[1]
+        if cap_0[0]:
+            img_path_empty = Path("/tmp/calibrate_empty.png")
+            img_path_empty.write_bytes(cap_0[0][0])
 
     img_paths_a = []
     for i, png in enumerate(cap_a[0]):
@@ -485,9 +489,11 @@ def run_calibrate_phase(b: Board, names: list[str], args) -> bool:
         "labels": names,
         "image_paths_a": [str(p) for p in img_paths_a],
         "image_paths_b": [str(p) for p in img_paths_b],
+        "image_path_empty": str(img_path_empty) if img_path_empty else None,
         "student_a": cap_a[1],
         "student_b": cap_b[1],
         "student_empty": empty_embs,
+        "calibrate_mode": args.calibrate_mode,
         "gemini_model": args.gemini_model,
         "out_json": str(out_path),
     }))
@@ -641,6 +647,9 @@ def main() -> int:
     ap.add_argument("--calibrate", action="store_true",
                     help="capture 128x128 camera images + FPGA embeddings, analyze with Gemini VLM, "
                          "and dynamically optimize nuisance erasure before enrolment (2 classes)")
+    ap.add_argument("--calibrate-mode", choices=("auto", "text", "hybrid"), default="auto",
+                    help="query family for --calibrate: 'text' (100%% text-only for generalization), "
+                         "'hybrid' (text + teacher image), or 'auto' (includes FPGA prototype blend)")
     ap.add_argument("--gemini-model", default=None,
                     help="Gemini model for --calibrate (default: gemini-2.5-flash)")
     args = ap.parse_args()

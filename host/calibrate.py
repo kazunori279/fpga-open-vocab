@@ -196,23 +196,50 @@ def optimize_queries(
     student_a,
     student_b,
     student_empty=None,
+    img_empty=None,
+    mode: str = "auto",
 ) -> dict:
     """Dynamically select the best nuisance-erased query vectors for the real FPGA embeddings.
 
-    Evaluates pure text, image-anchored, and semantic-filtered hybrid bases,
-    running greedy forward selection over `nuisance_names` (via Gram-Schmidt
-    orthogonal erasure) and bounded contrast amplification to maximize both
-    A-vs-B separation and presence separation from `student_empty`.
+    `mode`:
+      - "text": 100% text-space queries (VLM descriptions + text nuisance erasure only).
+      - "hybrid": VLM text + background-subtracted teacher image embeddings.
+      - "auto": all families including background-subtracted FPGA student prototypes.
     """
     is_numpy = hasattr(text_diff, "dtype")
     t_pair = [_normalize([float(x) for x in row]) for row in text_diff]
     e_pair = ([_normalize([float(x) for x in row]) for row in img_teacher]
               if img_teacher is not None else None)
+    e_empty = (_normalize([float(x) for x in img_empty])
+               if img_empty is not None else None)
     n_vecs = [_normalize([float(x) for x in row]) for row in nuisance_vecs]
+    n_names = list(nuisance_names)
     sa = [[float(x) for x in row] for row in student_a]
     sb = [[float(x) for x in row] for row in student_b]
     se = ([[float(x) for x in row] for row in student_empty]
           if student_empty else None)
+
+    dim = len(t_pair[0])
+    se_mean = (_normalize([sum(r[i] for r in se) / len(se) for i in range(dim)])
+               if se else None)
+
+    # In non-text modes, also allow erasing empty-scene image / FPGA embeddings directly.
+    if mode != "text":
+        if e_empty is not None:
+            n_vecs.append(e_empty)
+            n_names.append("<empty_scene_img>")
+        if se_mean is not None:
+            n_vecs.append(se_mean)
+            n_names.append("<empty_scene_fpga>")
+
+    # Background-subtract teacher image embeddings when empty-scene image is available.
+    if e_pair is not None and e_empty is not None:
+        e_pair_bgsub = [
+            _normalize([ei - bg for ei, bg in zip(e_pair[k], e_empty, strict=True)])
+            for k in (0, 1)
+        ]
+    else:
+        e_pair_bgsub = e_pair
 
     baseline_joint, baseline_snr, _, _ = board_2d_snr(t_pair[0], t_pair[1], sa, sb, se)
     _, baseline_margin = fisher_snr(t_pair[0], t_pair[1], sa, sb)
@@ -220,30 +247,35 @@ def optimize_queries(
     families: list[tuple[str, float, list[list[float]]]] = [
         ("text", 1.0, t_pair),
     ]
-    if e_pair is not None:
+    if mode in ("auto", "hybrid") and e_pair_bgsub is not None:
         for name, beta in (("hybrid-75", 0.75), ("hybrid-50", 0.50),
                            ("hybrid-25", 0.25), ("image", 0.0)):
             blended = [
                 _normalize([beta * ti + (1.0 - beta) * ei
-                            for ti, ei in zip(t_pair[k], e_pair[k], strict=True)])
+                            for ti, ei in zip(t_pair[k], e_pair_bgsub[k], strict=True)])
                 for k in (0, 1)
             ]
             families.append((name, beta, blended))
-    # Also include a student-anchored hybrid so even if the 1.4M int4 student
-    # disagrees with the teacher on a subtle 128x128 cue, we always find a
-    # positive-margin direction while keeping VLM semantic grounding.
-    dim = len(t_pair[0])
-    s_mean = [
-        _normalize([sum(r[i] for r in sa) / len(sa) for i in range(dim)]),
-        _normalize([sum(r[i] for r in sb) / len(sb) for i in range(dim)]),
-    ]
-    for name, beta in (("student-50", 0.50), ("student-25", 0.25)):
-        blended = [
-            _normalize([beta * ti + (1.0 - beta) * si
-                        for ti, si in zip(t_pair[k], s_mean[k], strict=True)])
-            for k in (0, 1)
-        ]
-        families.append((name, beta, blended))
+
+    # Background-subtracted FPGA student prototypes blended with VLM text.
+    if mode == "auto":
+        va_mean = [sum(r[i] for r in sa) / len(sa) for i in range(dim)]
+        vb_mean = [sum(r[i] for r in sb) / len(sb) for i in range(dim)]
+        if se is not None:
+            ve_raw = [sum(r[i] for r in se) / len(se) for i in range(dim)]
+            s_mean = [
+                _normalize([va_mean[i] - ve_raw[i] for i in range(dim)]),
+                _normalize([vb_mean[i] - ve_raw[i] for i in range(dim)]),
+            ]
+        else:
+            s_mean = [_normalize(va_mean), _normalize(vb_mean)]
+        for name, beta in (("student-50", 0.50), ("student-25", 0.25)):
+            blended = [
+                _normalize([beta * ti + (1.0 - beta) * si
+                            for ti, si in zip(t_pair[k], s_mean[k], strict=True)])
+                for k in (0, 1)
+            ]
+            families.append((name, beta, blended))
 
     best: dict | None = None
     max_erase = min(6, len(n_vecs))
@@ -274,7 +306,7 @@ def optimize_queries(
             cur_joint = best_add_joint
             cur_pair = best_add_pair
 
-        erased_names = [nuisance_names[i] for i in selected_idx]
+        erased_names = [n_names[i] for i in selected_idx]
 
         # Cap contrast at 0.50 so q_A + q_B retains presence energy (`level` axis).
         for alpha in (0.0, 0.30, 0.50):
@@ -350,7 +382,10 @@ def build_gate_and_states(
     g_sd = max(math.sqrt(sum((x - g_mu) ** 2 for x in g_e) / max(1, len(g_e))), 0.004)
     z_gate_a = sum((_dot(gate_vec, v) - g_mu) / g_sd for v in sa) / len(sa)
     z_gate_b = sum((_dot(gate_vec, v) - g_mu) / g_sd for v in sb) / len(sb)
-    gate_thr = min(max(0.35 * min(z_gate_a, z_gate_b), 2.0), 3.5)
+    # Sweet spot for led_two(b = gate_z / gate_thr):
+    # - Empty-scene jitter (z <= +1.0) -> b <= 0.18 -> gamma < 0.02 (LED off).
+    # - Smaller/angled foreground state (z ~ +6..+15) -> b = 1.00 (full bright).
+    gate_thr = min(max(0.18 * min(z_gate_a, z_gate_b), 3.5), 5.5)
 
     # Project q_A, q_B orthogonally to mid_shift so z[A] - z[B] crosses zero
     # symmetrically halfway between A and B.
@@ -470,16 +505,23 @@ def analyze_scenes_with_gemini(
     png_images_b: list[bytes],
     labels: list[str],
     model: str | None = None,
+    png_empty: bytes | None = None,
 ) -> dict:
     """Ask Gemini VLM to pick the best candidate image per class and extract visual diffs + nuisances."""
     model = model or os.environ.get("CALIBRATE_GEMINI_MODEL") or DEFAULT_GEMINI_MODEL
     na, nb = len(png_images_a), len(png_images_b)
+    empty_note = (
+        "You are also given an EMPTY BACKGROUND image (with no object) so you can "
+        "precisely identify static background elements to put in nuisance_concepts.\n"
+        if png_empty is not None else ""
+    )
     prompt = (
         "You are calibrating a tiny 128x128 edge vision classifier that uses "
         "cosine similarity in a 512-d multimodal embedding space.\n"
         f"Classification intention: distinguish state A ({labels[0]!r}) from state B ({labels[1]!r}).\n"
         f"You are given {na} candidate camera frames for state A (indices 0..{na - 1}) "
-        f"and {nb} candidate camera frames for state B (indices 0..{nb - 1}).\n\n"
+        f"and {nb} candidate camera frames for state B (indices 0..{nb - 1}).\n"
+        f"{empty_note}\n"
         "Return ONLY a JSON object with:\n"
         f'1. "best_index_a": integer in 0..{na - 1} for the clearest, best-framed image of {labels[0]!r}.\n'
         f'2. "best_index_b": integer in 0..{nb - 1} for the clearest, best-framed image of {labels[1]!r}.\n'
@@ -488,12 +530,20 @@ def analyze_scenes_with_gemini(
         f'4. "good_indices_b": non-empty list of integers in 0..{nb - 1} that cleanly show {labels[1]!r} '
         "(exclude blurry, empty, or mid-transition frames).\n"
         '5. "diff_descriptions": list of 2 concrete, visually grounded English descriptions '
-        "(15-28 words each) comparing the chosen best image of state A vs state B at 128x128 resolution.\n"
+        "(15-28 words each) comparing ONLY the foreground visual differences of state A vs state B at 128x128.\n"
         '6. "nuisance_concepts": list of 5-8 short English noun phrases (2-5 words each) '
-        "describing visual elements SHARED by both images or irrelevant to the state change "
-        "(desk/table, wall, shadows, lighting, human hand, shared object category).\n"
+        "describing static background elements visible in the empty scene and elements SHARED by both states "
+        "(wall, desk, lighting, shadows, human hand, shared object category).\n"
     )
     parts: list[dict] = [{"text": prompt}]
+    if png_empty is not None:
+        parts.append({"text": "Empty background scene (no object):"})
+        parts.append({
+            "inlineData": {
+                "mimeType": "image/png",
+                "data": base64.b64encode(png_empty).decode("ascii"),
+            }
+        })
     for i, png in enumerate(png_images_a):
         parts.append({"text": f"State A ({labels[0]}) candidate {i}:"})
         parts.append({

@@ -464,10 +464,12 @@ class Encoder:
         labels = [str(x) for x in req["labels"]]
         img_paths_a = [Path(p) for p in req.get("image_paths_a", req.get("image_paths", [])[:1])]
         img_paths_b = [Path(p) for p in req.get("image_paths_b", req.get("image_paths", [])[1:2])]
+        img_path_empty = Path(req["image_path_empty"]) if req.get("image_path_empty") else None
         png_a = [p.read_bytes() for p in img_paths_a]
         png_b = [p.read_bytes() for p in img_paths_b]
+        png_empty = img_path_empty.read_bytes() if img_path_empty and img_path_empty.exists() else None
         analysis = calibrate.analyze_scenes_with_gemini(
-            png_a, png_b, labels, model=req.get("gemini_model")
+            png_a, png_b, labels, model=req.get("gemini_model"), png_empty=png_empty
         )
 
         best_a = analysis["best_index_a"]
@@ -492,7 +494,13 @@ class Encoder:
             )
             if nuisances else np.zeros((0, text_diff.shape[1]), dtype=np.float32)
         )
-        img_teacher = self.encode_images([img_paths_a[best_a], img_paths_b[best_b]])
+        if img_path_empty and img_path_empty.exists():
+            enc_imgs = self.encode_images([img_paths_a[best_a], img_paths_b[best_b], img_path_empty])
+            img_teacher = enc_imgs[:2]
+            img_empty = enc_imgs[2]
+        else:
+            img_teacher = self.encode_images([img_paths_a[best_a], img_paths_b[best_b]])
+            img_empty = None
 
         opt = calibrate.optimize_queries(
             text_diff=text_diff,
@@ -502,6 +510,8 @@ class Encoder:
             student_a=student_a,
             student_b=student_b,
             student_empty=req.get("student_empty"),
+            img_empty=img_empty,
+            mode=req.get("calibrate_mode", "auto"),
         )
         student_empty = req.get("student_empty") or []
         one_pass = bool(req.get("one_pass", True)) and len(student_empty) >= 2
