@@ -12,6 +12,9 @@ The images remain unchanged and retain their original proportions.
 | `digico.jpg` | The Blackbird Academy, Wikimedia Commons (CC BY-SA 2.0), reused from `xls32-fpga-synth` | DiGiCo SD5 digital mixing console |
 | `f35.jpg` | U.S. Air Force / SSgt. K. Slivinske (public domain), reused from `xls32-fpga-synth` | F-35 Lightning II variants in flight |
 | `ul3524.png` | © Advanced Micro Devices, Inc., amd.com, reused from `xls32-fpga-synth` | AMD Alveo UL3524 accelerator card |
+| `decision-chip-cutaway.jpg` | Generated with Nano Banana (Gemini image generation) for `ml-engineers` decks | Isometric hardware cutaway illustration |
+| `tiling-sram-cutaway.jpg` | Generated with Nano Banana (Gemini image generation) for `ml-engineers` decks | Isometric CNN-to-BRAM tiling illustration |
+| `forgix-neon-5pairs-demo.mp4` | Recorded 2026-12-31 on Forgix RP2354A + Trion T8 (author's own hardware demo, 40s, 3.89 MB) | 5 live object pairs with 1-pass Gemini VLM calibration |
 
 The product images belong to their respective owners and are not covered by
 this repository's Apache-2.0 license.
