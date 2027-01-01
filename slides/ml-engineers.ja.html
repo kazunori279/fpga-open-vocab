@@ -965,7 +965,7 @@
 
 <section class="slide">
   <div class="h">まずは MCU 単体バージョンから作る</div>
-  <div class="hsub">専用回路を作る前に、1.40M int4 モデルを Raspberry Pi マイコンのシングルコア（Core 0）上の素の C コードで完全動作させました。</div>
+  <div class="hsub">専用回路を作る前に、1.40M int4 モデルを Raspberry Pi マイコンの Core 0 上で ARM SIMD（<code>SMLAD</code>）最適化 C コードとして動作させました。</div>
   <div class="split" style="grid-template-columns: 650px 1fr; gap:24px; margin-top:20px; align-items:center;">
     <div>
       <div class="svg-stage" style="margin-top:0; padding:12px 14px;">
@@ -1087,7 +1087,7 @@
           150 MHz 定格時 : <b>3,359 ms / 枚</b> (0.30 fps)<br>
           320 MHz 昇圧時 : <b>2,843 ms / 枚</b> (0.35 fps)
         </div>
-        <div style="font-size:14.2px; color:#3c4043; margin-top:7px; line-height:1.48;"><b>1 枚 約 3 秒では応答が重すぎる</b>ため、ボトルネックを専用回路で潰す必要があります。</div>
+        <div style="font-size:14.2px; color:#3c4043; margin-top:7px; line-height:1.48;"><b>ARM SIMD 最適化済みでも 1 枚 約 3 秒では応答が重すぎる</b>ため、ボトルネックを専用回路で潰す必要があります。</div>
       </div>
     </div>
   </div>
@@ -1220,7 +1220,7 @@
         <rect width="36" height="36" rx="9" fill="#fce8e6"/>
         <path d="M18 11v9M18 24.5h.01" stroke="#d93025" stroke-width="2.6" stroke-linecap="round"/>
       </svg>
-      <div><b style="color:#c5221f;">根本原因：</b>Cortex-M33 は汎用スカラ CPU のため、命令フェッチ・ループ制御・int4 展開に大半の時間を消費。</div>
+      <div><b style="color:#c5221f;">根本原因：</b>ARM SIMD（<code>SMLAD</code>・1 命令 2 MAC）を使っても、Cortex-M33 は命令フェッチ・ループ制御・int4 展開に大半の時間を消費。</div>
     </div>
     <div style="display:flex; align-items:center; gap:14px; background:#f3fbf5; border:2px solid #188038; border-radius:10px; padding:12px 16px; font-size:17.5px; line-height:1.45; color:#202124;">
       <svg width="30" height="30" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">

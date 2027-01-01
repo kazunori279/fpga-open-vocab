@@ -957,7 +957,7 @@
 
 <section class="slide">
   <div class="h">Start with the MCU-only version</div>
-  <div class="hsub">Before designing any custom silicon, we ran the exact 1.40M int4 model in plain C on a single core (Core 0) of the Raspberry Pi MCU.</div>
+  <div class="hsub">Before designing any custom silicon, we ran the exact 1.40M int4 model in C with ARM SIMD (<code>SMLAD</code>) on a single core (Core 0) of the Raspberry Pi MCU.</div>
   <div class="split" style="grid-template-columns: 650px 1fr; gap:24px; margin-top:20px; align-items:center;">
     <div>
       <div class="svg-stage" style="margin-top:0; padding:12px 14px;">
@@ -1079,7 +1079,7 @@
           @ 150 MHz default : <b>3,359 ms / frame</b> (0.30 fps)<br>
           @ 320 MHz boosted : <b>2,843 ms / frame</b> (0.35 fps)
         </div>
-        <div style="font-size:14.5px; color:#3c4043; margin-top:7px; line-height:1.45;"><b>Waiting ~3 seconds per frame feels sluggish</b>—to hit ~3.3 fps on a $50 board, we must accelerate the bottleneck.</div>
+        <div style="font-size:14.5px; color:#3c4043; margin-top:7px; line-height:1.45;"><b>Even with ARM SIMD, ~3 seconds per frame feels sluggish</b>—to hit ~3.3 fps on a $50 board, we must accelerate the bottleneck.</div>
       </div>
     </div>
   </div>
@@ -1212,7 +1212,7 @@
         <rect width="36" height="36" rx="9" fill="#fce8e6"/>
         <path d="M18 11v9M18 24.5h.01" stroke="#d93025" stroke-width="2.6" stroke-linecap="round"/>
       </svg>
-      <div><b style="color:#c5221f;">Root cause:</b> Cortex-M33 is a general-purpose scalar CPU—it spends most cycles fetching instructions, indexing loops, and unpacking int4 nibbles.</div>
+      <div><b style="color:#c5221f;">Root cause:</b> Even with ARM SIMD (<code>SMLAD</code>, 2 MACs/inst), Cortex-M33 spends most cycles on instruction fetch, loop overhead, and unpacking int4 nibbles.</div>
     </div>
     <div style="display:flex; align-items:center; gap:14px; background:#f3fbf5; border:2px solid #188038; border-radius:10px; padding:12px 16px; font-size:18px; line-height:1.42; color:#202124;">
       <svg width="30" height="30" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
