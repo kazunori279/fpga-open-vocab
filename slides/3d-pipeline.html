@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Interactive Pipeline — Forgix Multimodal Decision Chip</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 35%, #131c31 0%, #090e1a 100%);
+    font-family: 'Roboto', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #e8eaed;
+    user-select: none;
+  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  #labels-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .lbl3d {
+    position: absolute; transform: translate(-50%, -50%);
+    padding: 4px 9px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+    background: rgba(11, 17, 32, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #f1f5f9; box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    transition: opacity 0.25s ease;
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .lbl3d.blue  { border-color: #60a5fa; color: #dbeafe; }
+  .lbl3d.green { border-color: #4ade80; color: #dcfce7; }
+  .lbl3d.amber { border-color: #fbbf24; color: #fef3c7; }
+  .lbl3d.red   { border-color: #f87171; color: #fee2e2; }
+  .lbl3d.dim   { opacity: 0.22 !important; }
+
+  /* Top HUD */
+  #top-hud {
+    position: fixed; top: 12px; left: 14px; right: 14px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    pointer-events: none; gap: 12px; z-index: 10;
+  }
+  #stage-card {
+    pointer-events: auto; max-width: 560px;
+    background: rgba(11, 17, 32, 0.88);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    border-radius: 12px; padding: 10px 15px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+  }
+  #stage-badge {
+    display: inline-block; font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.06em; padding: 2px 8px; border-radius: 999px;
+    background: #1a73e8; color: #fff; margin-bottom: 4px;
+  }
+  #stage-title { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.25; }
+  #stage-desc { font-size: 12.2px; color: #cbd5e1; line-height: 1.42; margin-top: 3px; }
+
+  #top-right-col {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    pointer-events: none;
+  }
+  #top-right { pointer-events: auto; display: flex; gap: 7px; align-items: center; }
+
+  /* Live Algorithm Inspector Panel */
+  #algo-card {
+    pointer-events: auto; width: 350px;
+    background: rgba(11, 17, 32, 0.90);
+    border: 1px solid rgba(74, 222, 128, 0.40);
+    border-radius: 11px; padding: 10px 13px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    font-size: 11.8px; line-height: 1.45;
+  }
+  #algo-hdr {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: #4ade80; margin-bottom: 5px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  #algo-body { color: #e2e8f0; font-family: 'Roboto Mono', monospace; font-size: 11.2px; }
+  #algo-body .hi-b { color: #93c5fd; font-weight: 700; }
+  #algo-body .hi-g { color: #86efac; font-weight: 700; }
+  #algo-body .hi-a { color: #fde68a; font-weight: 700; }
+  #algo-body .hi-r { color: #fca5a5; font-weight: 700; }
+  #algo-body .row  { margin-top: 3px; }
+  .mini-bar-wrap {
+    margin-top: 6px; background: rgba(30,41,59,0.9); border-radius: 5px;
+    height: 7px; overflow: hidden; border: 1px solid rgba(148,163,184,0.25);
+  }
+  .mini-bar { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width 0.08s linear; }
+  .gantt-mini { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .gantt-row { display: grid; grid-template-columns: 48px repeat(5, 1fr); gap: 3px; align-items: center; font-size: 9.5px; }
+  .gantt-lbl { color: #94a3b8; font-weight: 700; }
+  .gantt-cell {
+    text-align: center; padding: 2px 1px; border-radius: 3px;
+    background: rgba(30, 41, 59, 0.7); color: #64748b; border: 1px solid rgba(148,163,184,0.15);
+    transition: all 0.12s;
+  }
+  .gantt-cell.on-b { background: #1d4ed8; color: #fff; border-color: #93c5fd; font-weight: 700; }
+  .gantt-cell.on-a { background: #d97706; color: #fff; border-color: #fde68a; font-weight: 700; }
+  .gantt-cell.on-g { background: #15803d; color: #fff; border-color: #86efac; font-weight: 700; }
+  .gantt-cell.on-r { background: #dc2626; color: #fff; border-color: #fca5a5; font-weight: 700; }
+
+  .btn {
+    appearance: none; border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.88); color: #e2e8f0;
+    border-radius: 8px; padding: 5px 10px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; backdrop-filter: blur(6px); transition: all 0.15s;
+  }
+  .btn:hover { background: rgba(30, 41, 59, 0.96); border-color: #60a5fa; color: #fff; }
+  .btn.active { background: #1a73e8; border-color: #60a5fa; color: #fff; }
+
+  /* Bottom Control Bar */
+  #bottom-hud {
+    position: fixed; bottom: 10px; left: 14px; right: 14px;
+    background: rgba(11, 17, 32, 0.90);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 12px; padding: 8px 13px;
+    backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; gap: 7px; z-index: 10;
+  }
+  .stage-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .pill {
+    appearance: none; border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.65); color: #cbd5e1;
+    border-radius: 999px; padding: 4px 10px; font-size: 11.2px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .pill:hover { border-color: #60a5fa; color: #fff; }
+  .pill.active { background: #1a73e8; border-color: #93c5fd; color: #fff; }
+  .controls-row { display: flex; align-items: center; gap: 9px; }
+  #scrubber { flex: 1; accent-color: #3b82f6; cursor: pointer; height: 5px; }
+  #time-readout {
+    font-family: 'Roboto Mono', monospace; font-size: 11.2px; color: #94a3b8;
+    min-width: 72px; text-align: right;
+  }
+  #hint { font-size: 10.8px; color: #94a3b8; white-space: nowrap; }
+  @media (max-width: 820px) {
+    #algo-card { width: 260px; font-size: 10.5px; }
+    #hint { display: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+<div id="labels-layer"></div>
+
+<div id="top-hud">
+  <div id="stage-card">
+    <div id="stage-badge">STAGE 1 / 6</div>
+    <div id="stage-title">Loading 3D pipeline…</div>
+    <div id="stage-desc"></div>
+  </div>
+  <div id="top-right-col">
+    <div id="top-right">
+      <button id="btn-cam" class="btn active">Auto Cam</button>
+      <button id="btn-lang" class="btn">JA / EN</button>
+    </div>
+    <div id="algo-card">
+      <div id="algo-hdr"><span>⚡</span><span id="algo-hdr-txt">LIVE ALGORITHM</span></div>
+      <div id="algo-body"></div>
+    </div>
+  </div>
+</div>
+
+<div id="bottom-hud">
+  <div class="stage-pills" id="stage-pills"></div>
+  <div class="controls-row">
+    <button id="btn-play" class="btn active" style="min-width:72px;">Pause</button>
+    <button id="btn-speed" class="btn" style="min-width:46px;">1×</button>
+    <input id="scrubber" type="range" min="0" max="38" step="0.02" value="0">
+    <span id="time-readout">0.0 / 38.0s</span>
+    <span id="hint">Drag to orbit · Scroll to zoom</span>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const params = new URLSearchParams(location.search);
+let lang = (params.get('lang') || (navigator.language.startsWith('ja') ? 'ja' : 'en')).startsWith('ja') ? 'ja' : 'en';
+
+const TOTAL_DUR = 38.0;
+const STAGES = [
+  {
+    start: 0.0, end: 5.5,
+    camPos: [-20.5, 6.2, 13.0], camTarget: [-21.2, 2.0, 0.0],
+    pill: { en: '1. Glass → Cam', ja: '1. グラス→カメラ' },
+    title: {
+      en: 'Water Glass → ArduCam (128×128 RGB → int8)',
+      ja: '水入りグラス → ArduCam（128×128 RGB → int8）'
+    },
+    desc: {
+      en: 'ArduCam SPI captures a 128×128×3 RGB frame of the water glass and quantizes pixels to int8 for the 9-layer CNN.',
+      ja: 'ArduCam SPI が水入りグラスを 128×128×3 RGB で撮影し、9 層 CNN 向けに int8 量子化します。'
+    },
+    algoHdr: { en: 'STAGE 1 · IMAGE CAPTURE', ja: 'STAGE 1 · カメラ入力＆量子化' }
+  },
+  {
+    start: 5.5, end: 13.0,
+    camPos: [-8.5, 7.6, 16.0], camTarget: [-9.2, 2.2, 0.0],
+    pill: { en: '2. 9-Layer Tiling', ja: '2. 9層タイル＆パス分割' },
+    title: {
+      en: '9-Layer CNN → 174 Spatial Tiles & 1,856 Channel Passes',
+      ja: '9 層 CNN を 174 空間タイル・1,856 チャネルパスへ分解'
+    },
+    desc: {
+      en: 'Because Forgix’s FPGA only has 15 KB BRAM, each layer (L1–L8) is sliced into ≤2 KB row strips + multi-pass channel chunks.',
+      ja: 'Forgix の FPGA メモリはわずか 15 KB。L1〜L8 を 2 KB 以下の横帯タイルとチャネルパスへ論理分割します。'
+    },
+    algoHdr: { en: 'STAGE 2 · FLASHATTENTION-STYLE TILING', ja: 'STAGE 2 · 15 KB 空間タイル＆パス分割' }
+  },
+  {
+    start: 13.0, end: 19.5,
+    camPos: [5.4, 8.2, 11.4], camTarget: [5.0, 1.1, 0.0],
+    pill: { en: '3. MCU Dual-Core', ja: '3. MCU両コア＆3線転送' },
+    title: {
+      en: 'RP2354A Overlap: Core 1 Packs Pass p+1 While Core 0 Clocks FPGA',
+      ja: 'RP2354A 並列協調：Core 1 が次パス準備・Core 0 が 3 線転送'
+    },
+    desc: {
+      en: 'Core 1 reads 780 KB int4 weights from 2 MB Flash & prepares pass p+1 in 520 KB SRAM; Core 0 streams ACT/WGT/RUN over 3-bit WIDE PIO.',
+      ja: 'Core 1 が 2 MB Flash の int4 重みと次パス p+1 を準備する裏で、Core 0 が 3-bit WIDE リンクで ACT/WGT/RUN を連続送信。'
+    },
+    algoHdr: { en: 'STAGE 3 · DUAL-CORE PIPELINE (GANTT)', ja: 'STAGE 3 · Core 1 / Core 0 並列パイプライン' }
+  },
+  {
+    start: 19.5, end: 28.0,
+    camPos: [13.0, 7.6, 9.6], camTarget: [12.4, 1.4, 0.0],
+    pill: { en: '4. FPGA Conv & 16-MAC', ja: '4. FPGA畳み込み＆16-MAC' },
+    title: {
+      en: 'Inside Trion T8: im2col_feed (3×3) → 8 DSP + 8 LUT Shift-Add MACs',
+      ja: 'Trion T8 内部：im2col_feed（3×3）→ DSP 8＋LUT 8 シフト加算'
+    },
+    desc: {
+      en: 'Hardware im2col_feed slides a 3×3 window + auto 0-pad; 8 green DSPs + 8 blue 2-stage LUT shift-add units compute 16 MACs/clk into 8 KB int32.',
+      ja: 'ハードウェア im2col_feed が 3×3 窓と 0 パディングを自動走査。緑 DSP 8 基＋青 2 段 LUT 乗算器 8 基が 16 MAC/拍で int32 累算→DRAIN。'
+    },
+    algoHdr: { en: 'STAGE 4 · GEMINI 4 NEON RTL (54.29 MHz)', ja: 'STAGE 4 · Neon 自律生成 RTL (54.29 MHz)' }
+  },
+  {
+    start: 28.0, end: 33.0,
+    camPos: [22.0, 6.2, 11.4], camTarget: [21.6, 2.5, 0.0],
+    pill: { en: '5. L9 & Cosine Match', ja: '5. L9＆コサイン類似度' },
+    title: {
+      en: 'L9 Head (AvgPool + 256→512) → 512-d Cosine Similarity Match',
+      ja: 'L9（AvgPool＋線形 256→512）→ コサイン類似度で判定'
+    },
+    desc: {
+      en: 'After all 8 layers finish in MCU SRAM, Core 0 runs L9 (<1 ms). Image vector v_img aligns tightly with "water glass" (small θ₁ → highest cos θ).',
+      ja: '全 8 層完了後、Core 0 が L9 を 1 ms 未満で実行。画像ベクトル v_img が "water glass" と最小角度 θ₁ で一致します。'
+    },
+    algoHdr: { en: 'STAGE 5 · ON-DEVICE COSINE SCORING', ja: 'STAGE 5 · オンデバイス内積判定' }
+  },
+  {
+    start: 33.0, end: 38.0,
+    camPos: [13.5, 9.2, 17.5], camTarget: [10.8, 1.6, 0.0],
+    pill: { en: '6. RED LED (304 ms)', ja: '6. 赤 LED 点灯 (304ms)' },
+    title: {
+      en: 'Forgix RGB LED Ignites RED ("water glass") — 304 ms Offline',
+      ja: 'Forgix RGB LED が赤点灯（"water glass"）— 304 ms 完全オフライン'
+    },
+    desc: {
+      en: 'All 174 tiles & 1,856 passes finished in 304 ms (~3.3 fps), 512/512 floats bit-exact vs Python, 0 link/CRC errors on a ~$50 board.',
+      ja: '全 174 タイル・1,856 パスを 304 ms（約 3.3 fps）で完走。Python と 512/512 完全一致・通信/CRC エラー 0。'
+    },
+    algoHdr: { en: 'STAGE 6 · LIVE HARDWARE VERIFIED', ja: 'STAGE 6 · 実機検証サマリー' }
+  }
+];
+
+// ── Hi-DPI CanvasTexture Factory (Pictograms + Crisp Labels on 3D Chips!) ──
+function makeChipTexture({ bg, border, title, sub, icon, accent = '#ffffff', w = 256, h = 256 }) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(8, 8, w - 16, h - 16);
+
+  // Draw crisp vector pictogram in top half
+  ctx.save();
+  ctx.translate(w / 2, h * 0.34);
+  ctx.strokeStyle = accent;
+  ctx.fillStyle = accent;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (icon === 'wave') {
+    ctx.beginPath();
+    ctx.moveTo(-58, 12); ctx.lineTo(-32, 12); ctx.lineTo(-14, -26);
+    ctx.lineTo(14, 28); ctx.lineTo(32, -8); ctx.lineTo(58, -8);
+    ctx.stroke();
+  } else if (icon === 'tiles') {
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+      const x = -42 + c * 48, y = -34 + r * 40;
+      if (r === 1 && c === 1) ctx.strokeRect(x, y, 36, 30);
+      else ctx.fillRect(x, y, 36, 30);
+    }
+  } else if (icon === 'sram') {
+    ctx.strokeRect(-46, -34, 92, 68);
+    for (let i = -16; i <= 16; i += 16) {
+      ctx.beginPath(); ctx.moveTo(-30, i); ctx.lineTo(30, i); ctx.stroke();
+    }
+  } else if (icon === 'cube') {
+    ctx.beginPath(); ctx.moveTo(0, -38); ctx.lineTo(38, -18); ctx.lineTo(0, 2); ctx.lineTo(-38, -18); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath(); ctx.moveTo(-38, -18); ctx.lineTo(0, 2); ctx.lineTo(0, 42); ctx.lineTo(-38, 22); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath(); ctx.moveTo(38, -18); ctx.lineTo(0, 2); ctx.lineTo(0, 42); ctx.lineTo(38, 22); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+  } else if (icon === 'mul') {
+    ctx.beginPath(); ctx.moveTo(-26, -26); ctx.lineTo(26, 26); ctx.moveTo(26, -26); ctx.lineTo(-26, 26); ctx.stroke();
+  } else if (icon === 'shift') {
+    ctx.font = 'bold 54px Roboto Mono, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('<<+', 0, 2);
+  } else if (icon === 'sigma') {
+    ctx.font = 'bold 74px Georgia, serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Σ', 0, 2);
+  }
+  ctx.restore();
+
+  // Title & subtitle
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 34px Roboto, Noto Sans JP, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, w / 2, h * 0.72);
+  if (sub) {
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '600 23px Roboto Mono, monospace';
+    ctx.fillText(sub, w / 2, h * 0.88);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+// Water glass 128x128 RGB pixel-art texture for the captured frame
+function makeWaterGlassFrameTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 128; cv.height = 128;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 128, 128);
+  // Subtle pixel grid
+  ctx.strokeStyle = 'rgba(56,189,248,0.18)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 128; i += 16) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 128); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(128, i); ctx.stroke();
+  }
+  // Glass silhouette + blue water
+  ctx.fillStyle = 'rgba(56,189,248,0.75)';
+  ctx.beginPath(); ctx.moveTo(38, 56); ctx.lineTo(90, 56); ctx.lineTo(84, 106); ctx.lineTo(44, 106); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(34, 24); ctx.lineTo(94, 24); ctx.lineTo(84, 106); ctx.lineTo(44, 106); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('128×128 int8', 64, 122);
+  return new THREE.CanvasTexture(cv);
+}
+
+// CNN Layer front face texture showing layer name + tile strip lines
+function makeLayerTexture(title, dims, isTiled) {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = isTiled ? 'rgba(30, 64, 175, 0.72)' : 'rgba(29, 78, 216, 0.55)';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, 248, 248);
+  if (isTiled) {
+    // Draw 4 horizontal row-strip tile bands
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i === 1 ? 'rgba(245, 158, 11, 0.65)' : 'rgba(96, 165, 250, 0.18)';
+      ctx.fillRect(10, 12 + i * 58, 236, 52);
+      ctx.strokeStyle = i === 1 ? '#fde68a' : 'rgba(147, 197, 253, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(10, 12 + i * 58, 236, 52);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 20px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`Tile ${i} (≤2KB)`, 128, 45 + i * 58);
+    }
+  } else {
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 46px Roboto, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(title, 128, 112);
+    ctx.fillStyle = '#bfdbfe'; ctx.font = 'bold 28px Roboto Mono, monospace';
+    ctx.fillText(dims, 128, 162);
+  }
+  return new THREE.CanvasTexture(cv);
+}
+
+// ── Renderer, Scene, Camera ─────────────────────────────────────────────────
+const wrap = document.getElementById('canvas-wrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0b1120, 0.011);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(-20.5, 6.2, 13.0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxDistance = 65;
+controls.minDistance = 4;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+let autoCam = true;
+const btnCam = document.getElementById('btn-cam');
+controls.addEventListener('start', () => {
+  if (autoCam) { autoCam = false; btnCam.classList.remove('active'); }
+});
+
+// ── Lighting & Stage Floor ──────────────────────────────────────────────────
+scene.add(new THREE.AmbientLight(0xdbeafe, 0.78));
+const dir1 = new THREE.DirectionalLight(0xffffff, 1.35);
+dir1.position.set(14, 24, 18);
+scene.add(dir1);
+const dir2 = new THREE.DirectionalLight(0x60a5fa, 0.65);
+dir2.position.set(-22, 12, -14);
+scene.add(dir2);
+
+const grid = new THREE.GridHelper(90, 45, 0x253554, 0x162036);
+grid.position.y = -0.02;
+scene.add(grid);
+
+const rail = new THREE.Mesh(
+  new THREE.BoxGeometry(58, 0.08, 9.6),
+  new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.3 })
+);
+rail.position.set(1, -0.06, 0);
+scene.add(rail);
+
+// ── Projected 3D Labels ─────────────────────────────────────────────────────
+const labelsLayer = document.getElementById('labels-layer');
+const labelItems = [];
+function addLabel(pos, textEn, textJa, cls = '', activeStages = null) {
+  const el = document.createElement('div');
+  el.className = 'lbl3d ' + cls;
+  labelsLayer.appendChild(el);
+  const item = { pos: new THREE.Vector3(...pos), textEn, textJa, el, activeStages };
+  labelItems.push(item);
+  return item;
+}
+
+// ── 1. WATER GLASS & ARDUCAM (x = -24 .. -18) ───────────────────────────────
+const glassGroup = new THREE.Group();
+glassGroup.position.set(-24.2, 0, 0);
+scene.add(glassGroup);
+
+const coaster = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.7, 1.85, 0.25, 32),
+  new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+);
+coaster.position.y = 0.125;
+glassGroup.add(coaster);
+
+const glassMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.15, 0.85, 2.9, 32, 1, true),
+  new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.36, roughness: 0.08, side: THREE.DoubleSide })
+);
+glassMesh.position.y = 1.72;
+glassGroup.add(glassMesh);
+
+const glassBot = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.84, 0.84, 0.15, 28),
+  new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55, roughness: 0.1 })
+);
+glassBot.position.y = 0.32;
+glassGroup.add(glassBot);
+
+const waterMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.03, 0.82, 2.05, 32),
+  new THREE.MeshPhysicalMaterial({
+    color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35,
+    transparent: true, opacity: 0.75, roughness: 0.12
+  })
+);
+waterMesh.position.y = 1.42;
+glassGroup.add(waterMesh);
+
+// Detailed ArduCam PCB + Lens Barrel
+const camGroup = new THREE.Group();
+camGroup.position.set(-18.6, 1.7, 0);
+scene.add(camGroup);
+camGroup.add(new THREE.Mesh(
+  new THREE.BoxGeometry(0.35, 1.85, 1.85),
+  new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.45, metalness: 0.3 })
+));
+const camMount = new THREE.Mesh(
+  new THREE.BoxGeometry(0.65, 1.15, 1.15),
+  new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.6 })
+);
+camMount.position.x = -0.45;
+camGroup.add(camMount);
+const camLens = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.48, 0.54, 0.72, 24),
+  new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2, metalness: 0.8 })
+);
+camLens.rotation.z = Math.PI / 2; camLens.position.x = -1.0;
+camGroup.add(camLens);
+const lensRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.42, 0.055, 12, 28),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+);
+lensRing.rotation.y = Math.PI / 2; lensRing.position.x = -1.36;
+camGroup.add(lensRing);
+
+const frustumMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14, side: THREE.DoubleSide });
+const frustum = new THREE.Mesh(new THREE.ConeGeometry(1.9, 4.3, 4, 1, true), frustumMat);
+frustum.rotation.z = -Math.PI / 2; frustum.rotation.x = Math.PI / 4; frustum.position.set(-3.4, 0, 0);
+camGroup.add(frustum);
+
+// Captured 128x128 RGB Frame showing actual pixel-grid water glass texture!
+const rgbFrameTex = makeWaterGlassFrameTexture();
+const rgbFrame = new THREE.Mesh(
+  new THREE.BoxGeometry(0.14, 2.4, 2.4),
+  new THREE.MeshStandardMaterial({ map: rgbFrameTex, emissive: 0x0ea5e9, emissiveIntensity: 0.25, transparent: true, opacity: 0.94 })
+);
+rgbFrame.position.set(-17.4, 1.85, 0);
+scene.add(rgbFrame);
+
+addLabel([-24.2, 3.85, 0], '🥤 Water Glass', '🥤 水入りグラス', 'blue', [0]);
+addLabel([-18.6, 3.4, 0], '📷 ArduCam (128×128 RGB)', '📷 ArduCam (128×128 RGB)', 'blue', [0]);
+
+// ── 2. 9-LAYER CNN 3D TENSOR STACK (Textured with Layer Specs & Tile Strips!) ─
+const cnnGroup = new THREE.Group();
+scene.add(cnnGroup);
+
+const layerSpecs = [
+  { name: 'L1',    dims: '64²×32 int8',  x: -14.0, h: 3.6, w: 3.6, d: 0.45, tiled: false },
+  { name: 'L2–3',  dims: '32²×64 int4',  x: -11.9, h: 2.9, w: 2.9, d: 0.72, tiled: false },
+  { name: 'L4–5',  dims: '16²×128 int4', x:  -9.5, h: 2.4, w: 2.4, d: 1.15, tiled: true  },
+  { name: 'L6–7',  dims: '8²×192 int4',  x:  -6.9, h: 1.8, w: 1.8, d: 1.48, tiled: false },
+  { name: 'L8',    dims: '4²×256 int4',  x:  -4.4, h: 1.35, w: 1.35, d: 1.85, tiled: false },
+];
+const cnnMeshes = [];
+for (const ls of layerSpecs) {
+  const geo = new THREE.BoxGeometry(ls.d, ls.h, ls.w);
+  const tex = makeLayerTexture(ls.name, ls.dims, ls.tiled);
+  const matSide = new THREE.MeshPhysicalMaterial({
+    color: 0x3b82f6, emissive: 0x1d4ed8, emissiveIntensity: 0.2,
+    transparent: true, opacity: 0.55, roughness: 0.25
+  });
+  const matFace = new THREE.MeshStandardMaterial({
+    map: tex, emissive: 0x1e40af, emissiveIntensity: 0.25, transparent: true, opacity: 0.88
+  });
+  const m = new THREE.Mesh(geo, [matSide, matSide, matSide, matSide, matFace, matFace]);
+  m.position.set(ls.x, 2.05, 0);
+  m.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(geo),
+    new THREE.LineBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.75 })
+  ));
+  cnnGroup.add(m);
+  cnnMeshes.push({ mesh: m, mat: matFace, spec: ls });
+}
+
+const scanPlane = new THREE.Mesh(
+  new THREE.BoxGeometry(0.08, 4.1, 4.1),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48 })
+);
+scanPlane.position.set(-14.5, 2.05, 0);
+scene.add(scanPlane);
+
+// Glowing Tile sliced from L5 (with channel-pass subdivisions!)
+const flyingTile = new THREE.Group();
+const tileBody = new THREE.Mesh(
+  new THREE.BoxGeometry(1.16, 0.50, 2.42),
+  new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.78, roughness: 0.2 })
+);
+tileBody.add(new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1.16, 0.50, 2.42)),
+  new THREE.LineBasicMaterial({ color: 0xfef3c7 })
+));
+flyingTile.add(tileBody);
+flyingTile.position.set(-9.5, 2.4, 0);
+scene.add(flyingTile);
+
+addLabel([-9.5, 4.45, 0], '🧱 9-Layer CNN (L1–L8 → 174 Tiles · 1,856 Passes)', '🧱 9 層 CNN（L1〜L8 → 174 タイル・1,856 パス）', 'blue', [1]);
+addLabel([-9.5, 0.25, 2.1], '✂️ Tile 1 (≤2 KB strip + 8 KB int32 acc)', '✂️ 切り出しタイル（2 KB 入力＋8 KB 累算）', 'amber', [1]);
+
+// ── 3. FORGIX PCB: RP2354A MCU + 3-BIT WIDE LINK + TRION T8 FPGA ───────────
+const pcbGroup = new THREE.Group();
+pcbGroup.position.set(8.5, 0, 0);
+scene.add(pcbGroup);
+
+const pcb = new THREE.Mesh(
+  new THREE.BoxGeometry(16.6, 0.36, 7.8),
+  new THREE.MeshStandardMaterial({ color: 0x0f2922, roughness: 0.55, metalness: 0.25 })
+);
+pcb.position.y = 0.22;
+pcbGroup.add(pcb);
+
+const pinMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85, roughness: 0.25 });
+for (let i = -7; i <= 7; i++) {
+  for (const zSign of [-1, 1]) {
+    const pin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.42), pinMat);
+    pin.position.set(i * 1.02, 0.42, zSign * 3.65);
+    pcbGroup.add(pin);
+  }
+}
+
+// Helper for textured top-face chip block
+function makeTexturedBox(w, h, d, topTex, sideColor, emissiveHex) {
+  const sideMat = new THREE.MeshStandardMaterial({ color: sideColor, emissive: emissiveHex, emissiveIntensity: 0.25, roughness: 0.35 });
+  const topMat  = new THREE.MeshStandardMaterial({ map: topTex, emissive: emissiveHex, emissiveIntensity: 0.18, roughness: 0.3 });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+  return { mesh, topMat, sideMat };
+}
+
+// ── RP2354A MCU Package (local x = -4.4) ──
+const mcuGroup = new THREE.Group();
+mcuGroup.position.set(-4.4, 0.42, 0);
+pcbGroup.add(mcuGroup);
+
+const mcuBase = new THREE.Mesh(
+  new THREE.BoxGeometry(5.3, 0.42, 5.5),
+  new THREE.MeshPhysicalMaterial({ color: 0x1e3a8a, transparent: true, opacity: 0.38, roughness: 0.25 })
+);
+mcuBase.position.y = 0.21;
+mcuBase.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.3, 0.42, 5.5)), new THREE.LineBasicMaterial({ color: 0x60a5fa })));
+mcuGroup.add(mcuBase);
+
+const texC0    = makeChipTexture({ bg: '#1d4ed8', border: '#93c5fd', title: 'CORE 0', sub: 'DMA / CLK', icon: 'wave', accent: '#ffffff' });
+const texC1    = makeChipTexture({ bg: '#b45309', border: '#fde68a', title: 'CORE 1', sub: 'TILE / ReLU', icon: 'tiles', accent: '#fef3c7' });
+const texSRAM  = makeChipTexture({ bg: '#0369a1', border: '#7dd3fc', title: '520 KB', sub: 'SRAM', icon: 'sram', accent: '#e0f2fe' });
+const texFlash = makeChipTexture({ bg: '#15803d', border: '#86efac', title: '2 MB Flash', sub: '780KB int4', icon: 'cube', accent: '#bbf7d0' });
+
+const core0Obj = makeTexturedBox(2.05, 0.56, 2.05, texC0, 0x1e40af, 0x2563eb);
+core0Obj.mesh.position.set(1.22, 0.52, -1.32); mcuGroup.add(core0Obj.mesh);
+
+const core1Obj = makeTexturedBox(2.05, 0.56, 2.05, texC1, 0x92400e, 0xf59e0b);
+core1Obj.mesh.position.set(-1.22, 0.52, -1.32); mcuGroup.add(core1Obj.mesh);
+
+const sramObj = makeTexturedBox(2.05, 0.46, 1.95, texSRAM, 0x075985, 0x0284c7);
+sramObj.mesh.position.set(1.22, 0.48, 1.35); mcuGroup.add(sramObj.mesh);
+
+const flashObj = makeTexturedBox(2.05, 0.46, 1.95, texFlash, 0x166534, 0x16a34a);
+flashObj.mesh.position.set(-1.22, 0.48, 1.35); mcuGroup.add(flashObj.mesh);
+
+// Hovering int4 sugar cubes over Flash
+const int4Cubes = [];
+for (let c = 0; c < 3; c++) {
+  const cube = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.36, 0.36),
+    new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 0.7 })
+  );
+  cube.position.set(-1.65 + c * 0.44, 0.96, 2.15);
+  mcuGroup.add(cube);
+  int4Cubes.push(cube);
+}
+
+// ── 3-bit WIDE Link Traces ──
+const traceZs = [-1.45, -0.75, -0.05, 0.65, 1.50]; // D0, D1, D2, CLK, DRAIN
+const traceCols = [0x4ade80, 0x4ade80, 0x4ade80, 0x60a5fa, 0xf87171];
+for (let i = 0; i < 5; i++) {
+  const tr = new THREE.Mesh(
+    new THREE.BoxGeometry(2.9, 0.08, 0.14),
+    new THREE.MeshStandardMaterial({ color: traceCols[i], emissive: traceCols[i], emissiveIntensity: 0.45 })
+  );
+  tr.position.set(-0.25, 0.45, traceZs[i]);
+  pcbGroup.add(tr);
+}
+// Animated glowing data packets along the 3-bit WIDE link (color-switched per phase: ACT=cyan, WGT=green, RUN=blue CLK)
+const linkPackets = [];
+for (let i = 0; i < 12; i++) {
+  const lane = i % 4; // 0..2 = D0..D2, 3 = LINK_CLK
+  const mat = new THREE.MeshBasicMaterial({ color: lane === 3 ? 0x60a5fa : 0x4ade80 });
+  const pkt = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), mat);
+  pkt.position.set(-1.6, 0.62, traceZs[lane]);
+  pcbGroup.add(pkt);
+  linkPackets.push({ mesh: pkt, mat, lane, offset: i / 12 });
+}
+// DRAIN return packets (3 red packets flying back FPGA -> Core 0/1 during Phase 4)
+const drainPackets = [];
+for (let i = 0; i < 3; i++) {
+  const dp = new THREE.Mesh(
+    new THREE.SphereGeometry(0.21, 14, 14),
+    new THREE.MeshBasicMaterial({ color: 0xf87171 })
+  );
+  dp.position.set(1.2, 0.68, traceZs[4]);
+  pcbGroup.add(dp);
+  drainPackets.push({ mesh: dp, offset: i / 3 });
+}
+// Core 1 internal prep packet (amber, moving Flash/SRAM <-> Core 1 during Phase 3 RUN overlap & Phase 5 ReLU)
+const c1PrepPkt = new THREE.Mesh(
+  new THREE.BoxGeometry(0.45, 0.30, 0.45),
+  new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+);
+c1PrepPkt.position.set(-1.22, 1.05, 0);
+mcuGroup.add(c1PrepPkt);
+
+// ── Efinix Trion T8 FPGA Package (local x = +4.15) ──
+const fpgaGroup = new THREE.Group();
+fpgaGroup.position.set(4.15, 0.42, 0);
+pcbGroup.add(fpgaGroup);
+
+const fpgaBase = new THREE.Mesh(
+  new THREE.BoxGeometry(5.8, 0.42, 5.8),
+  new THREE.MeshPhysicalMaterial({ color: 0x14532d, transparent: true, opacity: 0.42, roughness: 0.25 })
+);
+fpgaBase.position.y = 0.21;
+fpgaBase.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.8, 0.42, 5.8)), new THREE.LineBasicMaterial({ color: 0x4ade80 })));
+fpgaGroup.add(fpgaBase);
+
+// Inside FPGA (Left): 2 KB Act Buffer (5x5 pixel grid) + RED 0-PAD BORDER RING + glowing 3x3 sliding window!
+const actGridGroup = new THREE.Group();
+actGridGroup.position.set(-1.72, 0.50, -0.55);
+fpgaGroup.add(actGridGroup);
+
+// Red dashed-style 0-padding outer frame around the 5x5 strip
+const padFrame = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(2.15, 0.08, 2.15)),
+  new THREE.LineBasicMaterial({ color: 0xf87171 })
+);
+padFrame.position.y = 0.04;
+actGridGroup.add(padFrame);
+
+for (let r = 0; r < 5; r++) {
+  for (let c = 0; c < 5; c++) {
+    const isBorder = (r === 0 || r === 4 || c === 0 || c === 4);
+    const cell = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.16, 0.32),
+      new THREE.MeshStandardMaterial({
+        color: isBorder ? 0x7f1d1d : 0x1e40af,
+        emissive: isBorder ? 0x991b1b : 0x1d4ed8,
+        emissiveIntensity: isBorder ? 0.35 : 0.4
+      })
+    );
+    cell.position.set((c - 2) * 0.36, 0, (r - 2) * 0.36);
+    actGridGroup.add(cell);
+  }
+}
+const win3x3 = new THREE.Mesh(
+  new THREE.BoxGeometry(1.12, 0.30, 1.12),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+);
+win3x3.position.set(0, 0.15, 0);
+actGridGroup.add(win3x3);
+const win3x3Fill = new THREE.Mesh(
+  new THREE.BoxGeometry(1.08, 0.24, 1.08),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.30 })
+);
+win3x3Fill.position.copy(win3x3.position);
+actGridGroup.add(win3x3Fill);
+
+// Inside FPGA (Center): 16-Wide MAC Array (8 Textured DSPs + 8 Two-Stage LUT Shift-Add Multipliers!)
+const texDSP = makeChipTexture({ bg: '#15803d', border: '#86efac', title: 'DSP', sub: 'a0×w0', icon: 'mul', accent: '#ffffff', w: 128, h: 128 });
+const texLUT = makeChipTexture({ bg: '#1d4ed8', border: '#93c5fd', title: 'LUT', sub: '2-stg', icon: 'shift', accent: '#ffffff', w: 128, h: 128 });
+const macUnits = [];
+for (let col = 0; col < 8; col++) {
+  const z = -1.90 + col * 0.54;
+  // Row 0: Hard DSP multiplier
+  const dspObj = makeTexturedBox(0.46, 0.44, 0.42, texDSP, 0x166534, 0x22c55e);
+  dspObj.mesh.position.set(0.15, 0.66, z);
+  fpgaGroup.add(dspObj.mesh);
+  macUnits.push({ mesh: dspObj.mesh, mat: dspObj.sideMat, topMat: dspObj.topMat, isDsp: true, idx: col });
+
+  // Row 1: Two-stage LUT Shift-Add multiplier (Stage 1 lo/hi + Stage 2 sum)
+  const lut1 = makeTexturedBox(0.36, 0.38, 0.42, texLUT, 0x1e40af, 0x3b82f6);
+  lut1.mesh.position.set(0.84, 0.63, z);
+  fpgaGroup.add(lut1.mesh);
+  const lut2 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.20, 0.30, 0.36),
+    new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x38bdf8, emissiveIntensity: 0.4 })
+  );
+  lut2.position.set(1.18, 0.59, z);
+  fpgaGroup.add(lut2);
+  macUnits.push({ mesh: lut1.mesh, mat: lut1.sideMat, topMat: lut1.topMat, stage2: lut2, isDsp: false, idx: 8 + col });
+}
+
+// Inside FPGA (Far Right): 8 KB int32 Accumulator SRAM with Σ icon!
+const texAcc = makeChipTexture({ bg: '#b45309', border: '#fde68a', title: 'int32', sub: '8 KB', icon: 'sigma', accent: '#ffffff', w: 128, h: 128 });
+const accBars = [];
+for (let i = 0; i < 6; i++) {
+  const barObj = makeTexturedBox(0.62, 1.0, 0.50, texAcc, 0xd97706, 0xf59e0b);
+  barObj.mesh.position.set(2.22, 0.52, -1.55 + i * 0.62);
+  fpgaGroup.add(barObj.mesh);
+  accBars.push(barObj.mesh);
+}
+
+// ── Forgix RGB LED Dome (world x = +16.0 -> local x = +7.5) ──
+const ledBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.54, 0.60, 0.28, 24),
+  new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.3 })
+);
+ledBase.position.set(7.55, 0.54, 0);
+pcbGroup.add(ledBase);
+
+const ledMat = new THREE.MeshStandardMaterial({
+  color: 0x334155, emissive: 0xef4444, emissiveIntensity: 0.0,
+  roughness: 0.15, transparent: true, opacity: 0.92
+});
+const ledDome = new THREE.Mesh(new THREE.SphereGeometry(0.48, 24, 24), ledMat);
+ledDome.position.set(7.55, 0.86, 0);
+pcbGroup.add(ledDome);
+
+const ledLight = new THREE.PointLight(0xef4444, 0, 16, 1.5);
+ledLight.position.set(16.05, 1.85, 0);
+scene.add(ledLight);
+
+const ledHaloMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+const ledHalo = new THREE.Mesh(new THREE.RingGeometry(0.55, 1.45, 32), ledHaloMat);
+ledHalo.rotation.x = -Math.PI / 2; ledHalo.position.set(7.55, 0.46, 0);
+pcbGroup.add(ledHalo);
+
+addLabel([2.8, 2.85, -1.3], '⚙️ RP2354A MCU (Core 1 + Core 0)', '⚙️ RP2354A MCU（Core 1＋Core 0）', 'blue', [2]);
+addLabel([8.2, 1.85, -1.6], '⚡ 3-bit WIDE (ACT/WGT/RUN)', '⚡ 3-bit WIDE（送信 3 線＋CLK）', 'green', [2, 3]);
+addLabel([8.2, 1.25, 1.85], '↩️ DRAIN (int32 + CRC)', '↩️ DRAIN（int32 返送＋CRC）', 'red', [3]);
+addLabel([10.5, 1.35, -1.55], '🪟 im2col_feed (3×3 + 0-pad)', '🪟 im2col_feed（3×3 窓＋0 パディング）', 'blue', [3]);
+addLabel([13.2, 2.95, 0], '🧮 16-MAC (8 DSP + 8 2-stg LUT)', '🧮 16 並列 MAC（DSP 8＋2 段 LUT 8）', 'green', [3]);
+addLabel([14.9, 2.25, 1.9], 'Σ 8 KB int32 Acc SRAM', 'Σ 8 KB int32 累算 SRAM', 'amber', [3]);
+addLabel([16.05, 2.35, 0], '🔴 RGB LED: "water glass" (304 ms)', '🔴 RGB LED：赤点灯（"water glass"）', 'red', [5]);
+
+// ── 4. L9 HEAD & 3D COSINE SIMILARITY SPHERE (x = +22.2) ───────────────────
+const cosGroup = new THREE.Group();
+cosGroup.position.set(22.2, 2.5, 0);
+scene.add(cosGroup);
+
+cosGroup.add(new THREE.Mesh(
+  new THREE.SphereGeometry(2.35, 22, 16),
+  new THREE.MeshBasicMaterial({ color: 0x475569, wireframe: true, transparent: true, opacity: 0.25 })
+));
+const eqRing = new THREE.Mesh(
+  new THREE.TorusGeometry(2.35, 0.025, 8, 48),
+  new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.5 })
+);
+eqRing.rotation.x = Math.PI / 2;
+cosGroup.add(eqRing);
+
+function makeVectorArrow(dir, colorHex) {
+  const d = new THREE.Vector3(...dir).normalize();
+  const arrow = new THREE.ArrowHelper(d, new THREE.Vector3(0, 0, 0), 2.25, colorHex, 0.42, 0.24);
+  cosGroup.add(arrow);
+  return arrow;
+}
+const vecImg   = makeVectorArrow([0.82, 0.55, 0.16], 0x3b82f6);
+const vecRed   = makeVectorArrow([0.92, 0.36, 0.15], 0xef4444);
+const vecGreen = makeVectorArrow([-0.72, -0.62, -0.32], 0x22c55e);
+
+addLabel([22.2, 5.45, 0], '📐 L9 (AvgPool+Linear) → 512-d Cosine', '📐 L9（AvgPool＋線形）→ 512 次元コサイン空間', 'blue', [4]);
+addLabel([24.6, 3.85, 0.4], 'v_img ≈ "water glass" (cos = +0.89)', 'v_img ≈ "water glass"（cos = +0.89）', 'red', [4]);
+addLabel([20.2, 0.85, -0.8], '"empty glass" (cos = −0.42)', '"empty glass"（cos = −0.42）', 'green', [4]);
+
+// ── UI & Live Algorithm Inspector ───────────────────────────────────────────
+const stageBadge = document.getElementById('stage-badge');
+const stageTitle = document.getElementById('stage-title');
+const stageDesc  = document.getElementById('stage-desc');
+const algoHdrTxt = document.getElementById('algo-hdr-txt');
+const algoBody   = document.getElementById('algo-body');
+const stagePillsEl = document.getElementById('stage-pills');
+const scrubber   = document.getElementById('scrubber');
+const timeReadout = document.getElementById('time-readout');
+const btnPlay    = document.getElementById('btn-play');
+const btnSpeed   = document.getElementById('btn-speed');
+const btnLang    = document.getElementById('btn-lang');
+
+let playing = true, simTime = 0.0, speedIdx = 1, lastStageIdx = -1;
+const speeds = [0.5, 1.0, 1.8];
+
+const pillEls = STAGES.map((st, idx) => {
+  const b = document.createElement('button');
+  b.className = 'pill';
+  b.addEventListener('click', () => {
+    simTime = st.start + 0.05; autoCam = true; btnCam.classList.add('active');
+    updateStageUI(idx, true);
+  });
+  stagePillsEl.appendChild(b);
+  return b;
+});
+
+function refreshLangUI() {
+  pillEls.forEach((b, i) => { b.textContent = STAGES[i].pill[lang]; });
+  btnPlay.textContent = playing ? (lang === 'ja' ? '一時停止' : 'Pause') : (lang === 'ja' ? '再生' : 'Play');
+  btnCam.textContent = lang === 'ja' ? '自動カメラ' : 'Auto Cam';
+  document.getElementById('hint').textContent = lang === 'ja' ? 'ドラッグで回転・スクロールで拡大' : 'Drag to orbit · Scroll to zoom';
+  labelItems.forEach(it => { it.el.textContent = lang === 'ja' ? it.textJa : it.textEn; });
+  updateStageUI(getStageIdx(simTime), true);
+}
+
+function getStageIdx(t) {
+  for (let i = 0; i < STAGES.length; i++) if (t >= STAGES[i].start && t < STAGES[i].end) return i;
+  return STAGES.length - 1;
+}
+
+function updateStageUI(idx, force = false) {
+  if (!force && idx === lastStageIdx) return;
+  lastStageIdx = idx;
+  const st = STAGES[idx];
+  stageBadge.textContent = `STAGE ${idx + 1} / ${STAGES.length}`;
+  stageTitle.textContent = st.title[lang];
+  stageDesc.textContent  = st.desc[lang];
+  algoHdrTxt.textContent = st.algoHdr[lang];
+  pillEls.forEach((b, i) => b.classList.toggle('active', i === idx));
+}
+
+// Compute exact 5-phase tile choreography (0: ACT, 1: WGT, 2: RUN+Core1 Build, 3: DRAIN, 4: ReLU->SRAM)
+function getTilePhase(t) {
+  const cycle = (t % 6.0) / 6.0; // 6-second crystal-clear cycle per tile demo
+  if (cycle < 0.18) return { id: 0, u: cycle / 0.18 };              // Phase 1: ACT (Core0 -> FPGA 2KB)
+  if (cycle < 0.36) return { id: 1, u: (cycle - 0.18) / 0.18 };     // Phase 2: WGT (int4 weights -> FPGA)
+  if (cycle < 0.68) return { id: 2, u: (cycle - 0.36) / 0.32 };     // Phase 3: RUN (FPGA 16-MAC + Core1 Build p+1!)
+  if (cycle < 0.84) return { id: 3, u: (cycle - 0.68) / 0.16 };     // Phase 4: DRAIN (FPGA int32 -> Core0/1)
+  return { id: 4, u: (cycle - 0.84) / 0.16 };                       // Phase 5: ReLU & Scatter -> 520KB SRAM
+}
+
+function renderMiniGantt(phaseId) {
+  const c1 = ['idle', 'idle', 'Build', 'Rx', 'ReLU'];
+  const c0 = ['ACT', 'WGT', 'CLK', 'DRAIN', 'next'];
+  const fg = ['RxBuf', 'RxWgt', '16MAC', 'Tx32', 'idle'];
+  const row = (lbl, arr, cls) =>
+    `<div class="gantt-row"><span class="gantt-lbl">${lbl}</span>` +
+    arr.map((t, i) => `<span class="gantt-cell ${i === phaseId && t !== 'idle' ? cls : ''}">${t}</span>`).join('') +
+    `</div>`;
+  return `<div class="gantt-mini">` +
+    row('Core 1', c1, phaseId === 2 || phaseId === 4 ? 'on-a' : 'on-r') +
+    row('Core 0', c0, phaseId === 3 ? 'on-r' : 'on-b') +
+    row('FPGA',   fg, phaseId === 3 ? 'on-r' : 'on-g') +
+    `</div>`;
+}
+
+function updateAlgoInspector(stIdx, stProg, stepIdx, phase) {
+  const pct = Math.round(stProg * 100);
+  if (stIdx === 0) {
+    algoBody.innerHTML =
+      `<div><span class="hi-b">Input:</span> 128 × 128 × 3 RGB (ArduCam SPI)</div>` +
+      `<div class="row"><span class="hi-g">Quant:</span> q = clamp(round(px / scale), -128..127)</div>` +
+      `<div class="row"><span class="hi-a">Model:</span> 9-layer CNN · 1.40M params · 780 KB int4</div>` +
+      `<div class="mini-bar-wrap"><div class="mini-bar" style="width:${pct}%"></div></div>`;
+  } else if (stIdx === 1) {
+    const tileNum = Math.min(174, Math.max(1, Math.floor(stProg * 174)));
+    const passNum = Math.min(1856, Math.max(1, Math.floor(stProg * 1856)));
+    algoBody.innerHTML =
+      `<div><span class="hi-b">L5 MatMul:</span> Y = X(256×1152) · W(1152×128)</div>` +
+      `<div class="row"><span class="hi-a">Tile:</span> #${tileNum}/174 (≤2 KB in + 8 KB int32)</div>` +
+      `<div class="row"><span class="hi-g">Pass:</span> #${passNum}/1856 · same bit-exact math</div>` +
+      `<div class="mini-bar-wrap"><div class="mini-bar" style="width:${pct}%"></div></div>`;
+  } else if (stIdx === 2) {
+    const pNamesEn = ['1/5 ACT: Core 0 sends 2 KB strip', '2/5 WGT: Core 0 sends int4 weights', '3/5 RUN: Core 0 clocks FPGA + Core 1 builds p+1!', '4/5 DRAIN: FPGA returns int32 + CRC', '5/5 ReLU: Core 1 scatters to 520 KB SRAM'];
+    const pNamesJa = ['1/5 ACT：Core 0 が 2 KB 入力帯を送信', '2/5 WGT：Core 0 が int4 重みを送信', '3/5 RUN：FPGA 駆動の裏で Core 1 が次パス準備！', '4/5 DRAIN：FPGA から int32＋CRC 返送', '5/5 ReLU：Core 1 が 520 KB SRAM へ書戻'];
+    algoBody.innerHTML =
+      `<div><span class="hi-a">${(lang === 'ja' ? pNamesJa : pNamesEn)[phase.id]}</span></div>` +
+      renderMiniGantt(phase.id);
+  } else if (stIdx === 3) {
+    const ox = (stepIdx % 3) - 1, oy = Math.floor(stepIdx / 3) - 1;
+    const isPad = (ox === -1 || oy === -1);
+    const pState = phase.id === 2
+      ? `<span class="hi-g">ACTIVE (16 MACs/clk)</span>`
+      : phase.id === 3 ? `<span class="hi-r">DRAIN int32 → Core 1</span>`
+      : `<span class="hi-b">LOAD (${['ACT','WGT','RUN','DRAIN','ReLU'][phase.id]})</span>`;
+    algoBody.innerHTML =
+      `<div><span class="hi-b">im2col:</span> (ix=${ox+1}, iy=${oy+1}) pad=<span class="${isPad?'hi-r':'hi-g'}">${isPad?'ZERO':'OK'}</span> · ${pState}</div>` +
+      `<div class="row"><span class="hi-g">DSP×8:</span> a0*w0 · <span class="hi-b">LUT×8:</span> shift_add_lo+hi</div>` +
+      renderMiniGantt(phase.id);
+  } else if (stIdx === 4) {
+    algoBody.innerHTML =
+      `<div><span class="hi-b">L9 Head:</span> AvgPool(4²×256) → Linear(512-d)</div>` +
+      `<div class="row"><span class="hi-r">cos(v_img, "water glass"):</span> +0.89 (θ₁ min)</div>` +
+      `<div class="row"><span class="hi-g">cos(v_img, "empty glass"):</span> −0.42 (θ₂ wide)</div>` +
+      `<div class="mini-bar-wrap"><div class="mini-bar" style="width:${pct}%"></div></div>`;
+  } else {
+    algoBody.innerHTML =
+      `<div><span class="hi-r">VERDICT:</span> RED LED ("water glass")</div>` +
+      `<div class="row"><span class="hi-g">Encode:</span> 304 ms (~3.3 fps) · 11.0× vs MCU</div>` +
+      `<div class="row"><span class="hi-b">Verify:</span> 512/512 bit-exact · 0 CRC errors</div>` +
+      `<div class="row"><span class="hi-a">Board:</span> ~$50 Forgix · 100% Offline</div>`;
+  }
+}
+
+btnPlay.addEventListener('click', () => { playing = !playing; btnPlay.classList.toggle('active', playing); refreshLangUI(); });
+btnSpeed.addEventListener('click', () => { speedIdx = (speedIdx + 1) % speeds.length; btnSpeed.textContent = speeds[speedIdx] + '×'; });
+btnCam.addEventListener('click', () => { autoCam = !autoCam; btnCam.classList.toggle('active', autoCam); });
+btnLang.addEventListener('click', () => { lang = (lang === 'ja') ? 'en' : 'ja'; refreshLangUI(); });
+scrubber.addEventListener('input', () => { simTime = parseFloat(scrubber.value); updateStageUI(getStageIdx(simTime)); });
+refreshLangUI();
+
+// ── Main Render Loop ────────────────────────────────────────────────────────
+const clock = new THREE.Clock();
+const desiredCamPos = new THREE.Vector3(), desiredTarget = new THREE.Vector3(), tmpVec = new THREE.Vector3();
+let lastInspectorTick = -1;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (playing) simTime = (simTime + dt * speeds[speedIdx]) % TOTAL_DUR;
+
+  const stIdx = getStageIdx(simTime);
+  const st = STAGES[stIdx];
+  const stProg = Math.min(1, Math.max(0, (simTime - st.start) / (st.end - st.start)));
+  const stepIdx = Math.floor(simTime * 5.0) % 9;
+  const phase = getTilePhase(simTime);
+
+  scrubber.value = simTime.toFixed(2);
+  timeReadout.textContent = `${simTime.toFixed(1)} / ${TOTAL_DUR.toFixed(0)}s`;
+  updateStageUI(stIdx);
+
+  const tick = Math.floor(simTime * 10);
+  if (tick !== lastInspectorTick) {
+    lastInspectorTick = tick;
+    updateAlgoInspector(stIdx, stProg, stepIdx, phase);
+  }
+
+  if (autoCam) {
+    const gentleOrbit = Math.sin(simTime * 0.42) * 0.75;
+    desiredCamPos.set(st.camPos[0] + gentleOrbit, st.camPos[1], st.camPos[2]);
+    desiredTarget.set(st.camTarget[0], st.camTarget[1], st.camTarget[2]);
+    camera.position.lerp(desiredCamPos, 0.055);
+    controls.target.lerp(desiredTarget, 0.065);
+  }
+  controls.update();
+
+  // Stage 1: Glass + Frustum + RGB pixel-art frame
+  waterMesh.rotation.y = simTime * 0.6;
+  frustumMat.opacity = stIdx === 0 ? 0.14 + 0.10 * Math.sin(simTime * 7.0) : 0.05;
+  rgbFrame.visible = (stIdx === 0);
+  if (stIdx === 0) rgbFrame.position.x = THREE.MathUtils.lerp(-17.4, -14.3, stProg);
+
+  // Stage 2: CNN scan + Tile 1 sliced out of L5 -> Core 1
+  if (stIdx === 1) {
+    scanPlane.visible = true;
+    const scanX = THREE.MathUtils.lerp(-14.6, -3.8, Math.min(1, stProg * 1.15));
+    scanPlane.position.x = scanX;
+    cnnMeshes.forEach(({ mat, spec }) => {
+      mat.emissiveIntensity = Math.abs(scanX - spec.x) < 1.3 ? 0.72 : 0.20;
+    });
+    if (stProg > 0.38) {
+      const fp = (stProg - 0.38) / 0.62;
+      flyingTile.visible = true;
+      flyingTile.position.set(
+        THREE.MathUtils.lerp(-9.5, 2.9, fp),
+        2.35 + Math.sin(fp * Math.PI) * 1.85,
+        THREE.MathUtils.lerp(0, -1.32, fp)
+      );
+      flyingTile.rotation.y = fp * Math.PI * 0.5;
+    } else flyingTile.visible = false;
+  } else {
+    scanPlane.visible = false; flyingTile.visible = false;
+    cnnMeshes.forEach(({ mat }) => { mat.emissiveIntensity = 0.20; });
+  }
+
+  // Deterministic 5-Phase Tile Choreography across Stage 3, Stage 4, and Stage 6:
+  // phase.id: 0=ACT (cyan D0..D2), 1=WGT (green D0..D2), 2=RUN (blue CLK + 16-MAC + Core1 Build p+1),
+  //           3=DRAIN (red return FPGA->Core0/1), 4=ReLU & Scatter (Core1 -> 520KB SRAM)
+  const seqActive = (stIdx === 2 || stIdx === 3 || stIdx === 5);
+  const ph = phase.id;
+  const pu = phase.u;
+
+  // Core 0 & Core 1 brightness strictly tied to active phase!
+  const c0Busy = seqActive && (ph === 0 || ph === 1 || ph === 2 || ph === 3);
+  const c1Busy = seqActive && (ph === 2 || ph === 4);
+  core0Obj.topMat.emissiveIntensity = c0Busy ? 0.55 : 0.08;
+  core1Obj.topMat.emissiveIntensity = c1Busy ? 0.65 : 0.08;
+  sramObj.topMat.emissiveIntensity  = (seqActive && (ph === 0 || ph === 4)) ? 0.55 : 0.10;
+  flashObj.topMat.emissiveIntensity = (seqActive && (ph === 1 || ph === 2)) ? 0.55 : 0.10;
+  int4Cubes.forEach((c, i) => { c.rotation.y = simTime * (ph === 1 || ph === 2 ? 2.4 : 0.5) + i; });
+
+  // Core 1 internal prep/scatter packet:
+  // - During Phase 2 (RUN overlap): flies Flash -> Core 1 (building p+1 behind RUN!)
+  // - During Phase 4 (ReLU/Scatter): flies Core 1 -> 520 KB SRAM (writing finished tile!)
+  if (seqActive && ph === 2) {
+    c1PrepPkt.visible = true;
+    c1PrepPkt.material.color.setHex(0xfbbf24);
+    c1PrepPkt.position.set(-1.22, 1.05 + Math.sin(pu * Math.PI) * 0.45, THREE.MathUtils.lerp(1.35, -1.32, pu));
+  } else if (seqActive && ph === 4) {
+    c1PrepPkt.visible = true;
+    c1PrepPkt.material.color.setHex(0x38bdf8);
+    c1PrepPkt.position.set(THREE.MathUtils.lerp(-1.22, 1.22, pu), 1.05 + Math.sin(pu * Math.PI) * 0.45, THREE.MathUtils.lerp(-1.32, 1.35, pu));
+  } else {
+    c1PrepPkt.visible = false;
+  }
+
+  // 3-bit WIDE Link packets strictly reflect current phase:
+  // - Phase 0 (ACT): cyan packets on D0..D2 (lanes 0..2)
+  // - Phase 1 (WGT): green packets on D0..D2 (lanes 0..2)
+  // - Phase 2 (RUN): blue clock pulses on LINK_CLK (lane 3)
+  linkPackets.forEach(p => {
+    let show = false;
+    if (seqActive && ph === 0 && p.lane < 3) { show = true; p.mat.color.setHex(0x38bdf8); }
+    else if (seqActive && ph === 1 && p.lane < 3) { show = true; p.mat.color.setHex(0x4ade80); }
+    else if (seqActive && ph === 2 && p.lane === 3) { show = true; p.mat.color.setHex(0x60a5fa); }
+    p.mesh.visible = show;
+    if (show) {
+      const u = (simTime * 1.45 + p.offset) % 1.0;
+      p.mesh.position.x = THREE.MathUtils.lerp(-1.6, 1.25, u);
+    }
+  });
+
+  // DRAIN red return packets: ONLY visible in Phase 3 (DRAIN)!
+  drainPackets.forEach(dp => {
+    const show = seqActive && (ph === 3);
+    dp.mesh.visible = show;
+    if (show) {
+      const u = (simTime * 1.35 + dp.offset) % 1.0;
+      dp.mesh.position.x = THREE.MathUtils.lerp(1.25, -1.6, u);
+    }
+  });
+
+  // FPGA internal 3x3 sliding window + 16-MAC array: ONLY runs during Phase 2 (RUN)!
+  const macRunning = seqActive && (ph === 2);
+  const wx = ((stepIdx % 3) - 1) * 0.36;
+  const wz = (Math.floor(stepIdx / 3) - 1) * 0.36;
+  if (macRunning) {
+    win3x3.position.set(wx, 0.15, wz);
+    win3x3Fill.position.copy(win3x3.position);
+  }
+  win3x3Fill.material.opacity = macRunning ? 0.38 : (seqActive && ph === 0 ? 0.22 : 0.08);
+
+  macUnits.forEach(({ mesh, mat, stage2, idx }) => {
+    if (macRunning) {
+      const pulse = 0.5 + 0.5 * Math.sin(simTime * 22.0 + idx * 0.45);
+      mat.emissiveIntensity = 0.30 + pulse * 0.90;
+      mesh.scale.y = 0.90 + pulse * 0.45;
+      if (stage2) stage2.scale.y = 0.90 + (1 - pulse) * 0.45;
+    } else {
+      mat.emissiveIntensity = 0.08; mesh.scale.y = 0.85;
+      if (stage2) stage2.scale.y = 0.85;
+    }
+  });
+
+  // 8 KB int32 Accumulator SRAM bars: grow during RUN (Phase 2), hold high, drain down during DRAIN (Phase 3)!
+  accBars.forEach((bar, i) => {
+    let fill = 0.22;
+    if (seqActive && ph === 2) fill = 0.25 + 0.75 * Math.min(1, pu * 1.15);
+    else if (seqActive && ph === 3) fill = 1.0 - 0.78 * pu;
+    else if (seqActive && (ph === 0 || ph === 1)) fill = 0.22;
+    bar.scale.y = fill * 1.45;
+    bar.position.y = 0.45 + bar.scale.y * 0.5;
+  });
+
+  // Stage 5: Cosine sphere
+  cosGroup.rotation.y = (stIdx === 4) ? Math.sin(stProg * Math.PI * 1.2) * 0.55 : simTime * 0.18;
+  vecImg.scale.setScalar((stIdx === 4) ? 0.4 + 0.6 * Math.min(1, stProg * 2.2) : 1.0);
+
+  // Stage 6: RED LED
+  const ledOn = (stIdx === 5) ? Math.min(1, stProg * 3.0) : (stIdx === 4 && stProg > 0.7 ? (stProg - 0.7) / 0.3 : 0.05);
+  const ledPulse = ledOn > 0.2 ? (0.85 + 0.15 * Math.sin(simTime * 10.0)) : 1.0;
+  ledMat.emissiveIntensity = ledOn * 2.8 * ledPulse;
+  ledMat.color.setHex(ledOn > 0.2 ? 0xff4d4f : 0x334155);
+  ledLight.intensity = ledOn * 5.8 * ledPulse;
+  ledHaloMat.opacity = ledOn * 0.65 * ledPulse;
+  ledHalo.scale.setScalar(0.95 + 0.18 * Math.sin(simTime * 6.0));
+
+  renderer.render(scene, camera);
+
+  // Project 3D labels
+  const w = window.innerWidth, h = window.innerHeight;
+  for (const it of labelItems) {
+    tmpVec.copy(it.pos).project(camera);
+    if (tmpVec.z > 1) { it.el.style.opacity = '0'; continue; }
+    it.el.style.left = `${(tmpVec.x * 0.5 + 0.5) * w}px`;
+    it.el.style.top  = `${(-tmpVec.y * 0.5 + 0.5) * h}px`;
+    const isActive = !it.activeStages || it.activeStages.includes(stIdx);
+    it.el.classList.toggle('dim', !isActive);
+    it.el.style.opacity = isActive ? '1' : '0.22';
+  }
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+animate();
+</script>
+</body>
+</html>

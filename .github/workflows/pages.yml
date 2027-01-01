@@ -49,6 +49,7 @@ jobs:
           cp slides/index.ja.html _site/slides/
           cp slides/ml-engineers.html    _site/slides/
           cp slides/ml-engineers.ja.html _site/slides/
+          cp slides/3d-pipeline.html     _site/slides/
           cp docs/img/wire.svg    _site/docs/img/
           cp slides/assets/forgix-board.png slides/assets/arducam-mega-3mp.jpg \
              slides/assets/raspi5.jpg slides/assets/jetson-orin-nano-super.jpg \

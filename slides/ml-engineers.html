@@ -1751,109 +1751,389 @@
 </section>
 
 <section class="slide">
-  <div class="h">Inside the 16-MAC array: the LUT multiplier Gemini 4 Neon wrote</div>
-  <div class="hsub">The FPGA only has 8 built-in multipliers (DSPs)—so Gemini 4 Neon used all 8, then built 8 more out of basic logic gates using binary shift-and-add.</div>
-  <div class="split" style="grid-template-columns: 540px 1fr; gap:28px; margin-top:16px; align-items:start;">
-    <div>
-      <div class="svg-stage" style="margin-top:0; padding:12px 14px;">
-  <svg viewBox="0 0 540 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="8" y="18" font-size="12.5" font-weight="700" fill="#202124">1 Lane (2 parallel) × 8 lanes = 16 MACs / clock</text>
+  <div class="h">From 1 frame down to 1 clock</div>
+  <div class="hsub">Over the next 5 slides, we zoom across 4 levels—from 1 camera frame down to 1 single FPGA clock cycle (where 3×3 conv and 16-MAC run together).</div>
+  <div class="svg-stage" style="margin-top:12px; padding:10px 14px;">
+  <svg viewBox="0 0 1120 388" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="10" y="17" font-size="13" font-weight="700" fill="#5f6368">Dissecting 1 Camera Frame Down to 1 FPGA Clock (304 ms → 18 ns)</text>
 
-    <!-- Pipeline stage dividers -->
-    <line x1="296" y1="30" x2="296" y2="306" stroke="#dadce0" stroke-width="1.4" stroke-dasharray="4 3"/>
-    <text x="150" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">Clock 1 (split work)</text>
-    <text x="418" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">Clock 2 (merge)</text>
+    <!-- ═══ LEVEL 1: 1 FRAME (9-Layer CNN + Water Glass) ═══ -->
+    <rect x="10" y="26" width="1100" height="72" rx="11" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8"/>
+    <!-- Mini Visual 1: Camera Frame -> 9-Layer CNN Stack -> LED -->
+    <g transform="translate(22, 34)">
+      <!-- Camera frame with mini water glass -->
+      <rect x="0" y="4" width="44" height="48" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+      <path d="M13 13 L16 37 L28 37 L31 13 Z" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.4"/>
+      <path d="M15 24 L29 24 L28 36 L16 36 Z" fill="#8ab4f8"/>
+      <text x="22" y="49" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5f6368">128²</text>
+      <!-- Arrow -->
+      <line x1="47" y1="28" x2="60" y2="28" stroke="#5f6368" stroke-width="1.6"/>
+      <polygon points="59,24 66,28 59,32" fill="#5f6368"/>
+      <!-- 9-Layer CNN tapered bars (L1..L8 + L9) -->
+      <rect x="69" y="4" width="16" height="48" rx="3" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.2"/>
+      <rect x="89" y="8" width="18" height="40" rx="3" fill="#aecbfa" stroke="#1a73e8" stroke-width="1.2"/>
+      <rect x="111" y="10" width="22" height="36" rx="3" fill="#8ab4f8" stroke="#1a73e8" stroke-width="1.4"/>
+      <!-- Highlighted Tile Strip cut out of L4-L5 -->
+      <rect x="109" y="21" width="26" height="10" rx="2" fill="#188038" stroke="#0d652d" stroke-width="1.4"/>
+      <rect x="137" y="13" width="24" height="30" rx="3" fill="#669df6" stroke="#174ea6" stroke-width="1.2"/>
+      <rect x="165" y="16" width="24" height="24" rx="3" fill="#4285f4" stroke="#174ea6" stroke-width="1.2"/>
+      <text x="154" y="57" text-anchor="middle" font-size="9" font-weight="700" fill="#174ea6">9-Layer CNN</text>
+      <!-- Arrow to LED -->
+      <line x1="193" y1="28" x2="208" y2="28" stroke="#5f6368" stroke-width="1.6"/>
+      <polygon points="207,24 214,28 207,32" fill="#5f6368"/>
+      <circle cx="226" cy="28" r="10" fill="#fce8e6" stroke="#d93025" stroke-width="1.6"/>
+      <circle cx="226" cy="28" r="5" fill="#d93025"/>
+      <text x="226" y="50" text-anchor="middle" font-size="8.5" font-weight="700" fill="#c5221f">LED</text>
+    </g>
+    <!-- Zoom Funnel 1 -> 2 (from green strip on CNN to Level 2 Tile Grid) -->
+    <path d="M 131 65 L 66 116" stroke="#188038" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <path d="M 157 65 L 114 116" stroke="#188038" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <!-- Right Text 1 -->
+    <line x1="274" y1="36" x2="274" y2="88" stroke="#aecbfa" stroke-width="1.3"/>
+    <text x="292" y="57" font-size="16" font-weight="700" fill="#174ea6">1 Frame</text>
+    <text x="292" y="76" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#5f6368">304 ms</text>
+    <text x="412" y="56" font-size="15.5" font-weight="700" fill="#202124">9-Layer CNN → 174 Tiles & 1,856 Passes</text>
+    <text x="412" y="76" font-size="13" fill="#3c4043">Logical split so L1–L8 fit inside Forgix’s 15 KB Block RAM</text>
 
-    <!-- Top Track: Built-in Hard Multiplier (uses all 8 DSPs) -->
-    <rect x="10" y="50" width="272" height="62" rx="9" fill="#e6f4ea" stroke="#188038" stroke-width="1.8"/>
-    <text x="146" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#137333">Built-in Multiplier (uses all 8 DSPs)</text>
-    <text x="146" y="96" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="11.5" fill="#202124">a0 × w0  →  p0</text>
+    <!-- ═══ LEVEL 2: 1 TILE (Row Strip + MCU <-> FPGA Loop) ═══ -->
+    <rect x="38" y="112" width="1072" height="72" rx="11" fill="#f3fbf5" stroke="#188038" stroke-width="1.8"/>
+    <!-- Mini Visual 2: Feature Map Strip -> MCU <-> FPGA Loop -->
+    <g transform="translate(54, 120)">
+      <!-- 2D feature map grid with highlighted horizontal strip -->
+      <rect x="0" y="4" width="48" height="44" rx="4" fill="#fff" stroke="#188038" stroke-width="1.4"/>
+      <line x1="0" y1="15" x2="48" y2="15" stroke="#ceead6" stroke-width="1"/>
+      <line x1="0" y1="26" x2="48" y2="26" stroke="#ceead6" stroke-width="1"/>
+      <line x1="0" y1="37" x2="48" y2="37" stroke="#ceead6" stroke-width="1"/>
+      <line x1="16" y1="4" x2="16" y2="48" stroke="#ceead6" stroke-width="1"/>
+      <line x1="32" y1="4" x2="32" y2="48" stroke="#ceead6" stroke-width="1"/>
+      <!-- Highlighted row strip -->
+      <rect x="1" y="15" width="46" height="11" fill="#34a853"/>
+      <text x="24" y="23.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Tile</text>
+      <text x="24" y="57" text-anchor="middle" font-size="8.5" font-weight="700" fill="#137333">≤ 2 KB</text>
 
-    <!-- Stage-1 reg bar -->
-    <rect x="285" y="64" width="22" height="34" rx="4" fill="#188038"/>
-    <text x="296" y="85" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Reg</text>
+      <!-- Arrow Strip -> MCU -->
+      <line x1="51" y1="26" x2="64" y2="26" stroke="#188038" stroke-width="1.6"/>
+      <polygon points="63,22 70,26 63,30" fill="#188038"/>
 
-    <!-- Bottom Track: Extra LUT Shift-Add Multiplier (+8 more) -->
-    <rect x="10" y="128" width="272" height="174" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="2"/>
-    <text x="146" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">Extra LUT Multiplier (+8 more in logic)</text>
+      <!-- Mini MCU Box -->
+      <rect x="72" y="8" width="48" height="36" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+      <text x="96" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#174ea6">MCU</text>
+      <text x="96" y="37" text-anchor="middle" font-size="8" fill="#3c4043">SRAM</text>
 
-    <!-- shift_add_lo -->
-    <rect x="22" y="162" width="248" height="58" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
-    <text x="146" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">Low 4 bits (shift & add)</text>
-    <text x="146" y="206" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10.8" fill="#3c4043">b0 + 2·b1 + 4·b2 + 8·b3</text>
+      <!-- Bidirectional Pass arrows MCU <-> FPGA (highlighted yellow/amber for Zoom 3) -->
+      <path d="M 122 18 H 158" stroke="#f9ab00" stroke-width="2.2"/>
+      <polygon points="157,14 164,18 157,22" fill="#f9ab00"/>
+      <text x="142" y="12" text-anchor="middle" font-size="8" font-weight="700" fill="#b06000">Pass</text>
+      <path d="M 162 34 H 126" stroke="#188038" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <polygon points="127,30 120,34 127,38" fill="#188038"/>
+      <text x="142" y="45" text-anchor="middle" font-size="7.5" fill="#137333">int32</text>
 
-    <!-- shift_add_hi -->
-    <rect x="22" y="232" width="248" height="58" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
-    <text x="146" y="255" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">High 4 bits (shift & add)</text>
-    <text x="146" y="276" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10.2" fill="#3c4043">16·b4 + 32·b5 + 64·b6 − 128·b7</text>
+      <!-- Mini FPGA Box -->
+      <rect x="166" y="8" width="52" height="36" rx="6" fill="#188038"/>
+      <text x="192" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">FPGA</text>
+      <text x="192" y="37" text-anchor="middle" font-size="8" fill="#ceead6">15 KB</text>
+    </g>
+    <!-- Zoom Funnel 2 -> 3 (from Pass arrow/FPGA to Level 3 Gantt) -->
+    <path d="M 176 156 L 96 202" stroke="#f9ab00" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <path d="M 272 156 L 296 202" stroke="#f9ab00" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <!-- Right Text 2 -->
+    <line x1="294" y1="122" x2="294" y2="174" stroke="#a8dab5" stroke-width="1.3"/>
+    <text x="312" y="143" font-size="16" font-weight="700" fill="#0d652d">1 Tile</text>
+    <text x="312" y="162" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#5f6368">~1.7 ms</text>
+    <text x="432" y="142" font-size="15.5" font-weight="700" fill="#202124">MCU + FPGA Tile Lifecycle</text>
+    <text x="432" y="162" font-size="13" fill="#3c4043">1 row-strip tile loops through MCU ↔ FPGA to build each layer in 520 KB SRAM</text>
 
-    <!-- Stage-1 reg bars -->
-    <rect x="285" y="174" width="22" height="34" rx="4" fill="#1a73e8"/>
-    <text x="296" y="195" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Reg</text>
-    <rect x="285" y="244" width="22" height="34" rx="4" fill="#1a73e8"/>
-    <text x="296" y="265" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Reg</text>
+    <!-- ═══ LEVEL 3: 1 PASS (Mini 3-Lane Gantt Chart) ═══ -->
+    <rect x="66" y="198" width="1044" height="72" rx="11" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.8"/>
+    <!-- Mini Visual 3: 3-Lane Gantt (C1, C0, FPGA RUN p) -->
+    <g transform="translate(82, 206)">
+      <!-- Lane labels -->
+      <text x="0" y="13" font-size="9" font-weight="700" fill="#b06000">C1</text>
+      <text x="0" y="31" font-size="9" font-weight="700" fill="#174ea6">C0</text>
+      <text x="0" y="49" font-size="9" font-weight="700" fill="#137333">FPGA</text>
+      <!-- Lane tracks -->
+      <rect x="30" y="4" width="186" height="12" rx="3" fill="#fff" stroke="#fbbc04" stroke-width="1"/>
+      <rect x="30" y="22" width="186" height="12" rx="3" fill="#fff" stroke="#aecbfa" stroke-width="1"/>
+      <rect x="30" y="40" width="186" height="12" rx="3" fill="#fff" stroke="#a8dab5" stroke-width="1"/>
+      <!-- Bars -->
+      <rect x="92" y="5" width="76" height="10" rx="2" fill="#f9ab00"/>
+      <text x="130" y="12.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">Prep p+1</text>
+      <rect x="34" y="23" width="46" height="10" rx="2" fill="#8ab4f8"/>
+      <rect x="84" y="23" width="90" height="10" rx="2" fill="#1a73e8"/>
+      <text x="129" y="30.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">CLK</text>
+      <rect x="178" y="23" width="34" height="10" rx="2" fill="#d2e3fc"/>
+      <!-- FPGA RUN p highlighted with red zoom box! -->
+      <rect x="84" y="39" width="90" height="14" rx="3" fill="#188038" stroke="#d93025" stroke-width="2"/>
+      <text x="129" y="49" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">RUN p</text>
+    </g>
+    <!-- Zoom Funnel 3 -> 4 (from red-bordered RUN p down to Level 4 Clock container) -->
+    <path d="M 166 259 L 116 284" stroke="#d93025" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <path d="M 256 259 L 368 284" stroke="#d93025" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <!-- Right Text 3 -->
+    <line x1="314" y1="208" x2="314" y2="260" stroke="#fbbc04" stroke-width="1.3"/>
+    <text x="332" y="229" font-size="16" font-weight="700" fill="#b06000">1 Pass</text>
+    <text x="332" y="248" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#5f6368">~0.16 ms</text>
+    <text x="452" y="228" font-size="15.5" font-weight="700" fill="#202124">Core 1 ↔ Core 0 ↔ FPGA Execution Timeline</text>
+    <text x="452" y="248" font-size="13" fill="#3c4043">Core 1 packs pass p+1 in parallel while Core 0 clocks FPGA on RUN p</text>
 
-    <!-- Stage 2: Add low + high -> p1 -->
-    <path d="M 307 191 H 334 V 214" stroke="#1a73e8" stroke-width="2"/>
-    <path d="M 307 261 H 334 V 238" stroke="#1a73e8" stroke-width="2"/>
-    <circle cx="334" cy="226" r="14" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.8"/>
-    <text x="334" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">+</text>
-    <text x="360" y="216" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#174ea6">p1</text>
+    <!-- ═══ LEVEL 4: EVERY CLOCK (18 ns) — 4a (3x3 Conv) + 4b (16-MAC) SIDE BY SIDE ═══ -->
+    <rect x="94" y="284" width="1016" height="98" rx="12" fill="#fef7f6" stroke="#d93025" stroke-width="2"/>
+    <text x="112" y="304" font-size="13" font-weight="700" fill="#c5221f">Every Clock (18 ns @ 54.29 MHz) — Inside FPGA RUN p</text>
 
-    <!-- Merge adder: p0 + p1 -->
-    <path d="M 307 81 H 394 V 140" stroke="#188038" stroke-width="2.2"/>
-    <path d="M 348 226 H 394 V 172" stroke="#1a73e8" stroke-width="2.2"/>
-    <circle cx="394" cy="156" r="16" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
-    <text x="394" y="162" text-anchor="middle" font-size="18" font-weight="700" fill="#b06000">+</text>
+    <!-- 4a: 3x3 Conv Circuit with mini 3x3 sliding window pictogram -->
+    <rect x="110" y="313" width="474" height="60" rx="9" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8"/>
+    <g transform="translate(122, 319)">
+      <!-- Dashed 0-pad border + 4x4 grid + highlighted 3x3 sliding window -->
+      <rect x="0" y="0" width="52" height="48" rx="4" fill="#fff" stroke="#9aa0a6" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <rect x="6" y="6" width="32" height="30" rx="2" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+      <line x1="16.6" y1="6" x2="16.6" y2="36" stroke="#1a73e8" stroke-width="0.9"/>
+      <line x1="27.3" y1="6" x2="27.3" y2="36" stroke="#1a73e8" stroke-width="0.9"/>
+      <line x1="6" y1="16" x2="38" y2="16" stroke="#1a73e8" stroke-width="0.9"/>
+      <line x1="6" y1="26" x2="38" y2="26" stroke="#1a73e8" stroke-width="0.9"/>
+      <text x="22" y="45" text-anchor="middle" font-size="7.5" font-weight="700" fill="#174ea6">3×3 + 0-pad</text>
+    </g>
+    <text x="188" y="339" font-size="14.5" font-weight="700" fill="#174ea6">3×3 Conv (im2col_feed)</text>
+    <text x="188" y="361" font-size="12.5" fill="#3c4043">3×3 window + auto 0-pad (0 DSP)</text>
 
-    <!-- Arrow into 32-bit Sum -->
-    <line x1="410" y1="156" x2="434" y2="156" stroke="#b06000" stroke-width="2.4"/>
-    <polygon points="434,150 444,156 434,162" fill="#b06000"/>
+    <!-- Pipeline arrow 4a -> 4b -->
+    <line x1="586" y1="343" x2="612" y2="343" stroke="#d93025" stroke-width="2.6"/>
+    <polygon points="611,337 620,343 611,349" fill="#d93025"/>
 
-    <rect x="446" y="114" width="84" height="84" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
-    <text x="488" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b06000">32-bit Sum</text>
-    <text x="488" y="170" text-anchor="middle" font-size="10.8" font-weight="700" fill="#3c4043">2 MACs/clk</text>
-    <text x="488" y="187" text-anchor="middle" font-size="9.5" fill="#5f6368">× 8 lanes</text>
+    <!-- 4b: 16-MAC Array with mini 8 DSP + 8 LUT -> Sigma pictogram -->
+    <rect x="622" y="313" width="474" height="60" rx="9" fill="#f3fbf5" stroke="#188038" stroke-width="1.8"/>
+    <g transform="translate(634, 321)">
+      <!-- Top row: 8 green DSPs -->
+      <rect x="0" y="0" width="9" height="10" rx="1.5" fill="#188038"/><rect x="11" y="0" width="9" height="10" rx="1.5" fill="#188038"/>
+      <rect x="22" y="0" width="9" height="10" rx="1.5" fill="#188038"/><rect x="33" y="0" width="9" height="10" rx="1.5" fill="#188038"/>
+      <rect x="44" y="0" width="9" height="10" rx="1.5" fill="#188038"/><rect x="55" y="0" width="9" height="10" rx="1.5" fill="#188038"/>
+      <rect x="66" y="0" width="9" height="10" rx="1.5" fill="#188038"/><rect x="77" y="0" width="9" height="10" rx="1.5" fill="#188038"/>
+      <!-- Bottom row: 8 blue LUT shift-add multipliers -->
+      <rect x="0" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/><rect x="11" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/>
+      <rect x="22" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/><rect x="33" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/>
+      <rect x="44" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/><rect x="55" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/>
+      <rect x="66" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/><rect x="77" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/>
+      <!-- Arrow to Sigma -->
+      <line x1="89" y1="11.5" x2="98" y2="11.5" stroke="#b06000" stroke-width="1.6"/>
+      <rect x="100" y="1" width="22" height="21" rx="4" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.4"/>
+      <text x="111" y="16" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#b06000">Σ</text>
+      <text x="61" y="38" text-anchor="middle" font-size="7.5" font-weight="700" fill="#137333">8 DSP + 8 LUT → int32</text>
+    </g>
+    <text x="772" y="339" font-size="14.5" font-weight="700" fill="#137333">16-MAC (8 DSP + 8 LUT)</text>
+    <text x="772" y="361" font-size="12.5" fill="#3c4043">2-stage shift-add: 16 MACs/clk</text>
   </svg>
 </div>
-      <div class="vnote" style="margin-top:12px; font-size:14.5px;"><b>The trick:</b> breaking multiplication into binary <b>bit-shifts + adds</b> split across 2 clocks hits <b>54.29 MHz</b> and doubles speed to <b>16 MACs/clock</b>.</div>
+  <div class="vnote" style="margin-top:14px; font-size:15.5px;"><b>Why zoom in 4 levels?</b> Each slide locks into the exact level above it—so you can follow how <b>1 frame = 174 tiles = 1,856 passes = millions of 16-MAC clocks</b>.</div>
+</section>
+
+<section class="slide">
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">1 Frame (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Tile (~1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Pass (~0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Clock: 3×3 Conv</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Clock: 16-MAC</span></div>
+  <div class="h">1 Frame → 174 tiles &amp; 1,856 passes</div>
+  <div class="hsub">The challenge: <b>Forgix’s FPGA</b> only has <b>15 KB</b> of on-chip memory (Block RAM)—so we split L1–L8 into tiny spatial tiles and channel passes that fit inside 15 KB.</div>
+  <div class="svg-stage" style="margin-top:12px; padding:12px 14px;">
+  <svg viewBox="0 0 1120 326" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <!-- Top Section: Pure 9-Layer CNN logical structure -->
+    <text x="10" y="18" font-size="13" font-weight="700" fill="#202124">1 Camera Frame (128×128 RGB) → 9-Layer CNN Structure</text>
+
+    <!-- Conv layers bracket (pure logical, no FPGA/MCU labels) -->
+    <rect x="114" y="28" width="760" height="106" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8" stroke-dasharray="5 3"/>
+    <text x="494" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">8 Conv Layers (L1–L8): 159M MACs → sliced into 174 Spatial Tiles · 1,856 Channel Passes</text>
+
+    <!-- Final head bracket -->
+    <rect x="892" y="28" width="218" height="106" rx="10" fill="#f8f9fa" stroke="#bdc1c6" stroke-width="1.6"/>
+    <text x="1001" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#5f6368">Final Head (L9)</text>
+
+    <!-- Input 128x128 -->
+    <rect x="10" y="56" width="84" height="68" rx="8" fill="#fff" stroke="#5f6368" stroke-width="1.6"/>
+    <text x="52" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#202124">128×128</text>
+    <text x="52" y="104" text-anchor="middle" font-size="10.5" fill="#5f6368">RGB Frame</text>
+    <line x1="94" y1="90" x2="118" y2="90" stroke="#5f6368" stroke-width="2"/>
+    <polygon points="118,85 126,90 118,95" fill="#5f6368"/>
+
+    <!-- L1..L8 layer pills -->
+    <rect x="128" y="56" width="118" height="68" rx="7" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="187" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">L1</text>
+    <text x="187" y="104" text-anchor="middle" font-size="11" fill="#3c4043">64²×32 (int8)</text>
+
+    <rect x="260" y="56" width="134" height="68" rx="7" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="327" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">L2 – L3</text>
+    <text x="327" y="104" text-anchor="middle" font-size="11" fill="#202124">32²×64 (int4)</text>
+
+    <!-- L4-L5 Highlighted as Zoom Source -->
+    <rect x="408" y="56" width="150" height="68" rx="7" fill="#1a73e8" stroke="#174ea6" stroke-width="2.2"/>
+    <text x="483" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">L4 – L5 ★</text>
+    <text x="483" y="104" text-anchor="middle" font-size="11" fill="#d2e3fc">16²×128 (int4)</text>
+
+    <rect x="572" y="56" width="144" height="68" rx="7" fill="#aecbfa" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="644" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">L6 – L7</text>
+    <text x="644" y="104" text-anchor="middle" font-size="11" fill="#202124">8²×192 (int4)</text>
+
+    <rect x="730" y="56" width="130" height="68" rx="7" fill="#8ab4f8" stroke="#174ea6" stroke-width="1.5"/>
+    <text x="795" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">L8</text>
+    <text x="795" y="104" text-anchor="middle" font-size="11" fill="#202124">4²×256 (int4)</text>
+
+    <!-- Arrow L8 -> L9 -->
+    <line x1="862" y1="90" x2="898" y2="90" stroke="#5f6368" stroke-width="2.2"/>
+    <polygon points="898,85 906,90 898,95" fill="#5f6368"/>
+
+    <!-- L9 -->
+    <rect x="908" y="56" width="188" height="68" rx="8" fill="#fff" stroke="#5f6368" stroke-width="1.6"/>
+    <text x="1002" y="82" text-anchor="middle" font-size="12.5" font-weight="700" fill="#202124">L9: AvgPool + Linear</text>
+    <text x="1002" y="103" text-anchor="middle" font-size="11" fill="#5f6368">256 → 512-d vector</text>
+
+    <!-- Zoom connector from L4-L5 down to Bottom Decomposition Box -->
+    <path d="M 483 124 V 150" stroke="#1a73e8" stroke-width="2.4"/>
+    <polygon points="477,149 483,158 489,149" fill="#1a73e8"/>
+
+    <!-- Bottom Section: Pure Logical Decomposition (Spatial Tiling + Channel Passes) -->
+    <rect x="10" y="160" width="1100" height="158" rx="12" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+    <text x="26" y="184" font-size="13.5" font-weight="700" fill="#174ea6">Logical Decomposition of 1 Conv Layer (Example: L5 = 16×16×128)</text>
+
+    <!-- Step A: Spatial Tiling Grid -->
+    <g transform="translate(30, 198)">
+      <rect x="0" y="0" width="210" height="92" rx="6" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.6"/>
+      <rect x="4" y="4" width="202" height="20" rx="3" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1"/>
+      <text x="105" y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#174ea6">Tile 0  (rows 0..3)</text>
+      <rect x="4" y="27" width="202" height="20" rx="3" fill="#1a73e8"/>
+      <text x="105" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Tile 1  (rows 4..7)  ★</text>
+      <rect x="4" y="50" width="202" height="20" rx="3" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1"/>
+      <text x="105" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#174ea6">Tile 2  (rows 8..11)</text>
+      <rect x="4" y="73" width="202" height="15" rx="3" fill="#f1f3f4" stroke="#bdc1c6" stroke-width="1"/>
+      <text x="105" y="84" text-anchor="middle" font-size="9.5" fill="#5f6368">Tile 3  (rows 12..15)</text>
+      <text x="105" y="109" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3c4043">Step A: Spatial Tiling · Slice H×W into row strips</text>
+    </g>
+
+    <!-- Arrow A -> B -->
+    <line x1="250" y1="235" x2="292" y2="235" stroke="#1a73e8" stroke-width="2.4"/>
+    <polygon points="292,229 302,235 292,241" fill="#1a73e8"/>
+
+    <!-- Step B: Fixed 15 KB Tile Budget -->
+    <rect x="304" y="198" width="424" height="106" rx="10" fill="#f8fafd" stroke="#d2e3fc" stroke-width="1.8"/>
+    <text x="322" y="220" font-size="13" font-weight="700" fill="#174ea6">Step B: Fixed 15 KB Tile Budget</text>
+    <text x="322" y="244" font-size="12" fill="#202124">• Input strip: ≤ 2 KB (raw int8 + 1-row 3×3 halo)</text>
+    <text x="322" y="266" font-size="12" fill="#202124">• Output acc: ≤ 2,048 × int32 (8 KB buffer)</text>
+    <text x="322" y="288" font-size="12" fill="#202124">• Every conv layer uses the exact same tile shape</text>
+
+    <!-- Arrow B -> C -->
+    <line x1="730" y1="251" x2="758" y2="251" stroke="#f9ab00" stroke-width="2.4"/>
+    <polygon points="758,245 768,251 758,257" fill="#f9ab00"/>
+
+    <!-- Step C: Channel Passes -->
+    <rect x="770" y="198" width="324" height="106" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.8"/>
+    <text x="932" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#b06000">Step C: Channel Passes</text>
+    <rect x="786" y="232" width="66" height="24" rx="5" fill="#fff" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="819" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b06000">Pass 0</text>
+    <text x="862" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#b06000">+</text>
+    <rect x="872" y="232" width="66" height="24" rx="5" fill="#fff" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="905" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b06000">Pass 1</text>
+    <text x="948" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#b06000">+</text>
+    <rect x="958" y="232" width="44" height="24" rx="5" fill="#fff" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="980" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="#b06000">…</text>
+    <text x="1012" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#174ea6">→</text>
+    <rect x="1022" y="232" width="58" height="24" rx="5" fill="#1a73e8"/>
+    <text x="1051" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Tile Out</text>
+    <text x="932" y="282" text-anchor="middle" font-size="10.2" font-weight="600" fill="#3c4043">Split deep channels (e.g. 128 ch) into passes → sum into 8 KB int32</text>
+  </svg>
+</div>
+  <div class="cols c3" style="margin-top:12px; gap:18px;">
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:10px; padding:9px 14px; font-size:13.8px; line-height:1.42;">
+      <b style="color:#174ea6;">174 spatial tiles:</b> each conv layer’s H×W feature map is sliced into row strips (≤ 2 KB input + 8 KB int32 acc).
     </div>
-    <div>
-      <div class="codecard" style="margin-top:0; padding:14px 16px;">
-<pre style="font-size:13.2px; line-height:1.48;"><span class="cm">// rtl/neon/gemm_tile.v — written by Gemini 4 Neon</span>
-<span class="cm">// Binary multiplication: shift &amp; add each bit</span>
-<span class="kw">function signed</span> [17:0] <span class="fn">shift_add_lo</span>(a, w);
-  b0 = w[0] ? {{8{a[9]}}, a}       : 18'sd0; <span class="cm">// ×1</span>
-  b1 = w[1] ? {{7{a[9]}}, a, 1'b0} : 18'sd0; <span class="cm">// ×2</span>
-  b2 = w[2] ? {{6{a[9]}}, a, 2'b0} : 18'sd0; <span class="cm">// ×4</span>
-  b3 = w[3] ? {{5{a[9]}}, a, 3'b0} : 18'sd0; <span class="cm">// ×8</span>
-  shift_add_lo = (b0 + b1) + (b2 + b3);
-<span class="kw">endfunction</span>
-
-<span class="kw">function signed</span> [17:0] <span class="fn">shift_add_hi</span>(a, w);
-  <span class="cm">// MSB w[7] is sign bit → subtract (a &lt;&lt; 7)</span>
-  b7 = w[7] ? -{{1{a[9]}}, a, 7'b0} : 18'sd0;
-  shift_add_hi = (b4 + b5) + (b6 + b7);
-<span class="kw">endfunction</span>
-
-<span class="cm">// 8 lanes × (1 built-in DSP + 1 LUT mult) = 16 MACs/clk</span>
-<span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span>
-  lo1_r &lt;= <span class="fn">shift_add_lo</span>(a_q1, w1_j); <span class="cm">// LUT Clock 1</span>
-  hi1_r &lt;= <span class="fn">shift_add_hi</span>(a_q1, w1_j); <span class="cm">// LUT Clock 1</span>
-  p0_r  &lt;= a_q0 * w0_j;              <span class="cm">// Built-in DSP</span>
-<span class="kw">end</span>
-<span class="kw">wire signed</span> [18:0] psum = p0_r + (lo1_r + hi1_r);</pre>
-      </div>
+    <div style="background:#fef7e0; border:1px solid #fbbc04; border-radius:10px; padding:9px 14px; font-size:13.8px; line-height:1.42;">
+      <b style="color:#b06000;">1,856 channel passes:</b> deep layers split input channels into passes and sum partial int32 results in place.
+    </div>
+    <div style="background:#f8f9fa; border:1px solid #dadce0; border-radius:10px; padding:9px 14px; font-size:13.8px; line-height:1.42;">
+      <b style="color:#202124;">Exact same math:</b> tiling changes only execution order—the 512-d output matches the untiled model bit-for-bit.
     </div>
   </div>
 </section>
 
 <section class="slide">
-  <div class="h">Software pipeline: Core 0, Core 1 &amp; FPGA working in parallel</div>
-  <div class="hsub">While Core 0 clocks the FPGA on pass p, Core 1 prepares pass p+1 and finishes pass p−1—hiding CPU work behind silicon compute.</div>
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Frame (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">1 Tile (~1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Pass (~0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Clock: 3×3 Conv</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Clock: 16-MAC</span></div>
+  <div class="h">1 Tile: how MCU &amp; FPGA finish each layer and frame</div>
+  <div class="hsub">Zooming into <b>1 of the 174 tiles (~1.7 ms)</b>: MCU Core 1, Core 0, and FPGA pass it through all input-channel passes, then repeat across L1–L8.</div>
   <div class="svg-stage" style="margin-top:12px; padding:12px 14px;">
   <svg viewBox="0 0 1120 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="10" y="19" font-size="13.5" font-weight="700" fill="#202124">Gantt timeline: Core 1 ↔ Core 0 ↔ Trion T8 FPGA across consecutive passes</text>
+    <text x="10" y="19" font-size="13.5" font-weight="700" fill="#202124">End-to-End Lifecycle of 1 Tile (Repeated Across L1–L8 to Finish 1 Frame)</text>
+
+    <!-- 5-Step Horizontal Tile Pipeline -->
+    <!-- Step 1: MCU Core 1 -->
+    <rect x="10" y="34" width="194" height="104" rx="11" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="107" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b06000">1. MCU Core 1</text>
+    <text x="107" y="88" text-anchor="middle" font-size="12" fill="#202124">Cut 2 KB input strip</text>
+    <text x="107" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">Fetch int4 weights</text>
+
+    <line x1="206" y1="86" x2="226" y2="86" stroke="#b06000" stroke-width="2.4"/>
+    <polygon points="226,80 235,86 226,92" fill="#b06000"/>
+
+    <!-- Step 2: MCU Core 0 -->
+    <rect x="237" y="34" width="194" height="104" rx="11" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+    <text x="334" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#174ea6">2. MCU Core 0</text>
+    <text x="334" y="88" text-anchor="middle" font-size="12" fill="#202124">Send ACT + WGT</text>
+    <text x="334" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">Clock RUN (3-bit link)</text>
+
+    <line x1="433" y1="86" x2="453" y2="86" stroke="#1a73e8" stroke-width="2.4"/>
+    <polygon points="453,80 462,86 453,92" fill="#1a73e8"/>
+
+    <!-- Step 3: FPGA im2col -->
+    <rect x="464" y="34" width="194" height="104" rx="11" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+    <text x="561" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">3. FPGA im2col</text>
+    <text x="561" y="88" text-anchor="middle" font-size="12" fill="#202124">Slide 3×3 window</text>
+    <text x="561" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">Auto 0-pad (0 DSPs)</text>
+
+    <line x1="660" y1="86" x2="680" y2="86" stroke="#188038" stroke-width="2.4"/>
+    <polygon points="680,80 689,86 680,92" fill="#188038"/>
+
+    <!-- Step 4: FPGA 16-MAC -->
+    <rect x="691" y="34" width="194" height="104" rx="11" fill="#188038"/>
+    <text x="788" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">4. FPGA 16-MAC</text>
+    <text x="788" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">16 MACs / clock</text>
+    <text x="788" y="110" text-anchor="middle" font-size="11.5" fill="#ceead6">Sum into 8 KB int32</text>
+
+    <line x1="887" y1="86" x2="907" y2="86" stroke="#d93025" stroke-width="2.4"/>
+    <polygon points="907,80 916,86 907,92" fill="#d93025"/>
+
+    <!-- Step 5: MCU Core 1 Epilogue -->
+    <rect x="918" y="34" width="192" height="104" rx="11" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="1014" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b06000">5. MCU Core 1</text>
+    <text x="1014" y="88" text-anchor="middle" font-size="12" fill="#202124">DRAIN int32 + CRC</text>
+    <text x="1014" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">ReLU → Out SRAM</text>
+
+    <!-- Multi-pass inner loop arrow over Steps 2-4 -->
+    <path d="M 788 138 V 154 H 334 V 145" stroke="#188038" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <polygon points="329,146 334,138 339,146" fill="#188038"/>
+    <rect x="466" y="144" width="190" height="19" rx="9" fill="#e6f4ea" stroke="#188038" stroke-width="1"/>
+    <text x="561" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="#137333">Repeat for all input-channel passes</text>
+
+    <!-- Bottom Nested Hierarchy Box: Tile -> Layer -> Frame -->
+    <rect x="10" y="174" width="1100" height="136" rx="12" fill="#f8fafd" stroke="#d2e3fc" stroke-width="1.8"/>
+    <text x="26" y="197" font-size="12.5" font-weight="700" fill="#174ea6">HOW TILES BUILD A LAYER, AND LAYERS BUILD A FRAME (304 ms TOTAL)</text>
+
+    <!-- Level 1: Tile Loop -->
+    <rect x="26" y="208" width="1068" height="28" rx="6" fill="#fef7e0" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="42" y="227" font-size="12.5" font-weight="700" fill="#b06000">①</text>
+    <text x="64" y="227" font-size="12.5" font-weight="600" fill="#202124">Tile Loop (174 tiles): writes full Layer output into 520 KB MCU SRAM</text>
+
+    <!-- Level 2: Layer Loop -->
+    <rect x="26" y="242" width="1068" height="28" rx="6" fill="#e6f4ea" stroke="#a8dab5" stroke-width="1.2"/>
+    <text x="42" y="261" font-size="12.5" font-weight="700" fill="#137333">②</text>
+    <text x="64" y="261" font-size="12.5" font-weight="600" fill="#202124">Layer Loop (L1 → L2 → … → L8): Layer N output becomes Layer N+1 input</text>
+
+    <!-- Level 3: Finish Frame -->
+    <rect x="26" y="276" width="1068" height="28" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.4"/>
+    <text x="42" y="295" font-size="12.5" font-weight="700" fill="#174ea6">③</text>
+    <text x="64" y="295" font-size="12.5" font-weight="700" fill="#174ea6">Finish Frame (MCU Core 0): L9 AvgPool + Linear (256→512) + Cosine → RED / GREEN / OFF LED</text>
+  </svg>
+</div>
+  <div class="vnote" style="margin-top:12px; font-size:15px;"><b>Zooming deeper next:</b> let’s look at <b>2 consecutive passes (~0.16 ms each)</b> inside a tile on an execution timeline, then open the FPGA’s 3×3 conv &amp; 16-MAC circuits.</div>
+</section>
+
+<section class="slide">
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Frame (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Tile (~1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">1 Pass (~0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Clock: 3×3 Conv</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 Clock: 16-MAC</span></div>
+  <div class="h">1 Pass: Core 1, Core 0 &amp; FPGA in parallel</div>
+  <div class="hsub">Zooming into <b>2 consecutive passes (~0.16 ms each, out of 1,856/frame)</b>: Core 1 prepares pass p+1 while Core 0 clocks the FPGA on pass p.</div>
+  <div class="svg-stage" style="margin-top:12px; padding:12px 14px;">
+  <svg viewBox="0 0 1120 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="10" y="19" font-size="13.5" font-weight="700" fill="#202124">Execution timeline: Core 1 ↔ Core 0 ↔ Trion T8 FPGA across consecutive passes</text>
     <text x="1104" y="19" text-anchor="end" font-size="12" font-weight="700" fill="#5f6368">Time →</text>
 
     <!-- Background swimlane rows: Row 1 = Core 1, Row 2 = Core 0 (bridge), Row 3 = FPGA -->
@@ -1987,37 +2267,226 @@
     <text x="560" y="307" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">Core 1 builds p+1 while Core 0 clocks FPGA on p — zero stall!</text>
   </svg>
 </div>
-  <div class="cols c3" style="margin-top:16px; gap:18px;">
-    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:10px; padding:11px 14px; font-size:14.2px; line-height:1.45;">
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
-        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+  <div class="cols c3" style="margin-top:12px; gap:18px;">
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:10px; padding:10px 13px; font-size:13.8px; line-height:1.42;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
           <rect width="36" height="36" rx="8" fill="#e8f0fe"/>
           <path d="M8 21h5l3-8 4 12 3-6h5" stroke="#1a73e8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <b style="color:#174ea6; font-size:15px;">Core 0 drives the wire</b>
+        <b style="color:#174ea6; font-size:14.5px;">Core 0 drives the wire</b>
       </div>
       Owns DMA/PIO transfers and supplies the FPGA’s clock during <code>RUN</code>—never stalls to pack tiles.
     </div>
-    <div style="background:#fef7e0; border:1px solid #fbbc04; border-radius:10px; padding:11px 14px; font-size:14.2px; line-height:1.45;">
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
-        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+    <div style="background:#fef7e0; border:1px solid #fbbc04; border-radius:10px; padding:10px 13px; font-size:13.8px; line-height:1.42;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
           <rect width="36" height="36" rx="8" fill="#feefc3"/>
           <path d="M11 14h14m-4-4l4 4-4 4M25 22H11m4-4l-4 4 4 4" stroke="#b06000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <b style="color:#b06000; font-size:15px;">Core 1 hides prep &amp; ReLU</b>
+        <b style="color:#b06000; font-size:14.5px;">Core 1 hides prep &amp; ReLU</b>
       </div>
       Builds pass <code>p+1</code> strips &amp; weights during <code>RUN p</code>, plus decodes &amp; scatters finished blocks in the gaps.
     </div>
-    <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:10px; padding:11px 14px; font-size:14px; line-height:1.45;">
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
-        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+    <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:10px; padding:10px 13px; font-size:13.8px; line-height:1.42;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
           <rect width="36" height="36" rx="8" fill="#ceead6"/>
           <rect x="9" y="9" width="7" height="7" rx="1.5" fill="#188038"/><rect x="20" y="9" width="7" height="7" rx="1.5" stroke="#188038" stroke-width="2"/>
           <rect x="9" y="20" width="7" height="7" rx="1.5" stroke="#188038" stroke-width="2"/><rect x="20" y="20" width="7" height="7" rx="1.5" fill="#188038"/>
         </svg>
-        <b style="color:#137333; font-size:14.8px;">Like FlashAttention, in 15 KB</b>
+        <b style="color:#137333; font-size:14.5px;">Like FlashAttention, in 15 KB</b>
       </div>
       Streams <b>174 tiny tiles</b> through 15 KB of on-chip SRAM—fitting all 8 conv layers inside a thumb-sized FPGA (<b>see Appendix</b>).
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Frame (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Tile (~1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Pass (~0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">1 Clock: 3×3 Conv</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#fef7f6; color:#c5221f; border:1px solid #f6aea9; font-weight:600;">1 Clock: 16-MAC</span></div>
+  <div class="h">Every Clock (18 ns): the 3×3 conv circuit Gemini 4 Neon wrote</div>
+  <div class="hsub">Inside <code>RUN p</code> on every FPGA clock (part 1 of 2): hardware slides the 3×3 window and injects zero-padding on the fly to feed the MAC array.</div>
+  <div class="split" style="grid-template-columns: 540px 1fr; gap:28px; margin-top:14px; align-items:start;">
+    <div>
+      <div class="svg-stage" style="margin-top:0; padding:12px 14px;">
+  <svg viewBox="0 0 540 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="8" y="18" font-size="12.5" font-weight="700" fill="#202124">On-FPGA 3×3 Convolution: Hardware Sliding Window (im2col_feed)</text>
+
+    <!-- Left: 2 KB Input Strip with 3x3 sliding window + 0-pad border -->
+    <rect x="10" y="34" width="234" height="196" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8"/>
+    <text x="127" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">2 KB Input Strip (Raw Pixels)</text>
+
+    <!-- Dashed 0-padding outer ring -->
+    <rect x="34" y="66" width="186" height="126" rx="6" fill="#fef7f6" stroke="#d93025" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="127" y="80" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c5221f">0-pad (auto)</text>
+
+    <!-- Inner feature map pixel grid (5x3 cells) -->
+    <g transform="translate(52, 88)">
+      <rect x="0" y="0" width="150" height="90" fill="#fff" stroke="#aecbfa" stroke-width="1.4"/>
+      <line x1="30" y1="0" x2="30" y2="90" stroke="#d2e3fc"/><line x1="60" y1="0" x2="60" y2="90" stroke="#d2e3fc"/>
+      <line x1="90" y1="0" x2="90" y2="90" stroke="#d2e3fc"/><line x1="120" y1="0" x2="120" y2="90" stroke="#d2e3fc"/>
+      <line x1="0" y1="30" x2="150" y2="30" stroke="#d2e3fc"/><line x1="0" y1="60" x2="150" y2="60" stroke="#d2e3fc"/>
+      <!-- Active 3x3 sliding window -->
+      <rect x="30" y="0" width="90" height="90" fill="#1a73e8" opacity="0.18" stroke="#1a73e8" stroke-width="2.4"/>
+      <text x="75" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#174ea6">3×3</text>
+      <!-- Slide direction arrow -->
+      <path d="M 124 45 H 146 M 146 45 l -5 -4 M 146 45 l -5 4" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="127" y="218" text-anchor="middle" font-size="10.2" font-weight="600" fill="#137333">No 9× im2col memory blow-up!</text>
+
+    <!-- Right Top: Hardware im2col_feed block -->
+    <rect x="278" y="34" width="252" height="106" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="404" y="58" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b06000">im2col_feed (Hardware)</text>
+    <text x="404" y="82" text-anchor="middle" font-size="11" fill="#202124">Steps (ox, oy) by stride 1 or 2</text>
+    <text x="404" y="102" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5f6368">Adders & shifts only (0 DSPs)</text>
+    <rect x="304" y="112" width="200" height="20" rx="5" fill="#fff" stroke="#fbbc04" stroke-width="1"/>
+    <text x="404" y="126" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10" font-weight="700" fill="#b06000">out: (addr, zero_pad)</text>
+
+    <!-- Arrow im2col_feed -> Input Strip (addr) -->
+    <path d="M 278 88 H 252" stroke="#b06000" stroke-width="2.2"/>
+    <polygon points="253,83 245,88 253,93" fill="#b06000"/>
+    <text x="262" y="80" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b06000">addr</text>
+
+    <!-- Arrow Input Strip + zero_pad -> 16-Wide MAC Array -->
+    <path d="M 127 230 V 274 H 270" stroke="#1a73e8" stroke-width="2.4"/>
+    <polygon points="270,268 278,274 270,280" fill="#1a73e8"/>
+    <text x="196" y="266" text-anchor="middle" font-size="10.5" font-weight="700" fill="#174ea6">a_q0, a_q1 (int8)</text>
+
+    <path d="M 404 140 V 230" stroke="#d93025" stroke-width="2" stroke-dasharray="4 3"/>
+    <polygon points="399,229 404,237 409,229" fill="#d93025"/>
+    <text x="454" y="192" text-anchor="middle" font-size="10" font-weight="700" fill="#c5221f">zero ? 0 : pixel</text>
+
+    <!-- Bottom Right: 16-Wide MAC Array -->
+    <rect x="278" y="238" width="252" height="68" rx="10" fill="#188038"/>
+    <text x="404" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">16-Wide MAC Array</text>
+    <text x="404" y="288" text-anchor="middle" font-size="10.8" fill="#ceead6">2 taps / clock (even + odd bank)</text>
+  </svg>
+</div>
+      <div class="vnote" style="margin-top:10px; font-size:14px;"><b>Why do im2col in FPGA hardware?</b> Avoiding 9× pixel duplication keeps the input buffer tiny (<b>2 KB</b>) and cuts MCU→FPGA transfer traffic by up to <b>9×</b>.</div>
+    </div>
+    <div>
+      <div class="codecard" style="margin-top:0; padding:13px 15px;">
+<pre style="font-size:13px; line-height:1.45;"><span class="cm">// rtl/neon/im2col_feed.v — written by Gemini 4 Neon</span>
+<span class="cm">// Slides 3×3 window (stride 1 or 2) with 0 multipliers</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span>
+  <span class="kw">if</span> (load) <span class="kw">begin</span>
+    cur_iy &lt;= oy_strided + ky - 1; <span class="cm">// top-left of 3×3</span>
+    cur_ix &lt;= ox_strided + kx - 1;
+  <span class="kw">end else if</span> (step) <span class="kw">begin</span>
+    <span class="kw">if</span> (at_row_end) <span class="kw">begin</span>         <span class="cm">// next output row</span>
+      cur_ix   &lt;= row_start_ix;
+      cur_iy   &lt;= cur_iy + step_delta;
+      row_base &lt;= row_base + row_stride;
+    <span class="kw">end else</span>
+      cur_ix   &lt;= cur_ix + step_delta; <span class="cm">// +1 or +2</span>
+  <span class="kw">end</span>
+<span class="kw">end</span>
+
+<span class="cm">// Auto zero-padding at image borders + BRAM address</span>
+<span class="kw">wire</span> in_bounds = (cur_iy &gt;= 0) &amp;&amp; (cur_iy &lt; cfg_H)
+              &amp;&amp; (cur_ix &gt;= 0) &amp;&amp; (cur_ix &lt; cfg_W);
+<span class="kw">assign</span> zero = !in_bounds;
+<span class="kw">assign</span> addr = row_base + cur_ix;</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Frame (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Tile (~1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 Pass (~0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#fef7f6; color:#c5221f; border:1px solid #f6aea9; font-weight:600;">1 Clock: 3×3 Conv</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">1 Clock: 16-MAC</span></div>
+  <div class="h">Every Clock (18 ns): the LUT multiplier Gemini 4 Neon wrote</div>
+  <div class="hsub">Inside <code>RUN p</code> on the exact same FPGA clock (part 2 of 2): 8 built-in DSPs + 8 binary shift-add LUT multipliers run 16 MACs every tick.</div>
+  <div class="split" style="grid-template-columns: 540px 1fr; gap:28px; margin-top:14px; align-items:start;">
+    <div>
+      <div class="svg-stage" style="margin-top:0; padding:12px 14px;">
+  <svg viewBox="0 0 540 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="8" y="18" font-size="12.5" font-weight="700" fill="#202124">1 Lane (2 parallel) × 8 lanes = 16 MACs / clock</text>
+
+    <!-- Pipeline stage dividers -->
+    <line x1="296" y1="30" x2="296" y2="306" stroke="#dadce0" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="150" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">Clock 1 (split work)</text>
+    <text x="418" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">Clock 2 (merge)</text>
+
+    <!-- Top Track: Built-in Hard Multiplier (uses all 8 DSPs) -->
+    <rect x="10" y="50" width="272" height="62" rx="9" fill="#e6f4ea" stroke="#188038" stroke-width="1.8"/>
+    <text x="146" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#137333">Built-in Multiplier (uses all 8 DSPs)</text>
+    <text x="146" y="96" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="11.5" fill="#202124">a0 × w0  →  p0</text>
+
+    <!-- Stage-1 reg bar -->
+    <rect x="285" y="64" width="22" height="34" rx="4" fill="#188038"/>
+    <text x="296" y="85" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Reg</text>
+
+    <!-- Bottom Track: Extra LUT Shift-Add Multiplier (+8 more) -->
+    <rect x="10" y="128" width="272" height="174" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="2"/>
+    <text x="146" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">Extra LUT Multiplier (+8 more in logic)</text>
+
+    <!-- shift_add_lo -->
+    <rect x="22" y="162" width="248" height="58" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="146" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">Low 4 bits (shift & add)</text>
+    <text x="146" y="206" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10.8" fill="#3c4043">b0 + 2·b1 + 4·b2 + 8·b3</text>
+
+    <!-- shift_add_hi -->
+    <rect x="22" y="232" width="248" height="58" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="146" y="255" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">High 4 bits (shift & add)</text>
+    <text x="146" y="276" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10.2" fill="#3c4043">16·b4 + 32·b5 + 64·b6 − 128·b7</text>
+
+    <!-- Stage-1 reg bars -->
+    <rect x="285" y="174" width="22" height="34" rx="4" fill="#1a73e8"/>
+    <text x="296" y="195" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Reg</text>
+    <rect x="285" y="244" width="22" height="34" rx="4" fill="#1a73e8"/>
+    <text x="296" y="265" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Reg</text>
+
+    <!-- Stage 2: Add low + high -> p1 -->
+    <path d="M 307 191 H 334 V 214" stroke="#1a73e8" stroke-width="2"/>
+    <path d="M 307 261 H 334 V 238" stroke="#1a73e8" stroke-width="2"/>
+    <circle cx="334" cy="226" r="14" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.8"/>
+    <text x="334" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">+</text>
+    <text x="360" y="216" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#174ea6">p1</text>
+
+    <!-- Merge adder: p0 + p1 -->
+    <path d="M 307 81 H 394 V 140" stroke="#188038" stroke-width="2.2"/>
+    <path d="M 348 226 H 394 V 172" stroke="#1a73e8" stroke-width="2.2"/>
+    <circle cx="394" cy="156" r="16" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="394" y="162" text-anchor="middle" font-size="18" font-weight="700" fill="#b06000">+</text>
+
+    <!-- Arrow into 32-bit Sum -->
+    <line x1="410" y1="156" x2="434" y2="156" stroke="#b06000" stroke-width="2.4"/>
+    <polygon points="434,150 444,156 434,162" fill="#b06000"/>
+
+    <rect x="446" y="114" width="84" height="84" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="488" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b06000">32-bit Sum</text>
+    <text x="488" y="170" text-anchor="middle" font-size="10.8" font-weight="700" fill="#3c4043">2 MACs/clk</text>
+    <text x="488" y="187" text-anchor="middle" font-size="9.5" fill="#5f6368">× 8 lanes</text>
+  </svg>
+</div>
+      <div class="vnote" style="margin-top:10px; font-size:14px;"><b>The trick:</b> breaking multiplication into binary <b>bit-shifts + adds</b> split across 2 clocks hits <b>54.29 MHz</b> and doubles speed to <b>16 MACs/clock</b>.</div>
+    </div>
+    <div>
+      <div class="codecard" style="margin-top:0; padding:13px 15px;">
+<pre style="font-size:13px; line-height:1.45;"><span class="cm">// rtl/neon/gemm_tile.v — written by Gemini 4 Neon</span>
+<span class="cm">// Binary multiplication: shift &amp; add each bit</span>
+<span class="kw">function signed</span> [17:0] <span class="fn">shift_add_lo</span>(a, w);
+  b0 = w[0] ? {{8{a[9]}}, a}       : 18'sd0; <span class="cm">// ×1</span>
+  b1 = w[1] ? {{7{a[9]}}, a, 1'b0} : 18'sd0; <span class="cm">// ×2</span>
+  b2 = w[2] ? {{6{a[9]}}, a, 2'b0} : 18'sd0; <span class="cm">// ×4</span>
+  b3 = w[3] ? {{5{a[9]}}, a, 3'b0} : 18'sd0; <span class="cm">// ×8</span>
+  shift_add_lo = (b0 + b1) + (b2 + b3);
+<span class="kw">endfunction</span>
+
+<span class="kw">function signed</span> [17:0] <span class="fn">shift_add_hi</span>(a, w);
+  <span class="cm">// MSB w[7] is sign bit → subtract (a &lt;&lt; 7)</span>
+  b7 = w[7] ? -{{1{a[9]}}, a, 7'b0} : 18'sd0;
+  shift_add_hi = (b4 + b5) + (b6 + b7);
+<span class="kw">endfunction</span>
+
+<span class="cm">// 8 lanes × (1 built-in DSP + 1 LUT mult) = 16 MACs/clk</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span>
+  lo1_r &lt;= <span class="fn">shift_add_lo</span>(a_q1, w1_j); <span class="cm">// LUT Clock 1</span>
+  hi1_r &lt;= <span class="fn">shift_add_hi</span>(a_q1, w1_j); <span class="cm">// LUT Clock 1</span>
+  p0_r  &lt;= a_q0 * w0_j;              <span class="cm">// Built-in DSP</span>
+<span class="kw">end</span>
+<span class="kw">wire signed</span> [18:0] psum = p0_r + (lo1_r + hi1_r);</pre>
+      </div>
     </div>
   </div>
 </section>
@@ -2049,8 +2518,8 @@
           <li><b>41 / 41 live camera frames</b> with <b>0 link errors &amp; 0 CRC errors</b>.</li>
         </ul>
       </div>
-      <div style="background:#fef7e0; border:1.5px solid #fbbc04; border-radius:12px; padding:13px 16px; font-size:16.5px; color:#202124; line-height:1.45;">
-        <b style="color:#b06000;">Total design cost (incl. 4.6 min WIDE test):</b> <b>~26 min</b> · <b>~7.0M total tokens</b> (6.35M cached · 101K output).
+      <div style="background:#fef7e0; border:1.5px solid #fbbc04; border-radius:12px; padding:13px 16px; font-size:16px; color:#202124; line-height:1.45;">
+        <b style="color:#b06000;">Single from-scratch build &amp; verify cost (incl. 4.6 min WIDE test):</b> <b>~26 min</b> · <b>~7.0M tokens</b> (6.35M cached · 101K output).
       </div>
     </div>
     <div>
@@ -2160,6 +2629,7 @@
       <tr><td><a href="index.html">Full 50-slide hardware deep dive</a></td><td>RTL timing diagrams, PIO bus waveforms, clock-frequency sweep analysis, and M1–M21 engineering log</td></tr>
       <tr><td><a href="https://github.com/kazunori279/xls32-fpga-synth">kazunori279/xls32-fpga-synth</a></td><td>Source of the FPGA 101 slides &amp; Google XLS / Agentic EDA methodology</td></tr>
       <tr><td><a href="https://github.com/kazunori279/fpga-open-vocab/blob/main/docs/improvement-ideas.md">docs/improvement-ideas.md</a></td><td>Compression feasibility notes + 2026-12-31 Residual MLP &amp; 1-pass calibration evaluation report</td></tr>
+      <tr class="hl"><td><a href="3d-pipeline.html?lang=en" target="_blank" rel="noopener">Interactive 3D Pipeline (Three.js) ↗</a></td><td>Supplemental 3D WebGL animation: water glass → 9-layer CNN tiles → MCU/FPGA → RED LED</td></tr>
     </tbody>
   </table>
   <div class="byline" style="margin-top:36px;">Thank you · Questions?</div>
@@ -2346,7 +2816,7 @@ uv run host/spot.py --calibrate <span class="fn">"an empty glass"</span> <span c
 
 </div><!-- /frame -->
 
-<div id="hud">1 / 30</div>
+<div id="hud">1 / 34</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> navigate &nbsp; <kbd>f</kbd> fullscreen</div>
 
 <script>

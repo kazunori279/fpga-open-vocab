@@ -1760,109 +1760,389 @@
 </section>
 
 <section class="slide">
-  <div class="h">16 並列 MAC の論理設計：Gemini 4 Neon が書いた LUT 乗算器</div>
-  <div class="hsub">FPGA 内蔵の乗算器（DSP）は 8 基だけ。Gemini 4 Neon は 8 基すべてを使い切ったうえで、2 進数の乗算（シフト＋足し算）で論理ゲート上にさらに 8 基増設しました。</div>
-  <div class="split" style="grid-template-columns: 540px 1fr; gap:28px; margin-top:16px; align-items:start;">
-    <div>
-      <div class="svg-stage" style="margin-top:0; padding:12px 14px;">
-  <svg viewBox="0 0 540 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="8" y="18" font-size="12.5" font-weight="700" fill="#202124">1 レーン（2 並列）× 8 レーン ＝ 毎クロック 16 回の積和演算</text>
+  <div class="h">1 フレームから 1 クロックまで</div>
+  <div class="hsub">次の 5 枚では、1 枚のカメラ画像（304 ms）から FPGA の 1 クロック（18 ns：3×3 畳み込み＋16 MAC 同時動作）まで 4 段階でズームインします。</div>
+  <div class="svg-stage" style="margin-top:12px; padding:10px 14px;">
+  <svg viewBox="0 0 1120 388" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="10" y="17" font-size="13" font-weight="700" fill="#5f6368">1 枚のカメラ画像から FPGA の 1 クロックまで（304 ms → 18 ns）</text>
 
-    <!-- Pipeline stage dividers -->
-    <line x1="296" y1="30" x2="296" y2="306" stroke="#dadce0" stroke-width="1.4" stroke-dasharray="4 3"/>
-    <text x="150" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">1 拍目（計算を分割）</text>
-    <text x="418" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">2 拍目（合算）</text>
+    <!-- ═══ LEVEL 1: 1 FRAME (9-Layer CNN + Water Glass) ═══ -->
+    <rect x="10" y="26" width="1100" height="72" rx="11" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8"/>
+    <!-- Mini Visual 1: Camera Frame -> 9-Layer CNN Stack -> LED -->
+    <g transform="translate(22, 34)">
+      <!-- Camera frame with mini water glass -->
+      <rect x="0" y="4" width="44" height="48" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+      <path d="M13 13 L16 37 L28 37 L31 13 Z" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.4"/>
+      <path d="M15 24 L29 24 L28 36 L16 36 Z" fill="#8ab4f8"/>
+      <text x="22" y="49" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5f6368">128²</text>
+      <!-- Arrow -->
+      <line x1="47" y1="28" x2="60" y2="28" stroke="#5f6368" stroke-width="1.6"/>
+      <polygon points="59,24 66,28 59,32" fill="#5f6368"/>
+      <!-- 9-Layer CNN tapered bars (L1..L8 + L9) -->
+      <rect x="69" y="4" width="16" height="48" rx="3" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.2"/>
+      <rect x="89" y="8" width="18" height="40" rx="3" fill="#aecbfa" stroke="#1a73e8" stroke-width="1.2"/>
+      <rect x="111" y="10" width="22" height="36" rx="3" fill="#8ab4f8" stroke="#1a73e8" stroke-width="1.4"/>
+      <!-- Highlighted Tile Strip cut out of L4-L5 -->
+      <rect x="109" y="21" width="26" height="10" rx="2" fill="#188038" stroke="#0d652d" stroke-width="1.4"/>
+      <rect x="137" y="13" width="24" height="30" rx="3" fill="#669df6" stroke="#174ea6" stroke-width="1.2"/>
+      <rect x="165" y="16" width="24" height="24" rx="3" fill="#4285f4" stroke="#174ea6" stroke-width="1.2"/>
+      <text x="154" y="57" text-anchor="middle" font-size="9" font-weight="700" fill="#174ea6">9 層 CNN</text>
+      <!-- Arrow to LED -->
+      <line x1="193" y1="28" x2="208" y2="28" stroke="#5f6368" stroke-width="1.6"/>
+      <polygon points="207,24 214,28 207,32" fill="#5f6368"/>
+      <circle cx="226" cy="28" r="10" fill="#fce8e6" stroke="#d93025" stroke-width="1.6"/>
+      <circle cx="226" cy="28" r="5" fill="#d93025"/>
+      <text x="226" y="50" text-anchor="middle" font-size="8.5" font-weight="700" fill="#c5221f">LED</text>
+    </g>
+    <!-- Zoom Funnel 1 -> 2 (from green strip on CNN to Level 2 Tile Grid) -->
+    <path d="M 131 65 L 66 116" stroke="#188038" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <path d="M 157 65 L 114 116" stroke="#188038" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <!-- Right Text 1 -->
+    <line x1="274" y1="36" x2="274" y2="88" stroke="#aecbfa" stroke-width="1.3"/>
+    <text x="292" y="57" font-size="16" font-weight="700" fill="#174ea6">1 フレーム</text>
+    <text x="292" y="76" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#5f6368">304 ms</text>
+    <text x="412" y="56" font-size="15.5" font-weight="700" fill="#202124">9 層 CNN → 174 タイル ＆ 1,856 パス</text>
+    <text x="412" y="76" font-size="13" fill="#3c4043">Forgix の 15 KB ブロック RAM に収めるための論理分割</text>
 
-    <!-- Top Track: Built-in Hard Multiplier (uses all 8 DSPs) -->
-    <rect x="10" y="50" width="272" height="62" rx="9" fill="#e6f4ea" stroke="#188038" stroke-width="1.8"/>
-    <text x="146" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#137333">内蔵ハード乗算器（DSP 8 基を全使用）</text>
-    <text x="146" y="96" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="11.5" fill="#202124">a0 × w0  →  p0</text>
+    <!-- ═══ LEVEL 2: 1 TILE (Row Strip + MCU <-> FPGA Loop) ═══ -->
+    <rect x="38" y="112" width="1072" height="72" rx="11" fill="#f3fbf5" stroke="#188038" stroke-width="1.8"/>
+    <!-- Mini Visual 2: Feature Map Strip -> MCU <-> FPGA Loop -->
+    <g transform="translate(54, 120)">
+      <!-- 2D feature map grid with highlighted horizontal strip -->
+      <rect x="0" y="4" width="48" height="44" rx="4" fill="#fff" stroke="#188038" stroke-width="1.4"/>
+      <line x1="0" y1="15" x2="48" y2="15" stroke="#ceead6" stroke-width="1"/>
+      <line x1="0" y1="26" x2="48" y2="26" stroke="#ceead6" stroke-width="1"/>
+      <line x1="0" y1="37" x2="48" y2="37" stroke="#ceead6" stroke-width="1"/>
+      <line x1="16" y1="4" x2="16" y2="48" stroke="#ceead6" stroke-width="1"/>
+      <line x1="32" y1="4" x2="32" y2="48" stroke="#ceead6" stroke-width="1"/>
+      <!-- Highlighted row strip -->
+      <rect x="1" y="15" width="46" height="11" fill="#34a853"/>
+      <text x="24" y="23.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">タイル</text>
+      <text x="24" y="57" text-anchor="middle" font-size="8.5" font-weight="700" fill="#137333">≤ 2 KB</text>
 
-    <!-- Stage-1 reg bar -->
-    <rect x="285" y="64" width="22" height="34" rx="4" fill="#188038"/>
-    <text x="296" y="85" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">保持</text>
+      <!-- Arrow Strip -> MCU -->
+      <line x1="51" y1="26" x2="64" y2="26" stroke="#188038" stroke-width="1.6"/>
+      <polygon points="63,22 70,26 63,30" fill="#188038"/>
 
-    <!-- Bottom Track: Extra LUT Shift-Add Multiplier (+8 more) -->
-    <rect x="10" y="128" width="272" height="174" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="2"/>
-    <text x="146" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">LUT で自作した追加乗算器（＋8 基）</text>
+      <!-- Mini MCU Box -->
+      <rect x="72" y="8" width="48" height="36" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+      <text x="96" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#174ea6">MCU</text>
+      <text x="96" y="37" text-anchor="middle" font-size="8" fill="#3c4043">SRAM</text>
 
-    <!-- shift_add_lo -->
-    <rect x="22" y="162" width="248" height="58" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
-    <text x="146" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">下位 4 bit の乗算（シフト＋加算）</text>
-    <text x="146" y="206" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10.8" fill="#3c4043">b0 + 2·b1 + 4·b2 + 8·b3</text>
+      <!-- Bidirectional Pass arrows MCU <-> FPGA (highlighted yellow/amber for Zoom 3) -->
+      <path d="M 122 18 H 158" stroke="#f9ab00" stroke-width="2.2"/>
+      <polygon points="157,14 164,18 157,22" fill="#f9ab00"/>
+      <text x="142" y="12" text-anchor="middle" font-size="8" font-weight="700" fill="#b06000">Pass</text>
+      <path d="M 162 34 H 126" stroke="#188038" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <polygon points="127,30 120,34 127,38" fill="#188038"/>
+      <text x="142" y="45" text-anchor="middle" font-size="7.5" fill="#137333">int32</text>
 
-    <!-- shift_add_hi -->
-    <rect x="22" y="232" width="248" height="58" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
-    <text x="146" y="255" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">上位 4 bit の乗算（シフト＋加算）</text>
-    <text x="146" y="276" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10.2" fill="#3c4043">16·b4 + 32·b5 + 64·b6 − 128·b7</text>
+      <!-- Mini FPGA Box -->
+      <rect x="166" y="8" width="52" height="36" rx="6" fill="#188038"/>
+      <text x="192" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">FPGA</text>
+      <text x="192" y="37" text-anchor="middle" font-size="8" fill="#ceead6">15 KB</text>
+    </g>
+    <!-- Zoom Funnel 2 -> 3 (from Pass arrow/FPGA to Level 3 Gantt) -->
+    <path d="M 176 156 L 96 202" stroke="#f9ab00" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <path d="M 272 156 L 296 202" stroke="#f9ab00" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <!-- Right Text 2 -->
+    <line x1="294" y1="122" x2="294" y2="174" stroke="#a8dab5" stroke-width="1.3"/>
+    <text x="312" y="143" font-size="16" font-weight="700" fill="#0d652d">1 タイル</text>
+    <text x="312" y="162" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#5f6368">約 1.7 ms</text>
+    <text x="432" y="142" font-size="15.5" font-weight="700" fill="#202124">MCU ＋ FPGA のタイル処理ライフサイクル</text>
+    <text x="432" y="162" font-size="13" fill="#3c4043">切り出した横帯タイルを MCU ↔ FPGA で往復処理し、各層と 1 枚を完成</text>
 
-    <!-- Stage-1 reg bars -->
-    <rect x="285" y="174" width="22" height="34" rx="4" fill="#1a73e8"/>
-    <text x="296" y="195" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">保持</text>
-    <rect x="285" y="244" width="22" height="34" rx="4" fill="#1a73e8"/>
-    <text x="296" y="265" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">保持</text>
+    <!-- ═══ LEVEL 3: 1 PASS (Mini 3-Lane Gantt Chart) ═══ -->
+    <rect x="66" y="198" width="1044" height="72" rx="11" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.8"/>
+    <!-- Mini Visual 3: 3-Lane Gantt (C1, C0, FPGA RUN p) -->
+    <g transform="translate(82, 206)">
+      <!-- Lane labels -->
+      <text x="0" y="13" font-size="9" font-weight="700" fill="#b06000">C1</text>
+      <text x="0" y="31" font-size="9" font-weight="700" fill="#174ea6">C0</text>
+      <text x="0" y="49" font-size="9" font-weight="700" fill="#137333">FPGA</text>
+      <!-- Lane tracks -->
+      <rect x="30" y="4" width="186" height="12" rx="3" fill="#fff" stroke="#fbbc04" stroke-width="1"/>
+      <rect x="30" y="22" width="186" height="12" rx="3" fill="#fff" stroke="#aecbfa" stroke-width="1"/>
+      <rect x="30" y="40" width="186" height="12" rx="3" fill="#fff" stroke="#a8dab5" stroke-width="1"/>
+      <!-- Bars -->
+      <rect x="92" y="5" width="76" height="10" rx="2" fill="#f9ab00"/>
+      <text x="130" y="12.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">Prep p+1</text>
+      <rect x="34" y="23" width="46" height="10" rx="2" fill="#8ab4f8"/>
+      <rect x="84" y="23" width="90" height="10" rx="2" fill="#1a73e8"/>
+      <text x="129" y="30.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">CLK</text>
+      <rect x="178" y="23" width="34" height="10" rx="2" fill="#d2e3fc"/>
+      <!-- FPGA RUN p highlighted with red zoom box! -->
+      <rect x="84" y="39" width="90" height="14" rx="3" fill="#188038" stroke="#d93025" stroke-width="2"/>
+      <text x="129" y="49" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">RUN p</text>
+    </g>
+    <!-- Zoom Funnel 3 -> 4 (from red-bordered RUN p down to Level 4 Clock container) -->
+    <path d="M 166 259 L 116 284" stroke="#d93025" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <path d="M 256 259 L 368 284" stroke="#d93025" stroke-width="1.6" stroke-dasharray="3 2"/>
+    <!-- Right Text 3 -->
+    <line x1="314" y1="208" x2="314" y2="260" stroke="#fbbc04" stroke-width="1.3"/>
+    <text x="332" y="229" font-size="16" font-weight="700" fill="#b06000">1 パス</text>
+    <text x="332" y="248" font-family="Roboto Mono, monospace" font-size="12" font-weight="700" fill="#5f6368">約 0.16 ms</text>
+    <text x="452" y="228" font-size="15.5" font-weight="700" fill="#202124">Core 1 ↔ Core 0 ↔ FPGA 実行タイムライン</text>
+    <text x="452" y="248" font-size="13" fill="#3c4043">Core 0 が FPGA を駆動（RUN p）する裏で Core 1 が次パス p+1 を並列準備</text>
 
-    <!-- Stage 2: Add low + high -> p1 -->
-    <path d="M 307 191 H 334 V 214" stroke="#1a73e8" stroke-width="2"/>
-    <path d="M 307 261 H 334 V 238" stroke="#1a73e8" stroke-width="2"/>
-    <circle cx="334" cy="226" r="14" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.8"/>
-    <text x="334" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">+</text>
-    <text x="360" y="216" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#174ea6">p1</text>
+    <!-- ═══ LEVEL 4: EVERY CLOCK (18 ns) — 4a (3x3 Conv) + 4b (16-MAC) SIDE BY SIDE ═══ -->
+    <rect x="94" y="284" width="1016" height="98" rx="12" fill="#fef7f6" stroke="#d93025" stroke-width="2"/>
+    <text x="112" y="304" font-size="13" font-weight="700" fill="#c5221f">毎クロック（18 ns @ 54.29 MHz）— FPGA の RUN p 内部で同時動作</text>
 
-    <!-- Merge adder: p0 + p1 -->
-    <path d="M 307 81 H 394 V 140" stroke="#188038" stroke-width="2.2"/>
-    <path d="M 348 226 H 394 V 172" stroke="#1a73e8" stroke-width="2.2"/>
-    <circle cx="394" cy="156" r="16" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
-    <text x="394" y="162" text-anchor="middle" font-size="18" font-weight="700" fill="#b06000">+</text>
+    <!-- 4a: 3x3 Conv Circuit with mini 3x3 sliding window pictogram -->
+    <rect x="110" y="313" width="474" height="60" rx="9" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8"/>
+    <g transform="translate(122, 319)">
+      <!-- Dashed 0-pad border + 4x4 grid + highlighted 3x3 sliding window -->
+      <rect x="0" y="0" width="52" height="48" rx="4" fill="#fff" stroke="#9aa0a6" stroke-width="1.2" stroke-dasharray="2 2"/>
+      <rect x="6" y="6" width="32" height="30" rx="2" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.6"/>
+      <line x1="16.6" y1="6" x2="16.6" y2="36" stroke="#1a73e8" stroke-width="0.9"/>
+      <line x1="27.3" y1="6" x2="27.3" y2="36" stroke="#1a73e8" stroke-width="0.9"/>
+      <line x1="6" y1="16" x2="38" y2="16" stroke="#1a73e8" stroke-width="0.9"/>
+      <line x1="6" y1="26" x2="38" y2="26" stroke="#1a73e8" stroke-width="0.9"/>
+      <text x="22" y="45" text-anchor="middle" font-size="7.5" font-weight="700" fill="#174ea6">3×3 + 0-pad</text>
+    </g>
+    <text x="188" y="339" font-size="14.5" font-weight="700" fill="#174ea6">3×3 畳み込み (im2col_feed)</text>
+    <text x="188" y="361" font-size="12.5" fill="#3c4043">3×3 窓走査＋自動 0 パディング</text>
 
-    <!-- Arrow into 32-bit Sum -->
-    <line x1="410" y1="156" x2="434" y2="156" stroke="#b06000" stroke-width="2.4"/>
-    <polygon points="434,150 444,156 434,162" fill="#b06000"/>
+    <!-- Pipeline arrow 4a -> 4b -->
+    <line x1="586" y1="343" x2="612" y2="343" stroke="#d93025" stroke-width="2.6"/>
+    <polygon points="611,337 620,343 611,349" fill="#d93025"/>
 
-    <rect x="446" y="114" width="84" height="84" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
-    <text x="488" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b06000">32-bit 合計</text>
-    <text x="488" y="170" text-anchor="middle" font-size="10.8" font-weight="700" fill="#3c4043">2 MAC/clk</text>
-    <text x="488" y="187" text-anchor="middle" font-size="9.5" fill="#5f6368">× 8 lanes</text>
+    <!-- 4b: 16-MAC Array with mini 8 DSP + 8 LUT -> Sigma pictogram -->
+    <rect x="622" y="313" width="474" height="60" rx="9" fill="#f3fbf5" stroke="#188038" stroke-width="1.8"/>
+    <g transform="translate(634, 321)">
+      <!-- Top row: 8 green DSPs -->
+      <rect x="0" y="0" width="9" height="10" rx="1.5" fill="#188038"/><rect x="11" y="0" width="9" height="10" rx="1.5" fill="#188038"/>
+      <rect x="22" y="0" width="9" height="10" rx="1.5" fill="#188038"/><rect x="33" y="0" width="9" height="10" rx="1.5" fill="#188038"/>
+      <rect x="44" y="0" width="9" height="10" rx="1.5" fill="#188038"/><rect x="55" y="0" width="9" height="10" rx="1.5" fill="#188038"/>
+      <rect x="66" y="0" width="9" height="10" rx="1.5" fill="#188038"/><rect x="77" y="0" width="9" height="10" rx="1.5" fill="#188038"/>
+      <!-- Bottom row: 8 blue LUT shift-add multipliers -->
+      <rect x="0" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/><rect x="11" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/>
+      <rect x="22" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/><rect x="33" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/>
+      <rect x="44" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/><rect x="55" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/>
+      <rect x="66" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/><rect x="77" y="13" width="9" height="10" rx="1.5" fill="#1a73e8"/>
+      <!-- Arrow to Sigma -->
+      <line x1="89" y1="11.5" x2="98" y2="11.5" stroke="#b06000" stroke-width="1.6"/>
+      <rect x="100" y="1" width="22" height="21" rx="4" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.4"/>
+      <text x="111" y="16" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#b06000">Σ</text>
+      <text x="61" y="38" text-anchor="middle" font-size="7.5" font-weight="700" fill="#137333">8 DSP + 8 LUT → int32</text>
+    </g>
+    <text x="772" y="339" font-size="14.5" font-weight="700" fill="#137333">16 並列 MAC (DSP8+LUT8)</text>
+    <text x="772" y="361" font-size="12.5" fill="#3c4043">2 段シフト加算で毎拍 16 MAC</text>
   </svg>
 </div>
-      <div class="vnote" style="margin-top:12px; font-size:14px;"><b>工夫のポイント：</b>掛け算を<b>ビットシフト＋加算</b>に分解して 2 拍に分けることで、<b>54.29 MHz</b> の高速動作と<b>毎クロック 16 並列</b>を両立。</div>
+  <div class="vnote" style="margin-top:14px; font-size:15px;"><b>4 段階で見る理由：</b>「<b>1 フレーム ＝ 174 タイル ＝ 1,856 パス ＝ 毎拍（3×3 走査＋16 MAC）</b>」という階層を押さえると、ソフトと回路のつながりが一気に腑に落ちます。</div>
+</section>
+
+<section class="slide">
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">1 フレーム (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 タイル (約 1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 パス (約 0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">毎拍：3×3 畳み込み</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">毎拍：16 並列 MAC</span></div>
+  <div class="h">1 フレーム → 174 タイル ＆ 1,856 パスへの分解</div>
+  <div class="hsub">課題：<b>Forgix 搭載の FPGA</b> は内蔵メモリ（ブロック RAM）がわずか <b>15 KB</b>。そこで L1〜L8 の畳み込みを、15 KB に収まる小さな空間タイルとパスへ論理分割します。</div>
+  <div class="svg-stage" style="margin-top:12px; padding:12px 14px;">
+  <svg viewBox="0 0 1120 326" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <!-- Top Section: Pure 9-Layer CNN logical structure -->
+    <text x="10" y="18" font-size="13" font-weight="700" fill="#202124">1 フレーム（128×128 RGB）→ 9 層 CNN の全体構造</text>
+
+    <!-- Conv layers bracket (pure logical, no FPGA/MCU labels) -->
+    <rect x="114" y="28" width="760" height="106" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8" stroke-dasharray="5 3"/>
+    <text x="494" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">畳み込み 8 層（L1〜L8・1.59 億 MAC）→ 計 174 空間タイル・1,856 チャネルパスへ分解</text>
+
+    <!-- Final head bracket -->
+    <rect x="892" y="28" width="218" height="106" rx="10" fill="#f8f9fa" stroke="#bdc1c6" stroke-width="1.6"/>
+    <text x="1001" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#5f6368">最終ヘッド（L9）</text>
+
+    <!-- Input 128x128 -->
+    <rect x="10" y="56" width="84" height="68" rx="8" fill="#fff" stroke="#5f6368" stroke-width="1.6"/>
+    <text x="52" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#202124">128×128</text>
+    <text x="52" y="104" text-anchor="middle" font-size="10.5" fill="#5f6368">RGB Frame</text>
+    <line x1="94" y1="90" x2="118" y2="90" stroke="#5f6368" stroke-width="2"/>
+    <polygon points="118,85 126,90 118,95" fill="#5f6368"/>
+
+    <!-- L1..L8 layer pills -->
+    <rect x="128" y="56" width="118" height="68" rx="7" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="187" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">L1</text>
+    <text x="187" y="104" text-anchor="middle" font-size="11" fill="#3c4043">64²×32 (int8)</text>
+
+    <rect x="260" y="56" width="134" height="68" rx="7" fill="#d2e3fc" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="327" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">L2 – L3</text>
+    <text x="327" y="104" text-anchor="middle" font-size="11" fill="#202124">32²×64 (int4)</text>
+
+    <!-- L4-L5 Highlighted as Zoom Source -->
+    <rect x="408" y="56" width="150" height="68" rx="7" fill="#1a73e8" stroke="#174ea6" stroke-width="2.2"/>
+    <text x="483" y="84" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">L4 – L5 ★</text>
+    <text x="483" y="104" text-anchor="middle" font-size="11" fill="#d2e3fc">16²×128 (int4)</text>
+
+    <rect x="572" y="56" width="144" height="68" rx="7" fill="#aecbfa" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="644" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">L6 – L7</text>
+    <text x="644" y="104" text-anchor="middle" font-size="11" fill="#202124">8²×192 (int4)</text>
+
+    <rect x="730" y="56" width="130" height="68" rx="7" fill="#8ab4f8" stroke="#174ea6" stroke-width="1.5"/>
+    <text x="795" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">L8</text>
+    <text x="795" y="104" text-anchor="middle" font-size="11" fill="#202124">4²×256 (int4)</text>
+
+    <!-- Arrow L8 -> L9 -->
+    <line x1="862" y1="90" x2="898" y2="90" stroke="#5f6368" stroke-width="2.2"/>
+    <polygon points="898,85 906,90 898,95" fill="#5f6368"/>
+
+    <!-- L9 -->
+    <rect x="908" y="56" width="188" height="68" rx="8" fill="#fff" stroke="#5f6368" stroke-width="1.6"/>
+    <text x="1002" y="82" text-anchor="middle" font-size="12.5" font-weight="700" fill="#202124">L9: AvgPool + Linear</text>
+    <text x="1002" y="103" text-anchor="middle" font-size="11" fill="#5f6368">256 → 512-d vector</text>
+
+    <!-- Zoom connector from L4-L5 down to Bottom Decomposition Box -->
+    <path d="M 483 124 V 150" stroke="#1a73e8" stroke-width="2.4"/>
+    <polygon points="477,149 483,158 489,149" fill="#1a73e8"/>
+
+    <!-- Bottom Section: Pure Logical Decomposition (Spatial Tiling + Channel Passes) -->
+    <rect x="10" y="160" width="1100" height="158" rx="12" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+    <text x="26" y="184" font-size="13.5" font-weight="700" fill="#174ea6">1 つの畳み込み層（例：L5 = 16×16×128）をタイルとパスに分解する考え方</text>
+
+    <!-- Step A: Spatial Tiling Grid -->
+    <g transform="translate(30, 198)">
+      <rect x="0" y="0" width="210" height="92" rx="6" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.6"/>
+      <rect x="4" y="4" width="202" height="20" rx="3" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1"/>
+      <text x="105" y="18" text-anchor="middle" font-size="10.5" font-weight="700" fill="#174ea6">Tile 0  (rows 0..3)</text>
+      <rect x="4" y="27" width="202" height="20" rx="3" fill="#1a73e8"/>
+      <text x="105" y="41" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Tile 1  (rows 4..7)  ★</text>
+      <rect x="4" y="50" width="202" height="20" rx="3" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1"/>
+      <text x="105" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#174ea6">Tile 2  (rows 8..11)</text>
+      <rect x="4" y="73" width="202" height="15" rx="3" fill="#f1f3f4" stroke="#bdc1c6" stroke-width="1"/>
+      <text x="105" y="84" text-anchor="middle" font-size="9.5" fill="#5f6368">Tile 3  (rows 12..15)</text>
+      <text x="105" y="109" text-anchor="middle" font-size="10.5" font-weight="600" fill="#3c4043">A. 空間タイリング · H×W を横帯状に分割</text>
+    </g>
+
+    <!-- Arrow A -> B -->
+    <line x1="250" y1="235" x2="292" y2="235" stroke="#1a73e8" stroke-width="2.4"/>
+    <polygon points="292,229 302,235 292,241" fill="#1a73e8"/>
+
+    <!-- Step B: Fixed 15 KB Tile Budget -->
+    <rect x="304" y="198" width="424" height="106" rx="10" fill="#f8fafd" stroke="#d2e3fc" stroke-width="1.8"/>
+    <text x="322" y="220" font-size="13" font-weight="700" fill="#174ea6">B. 15 KB 予算に収めるタイル設計</text>
+    <text x="322" y="244" font-size="12" fill="#202124">・入力帯：2 KB 以下（生 int8＋上下 1 行ののりしろ）</text>
+    <text x="322" y="266" font-size="12" fill="#202124">・出力累算：最大 2,048 × int32（8 KB バッファ）</text>
+    <text x="322" y="288" font-size="12" fill="#202124">・全 8 層を同じ小さなタイルサイズに統一</text>
+
+    <!-- Arrow B -> C -->
+    <line x1="730" y1="251" x2="758" y2="251" stroke="#f9ab00" stroke-width="2.4"/>
+    <polygon points="758,245 768,251 758,257" fill="#f9ab00"/>
+
+    <!-- Step C: Channel Passes -->
+    <rect x="770" y="198" width="324" height="106" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="1.8"/>
+    <text x="932" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#b06000">C. チャネル方向のパス分割</text>
+    <rect x="786" y="232" width="66" height="24" rx="5" fill="#fff" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="819" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b06000">Pass 0</text>
+    <text x="862" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#b06000">+</text>
+    <rect x="872" y="232" width="66" height="24" rx="5" fill="#fff" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="905" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b06000">Pass 1</text>
+    <text x="948" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#b06000">+</text>
+    <rect x="958" y="232" width="44" height="24" rx="5" fill="#fff" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="980" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="#b06000">…</text>
+    <text x="1012" y="248" text-anchor="middle" font-size="13" font-weight="700" fill="#174ea6">→</text>
+    <rect x="1022" y="232" width="58" height="24" rx="5" fill="#1a73e8"/>
+    <text x="1051" y="248" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">Tile Out</text>
+    <text x="932" y="282" text-anchor="middle" font-size="10.2" font-weight="600" fill="#3c4043">深いチャネル（例 128 ch）を複数パスに分け、8 KB int32 に順次加算</text>
+  </svg>
+</div>
+  <div class="cols c3" style="margin-top:12px; gap:18px;">
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:10px; padding:9px 14px; font-size:13.6px; line-height:1.45;">
+      <b style="color:#174ea6;">174 個の空間タイル：</b>各層の H×W 特徴マップを横帯状に分割（入力 2 KB 以下＋出力累算 8 KB）。
     </div>
-    <div>
-      <div class="codecard" style="margin-top:0; padding:14px 16px;">
-<pre style="font-size:13.2px; line-height:1.48;"><span class="cm">// rtl/neon/gemm_tile.v — Gemini 4 Neon が自律生成</span>
-<span class="cm">// 2 進数の乗算：ビットが 1 ならシフトして足す</span>
-<span class="kw">function signed</span> [17:0] <span class="fn">shift_add_lo</span>(a, w);
-  b0 = w[0] ? {{8{a[9]}}, a}       : 18'sd0; <span class="cm">// ×1</span>
-  b1 = w[1] ? {{7{a[9]}}, a, 1'b0} : 18'sd0; <span class="cm">// ×2</span>
-  b2 = w[2] ? {{6{a[9]}}, a, 2'b0} : 18'sd0; <span class="cm">// ×4</span>
-  b3 = w[3] ? {{5{a[9]}}, a, 3'b0} : 18'sd0; <span class="cm">// ×8</span>
-  shift_add_lo = (b0 + b1) + (b2 + b3);
-<span class="kw">endfunction</span>
-
-<span class="kw">function signed</span> [17:0] <span class="fn">shift_add_hi</span>(a, w);
-  <span class="cm">// 最上位 w[7] は符号ビット → (a &lt;&lt; 7) を減算</span>
-  b7 = w[7] ? -{{1{a[9]}}, a, 7'b0} : 18'sd0;
-  shift_add_hi = (b4 + b5) + (b6 + b7);
-<span class="kw">endfunction</span>
-
-<span class="cm">// 8 レーン × (内蔵 DSP + 自作 LUT 乗算器) = 16 並列</span>
-<span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span>
-  lo1_r &lt;= <span class="fn">shift_add_lo</span>(a_q1, w1_j); <span class="cm">// LUT 1拍目</span>
-  hi1_r &lt;= <span class="fn">shift_add_hi</span>(a_q1, w1_j); <span class="cm">// LUT 1拍目</span>
-  p0_r  &lt;= a_q0 * w0_j;              <span class="cm">// 内蔵 DSP</span>
-<span class="kw">end</span>
-<span class="kw">wire signed</span> [18:0] psum = p0_r + (lo1_r + hi1_r);</pre>
-      </div>
+    <div style="background:#fef7e0; border:1px solid #fbbc04; border-radius:10px; padding:9px 14px; font-size:13.6px; line-height:1.45;">
+      <b style="color:#b06000;">1,856 回のチャネルパス：</b>入力チャネルが多い層は複数パスに分割し、同じ 8 KB int32 バッファに加算。
+    </div>
+    <div style="background:#f8f9fa; border:1px solid #dadce0; border-radius:10px; padding:9px 14px; font-size:13.6px; line-height:1.45;">
+      <b style="color:#202124;">計算結果は完全同一：</b>変えるのは計算順序だけで、512 次元出力は分割前とビット単位で一致します。
     </div>
   </div>
 </section>
 
 <section class="slide">
-  <div class="h">3 者並列パイプライン：Core 0・Core 1・FPGA の協調動作</div>
-  <div class="hsub">Core 0 が FPGA でパス p を演算している裏側で、Core 1 が次パス p+1 の準備と前パスの後処理を並列実行し、待ち時間をほぼゼロに隠蔽します。</div>
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 フレーム (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">1 タイル (約 1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">1 パス (約 0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">毎拍：3×3 畳み込み</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">毎拍：16 並列 MAC</span></div>
+  <div class="h">1 タイルから 1 層・1 フレーム完了までの処理フロー</div>
+  <div class="hsub">全 174 タイル中の <b>1 タイル（約 1.7 ms）</b> に着目：MCU と FPGA が協調して複数パスを回し、全 8 層＋L9 を経て LED 判定に至ります。</div>
   <div class="svg-stage" style="margin-top:12px; padding:12px 14px;">
   <svg viewBox="0 0 1120 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
-    <text x="10" y="19" font-size="13.5" font-weight="700" fill="#202124">3 者協調ガントチャート：Core 1 ↔ Core 0 ↔ Trion T8 FPGA のやり取り</text>
+    <text x="10" y="19" font-size="13.5" font-weight="700" fill="#202124">1 タイルの処理ライフサイクル（L1〜L8 で繰り返して 1 フレームを完了）</text>
+
+    <!-- 5-Step Horizontal Tile Pipeline -->
+    <!-- Step 1: MCU Core 1 -->
+    <rect x="10" y="34" width="194" height="104" rx="11" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="107" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b06000">1. MCU Core 1</text>
+    <text x="107" y="88" text-anchor="middle" font-size="12" fill="#202124">2 KB 入力帯を切り出し</text>
+    <text x="107" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">int4 重みを取り出す</text>
+
+    <line x1="206" y1="86" x2="226" y2="86" stroke="#b06000" stroke-width="2.4"/>
+    <polygon points="226,80 235,86 226,92" fill="#b06000"/>
+
+    <!-- Step 2: MCU Core 0 -->
+    <rect x="237" y="34" width="194" height="104" rx="11" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+    <text x="334" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#174ea6">2. MCU Core 0</text>
+    <text x="334" y="88" text-anchor="middle" font-size="12" fill="#202124">ACT・WGT を 3 線送信</text>
+    <text x="334" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">RUN でクロック供給</text>
+
+    <line x1="433" y1="86" x2="453" y2="86" stroke="#1a73e8" stroke-width="2.4"/>
+    <polygon points="453,80 462,86 453,92" fill="#1a73e8"/>
+
+    <!-- Step 3: FPGA im2col -->
+    <rect x="464" y="34" width="194" height="104" rx="11" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+    <text x="561" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#137333">3. FPGA 畳み込み</text>
+    <text x="561" y="88" text-anchor="middle" font-size="12" fill="#202124">3×3 窓を毎拍走査</text>
+    <text x="561" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">自動 0 パディング</text>
+
+    <line x1="660" y1="86" x2="680" y2="86" stroke="#188038" stroke-width="2.4"/>
+    <polygon points="680,80 689,86 680,92" fill="#188038"/>
+
+    <!-- Step 4: FPGA 16-MAC -->
+    <rect x="691" y="34" width="194" height="104" rx="11" fill="#188038"/>
+    <text x="788" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">4. FPGA 16-MAC</text>
+    <text x="788" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">毎クロック 16 並列 MAC</text>
+    <text x="788" y="110" text-anchor="middle" font-size="11.5" fill="#ceead6">8 KB int32 に累算</text>
+
+    <line x1="887" y1="86" x2="907" y2="86" stroke="#d93025" stroke-width="2.4"/>
+    <polygon points="907,80 916,86 907,92" fill="#d93025"/>
+
+    <!-- Step 5: MCU Core 1 Epilogue -->
+    <rect x="918" y="34" width="192" height="104" rx="11" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="1014" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b06000">5. MCU Core 1</text>
+    <text x="1014" y="88" text-anchor="middle" font-size="12" fill="#202124">int32 受信＋CRC 検証</text>
+    <text x="1014" y="110" text-anchor="middle" font-size="11.5" fill="#5f6368">ReLU → 出力 SRAM へ</text>
+
+    <!-- Multi-pass inner loop arrow over Steps 2-4 -->
+    <path d="M 788 138 V 154 H 334 V 145" stroke="#188038" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <polygon points="329,146 334,138 339,146" fill="#188038"/>
+    <rect x="466" y="144" width="190" height="19" rx="9" fill="#e6f4ea" stroke="#188038" stroke-width="1"/>
+    <text x="561" y="157" text-anchor="middle" font-size="10" font-weight="700" fill="#137333">Repeat for all input-channel passes</text>
+
+    <!-- Bottom Nested Hierarchy Box: Tile -> Layer -> Frame -->
+    <rect x="10" y="174" width="1100" height="136" rx="12" fill="#f8fafd" stroke="#d2e3fc" stroke-width="1.8"/>
+    <text x="26" y="197" font-size="12.5" font-weight="700" fill="#174ea6">タイル → 層 → 1 フレーム完了の入れ子構造（計 304 ms）</text>
+
+    <!-- Level 1: Tile Loop -->
+    <rect x="26" y="208" width="1068" height="28" rx="6" fill="#fef7e0" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="42" y="227" font-size="12.5" font-weight="700" fill="#b06000">①</text>
+    <text x="64" y="227" font-size="12.5" font-weight="600" fill="#202124">タイルループ（全 174 タイル）：1 層分の出力特徴マップを 520 KB SRAM に完成</text>
+
+    <!-- Level 2: Layer Loop -->
+    <rect x="26" y="242" width="1068" height="28" rx="6" fill="#e6f4ea" stroke="#a8dab5" stroke-width="1.2"/>
+    <text x="42" y="261" font-size="12.5" font-weight="700" fill="#137333">②</text>
+    <text x="64" y="261" font-size="12.5" font-weight="600" fill="#202124">層ループ（L1 → L2 → … → L8）：第 N 層の出力 SRAM がそのまま第 N+1 層の入力に</text>
+
+    <!-- Level 3: Finish Frame -->
+    <rect x="26" y="276" width="1068" height="28" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.4"/>
+    <text x="42" y="295" font-size="12.5" font-weight="700" fill="#174ea6">③</text>
+    <text x="64" y="295" font-size="12.5" font-weight="700" fill="#174ea6">フレーム完了（MCU Core 0）：L9 AvgPool＋線形 (256→512)＋コサイン類似度 → 赤 / 緑 / 消灯</text>
+  </svg>
+</div>
+  <div class="vnote" style="margin-top:12px; font-size:14.5px;"><b>さらにズームイン：</b>次は 1 タイル内の<b>連続する 2 パス（各 約 0.16 ms）</b>の実行タイムライン、さらに FPGA 内の 3×3 畳み込み・16 並列 MAC 回路を拡大します。</div>
+</section>
+
+<section class="slide">
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 フレーム (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 タイル (約 1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">1 パス (約 0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">毎拍：3×3 畳み込み</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#f1f3f4; color:#5f6368; border:1px solid #dadce0; font-weight:500;">毎拍：16 並列 MAC</span></div>
+  <div class="h">1 パス単位の 3 者並列パイプライン</div>
+  <div class="hsub">1 タイル内の<b>連続する 2 パス（全 1,856 パス中の各 約 0.16 ms）</b>を拡大：Core 0 が FPGA でパス p を回す裏で、Core 1 が次パス p+1 を並列準備します。</div>
+  <div class="svg-stage" style="margin-top:12px; padding:12px 14px;">
+  <svg viewBox="0 0 1120 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="10" y="19" font-size="13.5" font-weight="700" fill="#202124">3 者並列タイムチャート：Core 1 ↔ Core 0 ↔ Trion T8 FPGA のやり取り</text>
     <text x="1104" y="19" text-anchor="end" font-size="12" font-weight="700" fill="#5f6368">時間 →</text>
 
     <!-- Background swimlane rows: Row 1 = Core 1, Row 2 = Core 0 (bridge), Row 3 = FPGA -->
@@ -1996,37 +2276,226 @@
     <text x="560" y="307" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">Core 0 が FPGA を駆動する裏で Core 1 が次パスを準備 → 待ちゼロ！</text>
   </svg>
 </div>
-  <div class="cols c3" style="margin-top:16px; gap:18px;">
-    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:10px; padding:11px 14px; font-size:14px; line-height:1.48;">
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
-        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+  <div class="cols c3" style="margin-top:12px; gap:18px;">
+    <div style="background:#f8fafd; border:1px solid #d2e3fc; border-radius:10px; padding:10px 13px; font-size:13.6px; line-height:1.45;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
           <rect width="36" height="36" rx="8" fill="#e8f0fe"/>
           <path d="M8 21h5l3-8 4 12 3-6h5" stroke="#1a73e8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <b style="color:#174ea6; font-size:14.8px;">Core 0：通信＆クロック専任</b>
+        <b style="color:#174ea6; font-size:14.2px;">Core 0：通信＆クロック専任</b>
       </div>
       DMA/PIO で 3 線リンクを駆動し、<code>RUN</code> 中に FPGA へクロック供給。タイル準備で止まらない。
     </div>
-    <div style="background:#fef7e0; border:1px solid #fbbc04; border-radius:10px; padding:11px 14px; font-size:14px; line-height:1.48;">
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
-        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+    <div style="background:#fef7e0; border:1px solid #fbbc04; border-radius:10px; padding:10px 13px; font-size:13.6px; line-height:1.45;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
           <rect width="36" height="36" rx="8" fill="#feefc3"/>
           <path d="M11 14h14m-4-4l4 4-4 4M25 22H11m4-4l-4 4 4 4" stroke="#b06000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <b style="color:#b06000; font-size:14.8px;">Core 1：裏で準備＆後処理</b>
+        <b style="color:#b06000; font-size:14.2px;">Core 1：裏で準備＆後処理</b>
       </div>
-      <code>RUN p</code> の裏で <code>p+1</code> の im2col・重み生成を完了。空き時間で前ブロックの ReLU・書戻も実行。
+      <code>RUN p</code> の裏で <code>p+1</code> の入力帯・重み生成を完了。空き時間で前ブロックの ReLU・書戻も実行。
     </div>
-    <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:10px; padding:11px 14px; font-size:13.8px; line-height:1.48;">
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
-        <svg width="24" height="24" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
+    <div style="background:#f3fbf5; border:1px solid #ceead6; border-radius:10px; padding:10px 13px; font-size:13.6px; line-height:1.45;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+        <svg width="22" height="22" viewBox="0 0 36 36" fill="none" style="flex-shrink:0;">
           <rect width="36" height="36" rx="8" fill="#ceead6"/>
           <rect x="9" y="9" width="7" height="7" rx="1.5" fill="#188038"/><rect x="20" y="9" width="7" height="7" rx="1.5" stroke="#188038" stroke-width="2"/>
           <rect x="9" y="20" width="7" height="7" rx="1.5" stroke="#188038" stroke-width="2"/><rect x="20" y="20" width="7" height="7" rx="1.5" fill="#188038"/>
         </svg>
-        <b style="color:#137333; font-size:14.5px;">15 KB の FlashAttention 的発想</b>
+        <b style="color:#137333; font-size:14.2px;">15 KB の FlashAttention 的発想</b>
       </div>
       <b>174 個の小さなタイル</b>に分割して 15 KB 内蔵 SRAM へ流し、親指サイズの FPGA に全 8 層を収める（<b>Appendix 参照</b>）。
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 フレーム (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 タイル (約 1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 パス (約 0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">毎拍：3×3 畳み込み</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#fef7f6; color:#c5221f; border:1px solid #f6aea9; font-weight:600;">毎拍：16 並列 MAC</span></div>
+  <div class="h">毎クロック（18 ns）前半 — Gemini 4 Neon が書いた 3×3 畳み込み回路</div>
+  <div class="hsub">1 パスの <code>RUN</code> 中に毎クロック動く FPGA パイプライン前半：画像を 9 倍複製せず、3×3 窓走査と 0 パディングで MAC へピクセルを供給します。</div>
+  <div class="split" style="grid-template-columns: 540px 1fr; gap:28px; margin-top:14px; align-items:start;">
+    <div>
+      <div class="svg-stage" style="margin-top:0; padding:12px 14px;">
+  <svg viewBox="0 0 540 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="8" y="18" font-size="12.5" font-weight="700" fill="#202124">FPGA 内の 3×3 畳み込み回路：ハードウェア im2col（im2col_feed）</text>
+
+    <!-- Left: 2 KB Input Strip with 3x3 sliding window + 0-pad border -->
+    <rect x="10" y="34" width="234" height="196" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="1.8"/>
+    <text x="127" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">2 KB 入力バッファ（生ピクセルのまま）</text>
+
+    <!-- Dashed 0-padding outer ring -->
+    <rect x="34" y="66" width="186" height="126" rx="6" fill="#fef7f6" stroke="#d93025" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="127" y="80" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c5221f">0 パディング（自動）</text>
+
+    <!-- Inner feature map pixel grid (5x3 cells) -->
+    <g transform="translate(52, 88)">
+      <rect x="0" y="0" width="150" height="90" fill="#fff" stroke="#aecbfa" stroke-width="1.4"/>
+      <line x1="30" y1="0" x2="30" y2="90" stroke="#d2e3fc"/><line x1="60" y1="0" x2="60" y2="90" stroke="#d2e3fc"/>
+      <line x1="90" y1="0" x2="90" y2="90" stroke="#d2e3fc"/><line x1="120" y1="0" x2="120" y2="90" stroke="#d2e3fc"/>
+      <line x1="0" y1="30" x2="150" y2="30" stroke="#d2e3fc"/><line x1="0" y1="60" x2="150" y2="60" stroke="#d2e3fc"/>
+      <!-- Active 3x3 sliding window -->
+      <rect x="30" y="0" width="90" height="90" fill="#1a73e8" opacity="0.18" stroke="#1a73e8" stroke-width="2.4"/>
+      <text x="75" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#174ea6">3×3</text>
+      <!-- Slide direction arrow -->
+      <path d="M 124 45 H 146 M 146 45 l -5 -4 M 146 45 l -5 4" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="127" y="218" text-anchor="middle" font-size="10.2" font-weight="600" fill="#137333">im2col による 9 倍のメモリ膨張なし！</text>
+
+    <!-- Right Top: Hardware im2col_feed block -->
+    <rect x="278" y="34" width="252" height="106" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="404" y="58" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b06000">im2col_feed（アドレス生成回路）</text>
+    <text x="404" y="82" text-anchor="middle" font-size="11" fill="#202124">stride 1 / 2 で (ox, oy) を毎拍走査</text>
+    <text x="404" y="102" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5f6368">加算器とシフトのみ（乗算器 0 基）</text>
+    <rect x="304" y="112" width="200" height="20" rx="5" fill="#fff" stroke="#fbbc04" stroke-width="1"/>
+    <text x="404" y="126" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10" font-weight="700" fill="#b06000">out: (addr, zero_pad)</text>
+
+    <!-- Arrow im2col_feed -> Input Strip (addr) -->
+    <path d="M 278 88 H 252" stroke="#b06000" stroke-width="2.2"/>
+    <polygon points="253,83 245,88 253,93" fill="#b06000"/>
+    <text x="262" y="80" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b06000">addr</text>
+
+    <!-- Arrow Input Strip + zero_pad -> 16-Wide MAC Array -->
+    <path d="M 127 230 V 274 H 270" stroke="#1a73e8" stroke-width="2.4"/>
+    <polygon points="270,268 278,274 270,280" fill="#1a73e8"/>
+    <text x="196" y="266" text-anchor="middle" font-size="10.5" font-weight="700" fill="#174ea6">a_q0, a_q1 (int8)</text>
+
+    <path d="M 404 140 V 230" stroke="#d93025" stroke-width="2" stroke-dasharray="4 3"/>
+    <polygon points="399,229 404,237 409,229" fill="#d93025"/>
+    <text x="454" y="192" text-anchor="middle" font-size="10" font-weight="700" fill="#c5221f">zero ? 0 : pixel</text>
+
+    <!-- Bottom Right: 16-Wide MAC Array -->
+    <rect x="278" y="238" width="252" height="68" rx="10" fill="#188038"/>
+    <text x="404" y="266" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">16 並列 MAC アレイへ</text>
+    <text x="404" y="288" text-anchor="middle" font-size="10.8" fill="#ceead6">毎クロック 2 タップ同時供給（次スライド）</text>
+  </svg>
+</div>
+      <div class="vnote" style="margin-top:10px; font-size:13.8px;"><b>ハードウェア化のメリット：</b>9 倍のメモリ複製をなくすことで、入力バッファをわずか <b>2 KB</b> に抑え、MCU→FPGA 間の転送量も大幅に削減できます。</div>
+    </div>
+    <div>
+      <div class="codecard" style="margin-top:0; padding:13px 15px;">
+<pre style="font-size:13px; line-height:1.45;"><span class="cm">// rtl/neon/im2col_feed.v — Gemini 4 Neon が自律生成</span>
+<span class="cm">// 乗算器ゼロで 3×3 窓（stride 1/2）を毎クロック走査</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span>
+  <span class="kw">if</span> (load) <span class="kw">begin</span>
+    cur_iy &lt;= oy_strided + ky - 1; <span class="cm">// 3×3 窓の開始位置</span>
+    cur_ix &lt;= ox_strided + kx - 1;
+  <span class="kw">end else if</span> (step) <span class="kw">begin</span>
+    <span class="kw">if</span> (at_row_end) <span class="kw">begin</span>         <span class="cm">// 次の行へ折り返し</span>
+      cur_ix   &lt;= row_start_ix;
+      cur_iy   &lt;= cur_iy + step_delta;
+      row_base &lt;= row_base + row_stride;
+    <span class="kw">end else</span>
+      cur_ix   &lt;= cur_ix + step_delta; <span class="cm">// +1 or +2</span>
+  <span class="kw">end</span>
+<span class="kw">end</span>
+
+<span class="cm">// 画像端の 0 パディング判定 ＋ BRAM 読出アドレス生成</span>
+<span class="kw">wire</span> in_bounds = (cur_iy &gt;= 0) &amp;&amp; (cur_iy &lt; cfg_H)
+              &amp;&amp; (cur_ix &gt;= 0) &amp;&amp; (cur_ix &lt; cfg_W);
+<span class="kw">assign</span> zero = !in_bounds;
+<span class="kw">assign</span> addr = row_base + cur_ix;</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;"><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 フレーム (304 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 タイル (約 1.7 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#e8f0fe; color:#174ea6; border:1px solid #aecbfa; font-weight:600;">1 パス (約 0.16 ms)</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">▸</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#fef7f6; color:#c5221f; border:1px solid #f6aea9; font-weight:600;">毎拍：3×3 畳み込み</span><span style="color:#9aa0a6; font-size:12px; font-weight:700;">+</span><span style="padding:3px 10px; border-radius:999px; font-size:12px; background:#1a73e8; color:#fff; border:1px solid #174ea6; font-weight:700;">毎拍：16 並列 MAC</span></div>
+  <div class="h">毎クロック（18 ns）後半 — Gemini 4 Neon が書いた LUT 乗算器</div>
+  <div class="hsub">同じ 1 クロック（54.29 MHz）で動く FPGA パイプライン後半：内蔵 DSP 8 基＋2 進シフト加算の LUT 乗算器 8 基で毎拍 16 MAC を実行します。</div>
+  <div class="split" style="grid-template-columns: 540px 1fr; gap:28px; margin-top:14px; align-items:start;">
+    <div>
+      <div class="svg-stage" style="margin-top:0; padding:12px 14px;">
+  <svg viewBox="0 0 540 318" fill="none" font-family="Roboto, Noto Sans JP, sans-serif">
+    <text x="8" y="18" font-size="12.5" font-weight="700" fill="#202124">1 レーン（2 並列）× 8 レーン ＝ 毎クロック 16 回の積和演算</text>
+
+    <!-- Pipeline stage dividers -->
+    <line x1="296" y1="30" x2="296" y2="306" stroke="#dadce0" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="150" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">1 拍目（計算を分割）</text>
+    <text x="418" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5f6368">2 拍目（合算）</text>
+
+    <!-- Top Track: Built-in Hard Multiplier (uses all 8 DSPs) -->
+    <rect x="10" y="50" width="272" height="62" rx="9" fill="#e6f4ea" stroke="#188038" stroke-width="1.8"/>
+    <text x="146" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#137333">内蔵ハード乗算器（DSP 8 基を全使用）</text>
+    <text x="146" y="96" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="11.5" fill="#202124">a0 × w0  →  p0</text>
+
+    <!-- Stage-1 reg bar -->
+    <rect x="285" y="64" width="22" height="34" rx="4" fill="#188038"/>
+    <text x="296" y="85" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">保持</text>
+
+    <!-- Bottom Track: Extra LUT Shift-Add Multiplier (+8 more) -->
+    <rect x="10" y="128" width="272" height="174" rx="10" fill="#f8fafd" stroke="#1a73e8" stroke-width="2"/>
+    <text x="146" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">LUT で自作した追加乗算器（＋8 基）</text>
+
+    <!-- shift_add_lo -->
+    <rect x="22" y="162" width="248" height="58" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="146" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">下位 4 bit の乗算（シフト＋加算）</text>
+    <text x="146" y="206" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10.8" fill="#3c4043">b0 + 2·b1 + 4·b2 + 8·b3</text>
+
+    <!-- shift_add_hi -->
+    <rect x="22" y="232" width="248" height="58" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="146" y="255" text-anchor="middle" font-size="11.5" font-weight="700" fill="#174ea6">上位 4 bit の乗算（シフト＋加算）</text>
+    <text x="146" y="276" text-anchor="middle" font-family="Roboto Mono, monospace" font-size="10.2" fill="#3c4043">16·b4 + 32·b5 + 64·b6 − 128·b7</text>
+
+    <!-- Stage-1 reg bars -->
+    <rect x="285" y="174" width="22" height="34" rx="4" fill="#1a73e8"/>
+    <text x="296" y="195" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">保持</text>
+    <rect x="285" y="244" width="22" height="34" rx="4" fill="#1a73e8"/>
+    <text x="296" y="265" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">保持</text>
+
+    <!-- Stage 2: Add low + high -> p1 -->
+    <path d="M 307 191 H 334 V 214" stroke="#1a73e8" stroke-width="2"/>
+    <path d="M 307 261 H 334 V 238" stroke="#1a73e8" stroke-width="2"/>
+    <circle cx="334" cy="226" r="14" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.8"/>
+    <text x="334" y="232" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">+</text>
+    <text x="360" y="216" font-family="Roboto Mono, monospace" font-size="11" font-weight="700" fill="#174ea6">p1</text>
+
+    <!-- Merge adder: p0 + p1 -->
+    <path d="M 307 81 H 394 V 140" stroke="#188038" stroke-width="2.2"/>
+    <path d="M 348 226 H 394 V 172" stroke="#1a73e8" stroke-width="2.2"/>
+    <circle cx="394" cy="156" r="16" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="394" y="162" text-anchor="middle" font-size="18" font-weight="700" fill="#b06000">+</text>
+
+    <!-- Arrow into 32-bit Sum -->
+    <line x1="410" y1="156" x2="434" y2="156" stroke="#b06000" stroke-width="2.4"/>
+    <polygon points="434,150 444,156 434,162" fill="#b06000"/>
+
+    <rect x="446" y="114" width="84" height="84" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+    <text x="488" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b06000">32-bit 合計</text>
+    <text x="488" y="170" text-anchor="middle" font-size="10.8" font-weight="700" fill="#3c4043">2 MAC/clk</text>
+    <text x="488" y="187" text-anchor="middle" font-size="9.5" fill="#5f6368">× 8 lanes</text>
+  </svg>
+</div>
+      <div class="vnote" style="margin-top:10px; font-size:13.8px;"><b>工夫のポイント：</b>掛け算を<b>ビットシフト＋加算</b>に分解して 2 拍に分けることで、<b>54.29 MHz</b> の高速動作と<b>毎クロック 16 並列</b>を両立。</div>
+    </div>
+    <div>
+      <div class="codecard" style="margin-top:0; padding:13px 15px;">
+<pre style="font-size:13px; line-height:1.45;"><span class="cm">// rtl/neon/gemm_tile.v — Gemini 4 Neon が自律生成</span>
+<span class="cm">// 2 進数の乗算：ビットが 1 ならシフトして足す</span>
+<span class="kw">function signed</span> [17:0] <span class="fn">shift_add_lo</span>(a, w);
+  b0 = w[0] ? {{8{a[9]}}, a}       : 18'sd0; <span class="cm">// ×1</span>
+  b1 = w[1] ? {{7{a[9]}}, a, 1'b0} : 18'sd0; <span class="cm">// ×2</span>
+  b2 = w[2] ? {{6{a[9]}}, a, 2'b0} : 18'sd0; <span class="cm">// ×4</span>
+  b3 = w[3] ? {{5{a[9]}}, a, 3'b0} : 18'sd0; <span class="cm">// ×8</span>
+  shift_add_lo = (b0 + b1) + (b2 + b3);
+<span class="kw">endfunction</span>
+
+<span class="kw">function signed</span> [17:0] <span class="fn">shift_add_hi</span>(a, w);
+  <span class="cm">// 最上位 w[7] は符号ビット → (a &lt;&lt; 7) を減算</span>
+  b7 = w[7] ? -{{1{a[9]}}, a, 7'b0} : 18'sd0;
+  shift_add_hi = (b4 + b5) + (b6 + b7);
+<span class="kw">endfunction</span>
+
+<span class="cm">// 8 レーン × (内蔵 DSP + 自作 LUT 乗算器) = 16 並列</span>
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk) <span class="kw">begin</span>
+  lo1_r &lt;= <span class="fn">shift_add_lo</span>(a_q1, w1_j); <span class="cm">// LUT 1拍目</span>
+  hi1_r &lt;= <span class="fn">shift_add_hi</span>(a_q1, w1_j); <span class="cm">// LUT 1拍目</span>
+  p0_r  &lt;= a_q0 * w0_j;              <span class="cm">// 内蔵 DSP</span>
+<span class="kw">end</span>
+<span class="kw">wire signed</span> [18:0] psum = p0_r + (lo1_r + hi1_r);</pre>
+      </div>
     </div>
   </div>
 </section>
@@ -2058,8 +2527,8 @@
           <li><b>実機カメラ 41 / 41 枚</b>すべて<b>通信エラー 0・CRC エラー 0</b>。</li>
         </ul>
       </div>
-      <div style="background:#fef7e0; border:1.5px solid #fbbc04; border-radius:12px; padding:13px 16px; font-size:16px; color:#202124; line-height:1.48;">
-        <b style="color:#b06000;">設計〜実機検証の総コスト（WIDE 検証 4.6 分含む）：</b><b>約 26 分</b>・<b>総計 約 7.0M トークン</b>（キャッシュ 6.35M・出力 101K）。
+      <div style="background:#fef7e0; border:1.5px solid #fbbc04; border-radius:12px; padding:13px 16px; font-size:15.5px; color:#202124; line-height:1.48;">
+        <b style="color:#b06000;">1 回のゼロからの生成〜実機検証コスト（WIDE 検証 4.6 分含む）：</b><b>約 26 分</b>・<b>約 7.0M トークン</b>（キャッシュ 6.35M・出力 101K）。
       </div>
     </div>
     <div>
@@ -2169,6 +2638,7 @@
       <tr><td><a href="index.ja.html">詳細ハードウェア版 50 スライド</a></td><td>RTL タイミング図、PIO 波形、クロック周波数スイープ解析、M1〜M21 の開発履歴</td></tr>
       <tr><td><a href="https://github.com/kazunori279/xls32-fpga-synth">kazunori279/xls32-fpga-synth</a></td><td>FPGA 入門スライドの出典 ＆ Google XLS / Agentic EDA 方法論</td></tr>
       <tr><td><a href="https://github.com/kazunori279/fpga-open-vocab/blob/main/docs/improvement-ideas.md">docs/improvement-ideas.md</a></td><td>モデル圧縮の実現性評価 ＋ 2026-12-31 Residual MLP ＆ 1 パスキャリブレーション検証レポート</td></tr>
+      <tr class="hl"><td><a href="3d-pipeline.html?lang=ja" target="_blank" rel="noopener">3D インタラクティブ図解（Three.js） ↗</a></td><td>補足教材：水入りグラス → 9 層 CNN タイル分割 → MCU / FPGA → 赤 LED 点灯の 3D アニメーション</td></tr>
     </tbody>
   </table>
   <div class="byline" style="margin-top:36px;">ご清聴ありがとうございました · ご質問はありますか？</div>
@@ -2355,7 +2825,7 @@ uv run host/spot.py --calibrate <span class="fn">"an empty glass"</span> <span c
 
 </div><!-- /frame -->
 
-<div id="hud">1 / 30</div>
+<div id="hud">1 / 34</div>
 <div id="help"><kbd>←</kbd> <kbd>→</kbd> ページ送り &nbsp; <kbd>f</kbd> 全画面</div>
 
 <script>
