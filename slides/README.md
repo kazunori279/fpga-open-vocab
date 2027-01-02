@@ -23,7 +23,7 @@ on every push to `main`:
 - <https://kazunori279.github.io/fpga-open-vocab/slides/>
 - <https://kazunori279.github.io/fpga-open-vocab/slides/index.ja.html>
 
-A companion 34-slide deck (29 main + 5 appendix) tailored for **software engineers with basic ML
+A companion 38-slide deck (34 main + 4 appendix) tailored for **software engineers with basic ML
 expertise and no FPGA background** — structured into four parts (intro + 60s
 demo video + business benefits, model & distillation without FPGA, chip design
 from MCU baseline & matmul bottleneck through FPGA 101, Agentic EDA, accelerator
